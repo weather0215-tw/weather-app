@@ -1,0 +1,70 @@
+# 天氣概況 Weather APP V2
+
+天氣概況 App 的 V2 前端，使用 Expo + React Native + Expo Router。
+
+- 舊專案：`..\Weather-APP`（僅供對照，不再由此專案依賴）
+- 後端：沿用既有 Cloudflare Worker（`cloudflare-worker` 不放在此專案）
+- 規格：`docs/ia-and-design-spec.md`
+
+## 目錄結構
+
+```
+app/                        Expo Router 路由
+  (tabs)/                   天氣／觀測／生活／防災
+  location.tsx              地點選擇 sheet
+  settings.tsx              設定
+  metrics/[kind].tsx        指標詳情 sheet
+  gallery.tsx               元件展示（開發用）
+src/
+  ui/                       基礎元件（Text／Surface／BottomSheet…）
+  theme/                    設計 token 與 ThemeProvider
+  features/                 各功能畫面元件
+  data/                     圖示對應、AQI／指標文案
+  lib/                      純工具（時間、音效、減少動態）
+  types/                    TypeScript 型別
+assets/
+  weather-icons/            天氣 SVG 圖示（含 LICENSE）
+docs/                       資訊架構與設計規格
+```
+
+## 開發
+
+```bash
+pnpm install
+pnpm start          # Expo Dev Server
+pnpm start:go       # Expo Go（LAN，port 8082）
+pnpm web            # Web
+pnpm typecheck      # TypeScript 檢查
+```
+
+若要用自訂 Worker：
+
+```bash
+copy .env.example .env
+# 編輯 EXPO_PUBLIC_CWA_WORKER_URL
+```
+
+未設定時，程式會使用內建預設：
+
+```
+https://damp-term-b600.weather0215.workers.dev
+```
+
+## 目前狀態
+
+- ✅ M1／M1.5：Shell、4 個 tab、設計 token、16 個 UI primitives、S1 首頁 hi-fi（fixture）
+- ⏳ M2：S1 接真資料、地點選擇、收藏
+- ⏳ M3：觀測地圖
+- ⏳ M4：生活天氣、防災中心
+- ⏳ M5：設定、警報、收尾
+
+> 目前首頁與各詳情頁仍使用 `src/features/weather/fixtures.ts` 的示意資料，尚未接上 Worker API。
+
+## App 識別碼（開發期）
+
+- Name：`天氣概況 V2 (Dev)`
+- Slug：`weather-v2-dev`
+- Scheme：`weatherv2`
+- iOS／Android：`com.weather0215.taiwanweather.v2dev`
+
+上架前再切換為正式名稱與 `com.weather0215.taiwanweather`。
