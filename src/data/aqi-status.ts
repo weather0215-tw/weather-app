@@ -1,5 +1,5 @@
 // 與舊版 `data/aqi-status.ts` 相同的判定邏輯；手機版先自帶一份，待 packages/core 建立後再共用。
-import { themes, type ThemeMode } from '@/theme/tokens';
+import { lightTheme, type ThemeColors } from '@/theme/tokens';
 
 export interface AqiStatus {
   /** 0＝良好 … 5＝危害。 */
@@ -90,9 +90,17 @@ export function resolveAqiLevel(value: number): { level: AqiLevelIndex; label: s
   };
 }
 
-export function resolveAqiStatus(value: number, fallbackLabel?: string, mode: ThemeMode = 'light'): AqiStatus {
+/**
+ * @param colors 目前的解析後色盤（已含對比階與色覺型別）。
+ *   呼叫端傳 `theme.color`，不要自己依 mode 猜色，否則色覺模式會被繞過。
+ */
+export function resolveAqiStatus(
+  value: number,
+  fallbackLabel?: string,
+  colors: Pick<ThemeColors, 'aqiScale' | 'aqiScaleText'> = lightTheme.color,
+): AqiStatus {
   const { level, label, phrase } = resolveAqiLevel(value);
-  const { aqiScale, aqiScaleText } = themes[mode].color;
+  const { aqiScale, aqiScaleText } = colors;
   const indicatorPercent = resolveIndicatorPercent(Number.isFinite(value) ? value : 0);
 
   return {

@@ -42,7 +42,9 @@ pnpm start:go       # Expo Go（LAN，port 8082）
 pnpm web            # Web
 pnpm typecheck      # TypeScript 檢查
 pnpm check:tokens   # 設計 token 護欄（禁止硬編 hex／fontSize）
-pnpm check:contrast # WCAG 2.2 AA 對比護欄（78 組配對）
+pnpm check:contrast # WCAG 2.2 AA 對比護欄（338 組配對）
+pnpm check:cvd      # 色覺辨識護欄（Machado 2009 + CIEDE2000，72 組）
+pnpm check:colors   # 同時跑對比與色覺
 pnpm gen:colors     # 由 token 重新產生 docs/color-swatches.html
 ```
 
@@ -64,6 +66,7 @@ https://damp-term-b600.weather0215.workers.dev
 - ✅ M1／M1.5：Shell、4 個 tab、設計 token、16 個 UI primitives、S1 首頁 hi-fi（fixture）
 - ✅ Phase 1–7 前端設計改善：色彩收斂、字級／觸控、溫度排版、一週圖表／表格、無障礙、占位頁、token 護欄
 - ✅ 色彩 v2：Deep Sapphire 深色盤、`borderStrong`／`surfaceRaised`、WCAG 2.2 AA 對比護欄
+- ✅ 色彩 v2.1：對比三階（標準／增強／最高）、色覺四型（C／P／D／T）與 CVD 模擬驗證
 - 🟡 S1 與災時模式：畫面完成，使用 fixture；地點／指標／設定／防災卡為版面完成
 - ⏳ M2：S1 接真資料、地點選擇、收藏
 - ⏳ M3：觀測地圖

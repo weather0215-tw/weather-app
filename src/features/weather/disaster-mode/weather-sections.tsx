@@ -108,6 +108,7 @@ export function ForecastDisclosure({
                 <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: theme.space.sm }}>
                   <Text variant="bodyStrong">一週預報</Text>
                   <SegmentedControl
+                    variant="pill"
                     value={period}
                     onChange={setPeriod}
                     accessibilityLabel="預報時段"
@@ -183,7 +184,7 @@ function EmergencyButton({
       })}
     >
       <DisasterIcon name={icon} size={compact ? 16 : 20} color={theme.color.brand} />
-      <Text variant={compact ? 'caption' : 'bodyStrong'} style={{ color: theme.color.brand, fontWeight: '700' }}>
+      <Text variant={compact ? 'caption' : 'bodyStrong'} style={{ color: theme.color.brandText, fontWeight: '700' }}>
         {label}
       </Text>
       {description && !compact ? <Text variant="micro" tone="tertiary">{description}</Text> : null}

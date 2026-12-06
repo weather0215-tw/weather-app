@@ -14,17 +14,25 @@ export interface SegmentedControlProps<T extends string> {
   accessibilityLabel?: string;
   /** 外框背景；浮在地圖上時可傳 'surface'。 */
   tone?: 'sunken' | 'surface';
+  /**
+   * 外觀樣式：
+   * - inset（預設）：內凹軌道，選中狀態以白 pill＋邊界＋陰影呈現。
+   * - pill：全圓角軌道，選中狀態以 brand 實心 pill＋onBrand 文字呈現（一週預報、設定頁）。
+   */
+  variant?: 'inset' | 'pill';
 }
 
-/** 2–3 選項切換（白天／夜晚、圖層等）；選中狀態以 pill + 陰影呈現。 */
+/** 2–3 選項切換（白天／夜晚、圖層等）；inset 以 pill＋陰影、pill 以實心色塊呈現選中狀態。 */
 export function SegmentedControl<T extends string>({
   options,
   value,
   onChange,
   accessibilityLabel,
   tone = 'sunken',
+  variant = 'inset',
 }: SegmentedControlProps<T>) {
   const theme = useTheme();
+  const isPill = variant === 'pill';
   return (
     <View
       accessibilityRole="radiogroup"
@@ -32,13 +40,16 @@ export function SegmentedControl<T extends string>({
       style={{
         flexDirection: 'row',
         padding: theme.space.xxs,
-        borderRadius: theme.radius.sm,
+        borderRadius: isPill ? theme.radius.pill : theme.radius.sm,
         backgroundColor: tone === 'sunken' ? theme.color.surfaceSunken : theme.color.surface,
+        boxShadow: isPill ? theme.shadow.e1 : theme.shadow.none,
         alignSelf: 'flex-start',
       }}
     >
       {options.map((option) => {
         const selected = option.value === value;
+        // inset 選中時以 1px 邊界描邊，padding 同步扣除避免尺寸跳動；pill 改以實心填充，不需邊界。
+        const insetBorder = !isPill && selected ? 1 : 0;
         return (
           <Pressable
             key={option.value}
@@ -48,16 +59,21 @@ export function SegmentedControl<T extends string>({
             onPress={() => onChange(option.value)}
             hitSlop={{ top: 8, bottom: 8 }}
             style={{
-              borderWidth: selected ? 1 : 0,
+              borderWidth: insetBorder,
               borderColor: theme.color.borderStrong,
-              paddingHorizontal: theme.space.md - (selected ? 1 : 0),
-              paddingVertical: theme.space.xs + 1 - (selected ? 1 : 0),
-              borderRadius: theme.radius.sm - 2,
-              backgroundColor: selected ? theme.color.surface : 'transparent',
-              boxShadow: selected ? theme.shadow.e1 : theme.shadow.none,
+              paddingHorizontal: theme.space.md - insetBorder,
+              paddingVertical: theme.space.xs + 1 - insetBorder,
+              borderRadius: isPill ? theme.radius.pill : theme.radius.sm - 2,
+              backgroundColor: selected ? (isPill ? theme.color.brand : theme.color.surface) : 'transparent',
+              boxShadow: !isPill && selected ? theme.shadow.e1 : theme.shadow.none,
             }}
           >
-            <Text variant="caption" tone={selected ? 'primary' : 'tertiary'} maxFontSizeMultiplier={1.4} style={{ fontWeight: selected ? '600' : '500' }}>
+            <Text
+              variant="caption"
+              tone={selected ? (isPill ? 'onBrand' : 'primary') : isPill ? 'secondary' : 'tertiary'}
+              maxFontSizeMultiplier={1.4}
+              style={{ fontWeight: selected ? '600' : '500' }}
+            >
               {option.label}
             </Text>
           </Pressable>

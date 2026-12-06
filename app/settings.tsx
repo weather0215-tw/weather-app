@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { router } from 'expo-router';
 import { Switch, View } from 'react-native';
-import { ListRow, Screen, SectionHeader, SegmentedControl, Surface, Text, useToast } from '@/ui';
+import { ListRow, Screen, SectionHeader, SegmentedControl, Surface, Text, ThemeModePicker, useToast } from '@/ui';
 import { useTheme, useThemeMode } from '@/theme/ThemeProvider';
 import { useSirenNoticeReset } from '@/features/weather/siren-notice';
 import { PageHeader } from '@/features/shell/page-header';
@@ -9,9 +9,24 @@ import { PageHeader } from '@/features/shell/page-header';
 type Tone = 'standard' | 'life' | 'fun';
 type Vehicle = 'car' | 'motorcycle';
 
+/** 對比階：白話是「文字要跟背景差多少」。增強是預設，標準仍符合 WCAG AA。 */
+const CONTRAST_OPTIONS = [
+  { value: 'low', label: '標準' },
+  { value: 'medium', label: '增強' },
+  { value: 'high', label: '最高' },
+] as const;
+
+/** 色覺型別：白話是「用哪一套紅綠藍替代色，讓色弱者也分得出狀態」。 */
+const CVD_OPTIONS = [
+  { value: 'C', label: '一般' },
+  { value: 'P', label: '紅弱' },
+  { value: 'D', label: '綠弱' },
+  { value: 'T', label: '藍弱' },
+] as const;
+
 export default function SettingsScreen() {
   const theme = useTheme();
-  const { mode, setMode } = useThemeMode();
+  const { mode, setMode, contrast, setContrast, cvd, setCvd } = useThemeMode();
   const { showToast } = useToast();
   const resetSirenNotice = useSirenNoticeReset();
   const [tone, setTone] = useState<Tone>('standard');
@@ -24,18 +39,40 @@ export default function SettingsScreen() {
   };
 
   return (
-    <Screen scroll header={<PageHeader title="設定" subtitle="M5 會接上儲存與權限" />}>
+    <Screen scroll header={<PageHeader title="設定" />}>
       <SectionHeader title="外觀" />
       <Surface elevation="e1" padding="lg">
+        <ListRow title="主題" subtitle="預覽並選擇淺色或深色外觀">
+          <ThemeModePicker value={mode} onChange={setMode} accessibilityLabel="主題" />
+        </ListRow>
         <ListRow
-          title="主題"
-          subtitle="跟隨系統或固定淺色／深色"
-          trailing={<SegmentedControl value={mode} onChange={setMode} accessibilityLabel="主題" options={[{ value: 'light', label: '淺色' }, { value: 'dark', label: '深色' }]} />}
-        />
+          title="對比"
+          subtitle="文字與背景的亮度差；增強為預設，標準仍符合 WCAG AA"
+        >
+          <SegmentedControl
+            variant="pill"
+            value={contrast}
+            onChange={setContrast}
+            accessibilityLabel="對比"
+            options={CONTRAST_OPTIONS}
+          />
+        </ListRow>
+        <ListRow
+          title="色覺"
+          subtitle="只調整狀態色、AQI 與圖表；文字與背景不變"
+        >
+          <SegmentedControl
+            variant="pill"
+            value={cvd}
+            onChange={setCvd}
+            accessibilityLabel="色覺型別"
+            options={CVD_OPTIONS}
+          />
+        </ListRow>
         <ListRow
           title="標籤語氣"
           subtitle="指標狀態的用詞（M5）"
-          trailing={<SegmentedControl value={tone} onChange={setTone} accessibilityLabel="標籤語氣" options={[{ value: 'standard', label: '標準' }, { value: 'life', label: '生活' }, { value: 'fun', label: '風趣' }]} />}
+          trailing={<SegmentedControl variant="pill" value={tone} onChange={setTone} accessibilityLabel="標籤語氣" options={[{ value: 'standard', label: '標準' }, { value: 'life', label: '生活' }, { value: 'fun', label: '風趣' }]} />}
           divider={false}
         />
       </Surface>
@@ -45,7 +82,7 @@ export default function SettingsScreen() {
         <ListRow
           title="車種"
           subtitle="汽車與機車的風險評估不同"
-          trailing={<SegmentedControl value={vehicle} onChange={setVehicle} accessibilityLabel="車種" options={[{ value: 'car', label: '汽車' }, { value: 'motorcycle', label: '機車' }]} />}
+          trailing={<SegmentedControl variant="pill" value={vehicle} onChange={setVehicle} accessibilityLabel="車種" options={[{ value: 'car', label: '汽車' }, { value: 'motorcycle', label: '機車' }]} />}
           divider={false}
         />
       </Surface>

@@ -13,4 +13,5 @@ export { StatTile, type StatTileProps } from './StatTile';
 export { StateMessage, type StateMessageProps } from './StateMessage';
 export { Surface, type SurfaceProps } from './Surface';
 export { Text, type TextProps, type TextTone, type TextVariant } from './Text';
+export { ThemeModePicker, type ThemeModePickerProps } from './ThemeModePicker';
 export { ToastProvider, useToast } from './Toast';

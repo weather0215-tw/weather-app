@@ -376,9 +376,10 @@ Text / Surface / Screen / 各 feature 元件
 
 | Token | 值 | 用途 |
 |---|---|---|
-| `brand` | `#0057D9` | 主要動作、選中狀態 |
-| `brandBright` | `#2096FF` | 強調、漸層 |
-| `brandSoft` | `#EFF6FF` | 淡底、首日高亮 |
+| `brand` | `#0077CC` | UI 主色／互動色：填充、邊界、圖示（非文字 ≥3:1） |
+| `brandBright` | `#0EA5E9` | 品牌輔助／亮點：深底強調、按下態 |
+| `brandText` | `#004A80` | 品牌文字色（小字 ≥4.5:1） |
+| `brandSoft` | `#E0F2FE` | 淡底、首日高亮 |
 | `onBrand` | `#FFFFFF` | 品牌底上的文字 |
 | `textPrimary` | `#1E293B` | 標題、數值 |
 | `textSecondary` | `#475569` | 內文 |
@@ -392,7 +393,7 @@ Text / Surface / Screen / 各 feature 元件
 | `borderStrong` | `#7C8BA0` | 互動元件邊界（3:1） |
 | `divider` | `#F1F5F9` | 分隔線 |
 | `success` | `#15803D` | 良好 |
-| `warning` | `#B45309` | 注意（小字對比優先） |
+| `warning` | `#96610A` | 注意（小字對比優先；與 danger 的 ΔE00 26.5） |
 | `danger` | `#C81E1E` | 危險 |
 | `successSoft` | `#DCFCE7` | 良好淡底 |
 | `warningSoft` | `#FEF3C7` | 注意淡底 |
@@ -400,8 +401,8 @@ Text / Surface / Screen / 各 feature 元件
 | `attention` | `#FFB300` | 災時狀態列 |
 | `onAttention` | `#3B2A00` | 鵝黃底上的文字 |
 | `seismicOutline` | `#1E293B` | 震度色塊外框 |
-| `tempHigh` | `#F97316` | 高溫曲線 |
-| `tempLow` | `#38BDF8` | 低溫曲線 |
+| `tempHigh` | `#C2410C` | 高溫曲線與高溫文字（4.8:1） |
+| `tempLow` | `#0369A1` | 低溫曲線 |
 | `overlay` | `rgba(15,23,42,0.40)` | Modal 遮罩 |
 | `shadow` | `rgba(15,23,42,0.16)` | 陰影 |
 
@@ -411,9 +412,10 @@ Text / Surface / Screen / 各 feature 元件
 
 | Token | 值 | 用途 |
 |---|---|---|
-| `brand` | `#7BAEFF` | 主要動作、選中狀態 |
-| `brandBright` | `#B6D2FF` | 強調、漸層 |
-| `brandSoft` | `#223A63` | 淡底、首日高亮 |
+| `brand` | `#0EA5E9` | UI 主色／互動色：填充、邊界、圖示（非文字 ≥3:1） |
+| `brandBright` | `#7DD3FC` | 品牌輔助／亮點：深底強調、按下態 |
+| `brandText` | `#38BDF8` | 品牌文字色（小字 ≥4.5:1） |
+| `brandSoft` | `#0C3348` | 淡底、首日高亮 |
 | `onBrand` | `#08111F` | 品牌底上的文字 |
 | `textPrimary` | `#E9EFFA` | 標題、數值 |
 | `textSecondary` | `#C2CDDF` | 內文 |
@@ -428,7 +430,7 @@ Text / Surface / Screen / 各 feature 元件
 | `divider` | `#222E42` | 分隔線 |
 | `success` | `#5FD69A` | 良好 |
 | `warning` | `#FFC65C` | 注意 |
-| `danger` | `#FF8F8F` | 危險 |
+| `danger` | `#FF5C6C` | 危險（與 warning 的 ΔE00 42.1） |
 | `successSoft` | `#122A24` | 良好淡底 |
 | `warningSoft` | `#2A2412` | 注意淡底 |
 | `dangerSoft` | `#321A20` | 危險淡底 |
@@ -506,19 +508,76 @@ Text / Surface / Screen / 各 feature 元件
 **`attention` 鵝黃：** `#FFB300`，文字 `#3B2A00`。
 用於災時狀態列與地震應變按鈕；不用於一般警告 Badge。
 
-### 6.7 對比規則
+### 6.7 對比三階
+
+設定頁名稱：**標準（low）／增強（medium，預設）／最高（high）**。三階都是完整、可量測的文字階梯，不是把顏色調淡；「標準」仍符合 WCAG AA，不是低於 AA。
+
+| 階 | 內文 | 小字 | 裝飾／大型 | 互動邊界 |
+|---|---|---|---|---|
+| 標準 | ≥ 4.5 | ≥ 4.5 | ≥ 3 | ≥ 3 |
+| 增強 | ≥ 7 | ≥ 4.5 | ≥ 3 | ≥ 3 |
+| 最高 | ≥ 10（主）／≥ 7（次） | ≥ 4.5 | ≥ 4.5 | ≥ 4.5 |
+
+| Token | Light 標準 | Light 增強 | Light 最高 | Dark 標準 | Dark 增強 | Dark 最高 |
+|---|---|---|---|---|---|---|
+| `textPrimary` | `#334155` | `#1E293B` | `#020617` | `#C9D3E3` | `#E9EFFA` | `#F7FAFF` |
+| `textSecondary` | `#52627A` | `#475569` | `#1E293B` | `#AEB9CC` | `#C2CDDF` | `#DCE4F2` |
+| `textTertiary` | `#5F6E85` | `#5F6E85` | `#334155` | `#93A0B5` | `#9FADC4` | `#B9C5D8` |
+| `textMuted` | `#74839A` | `#74839A` | `#475569` | `#74839B` | `#8391A8` | `#9AA8BE` |
+| `borderStrong` | `#7C8BA0` | `#7C8BA0` | `#5B6A80` | `#6B7A92` | `#6B7A92` | `#A3B1C6` |
+| `brand` | `#0077CC` | `#0077CC` | `#0068B8` | `#0EA5E9` | `#0EA5E9` | `#0EA5E9` |
+
+> 淺色「標準」與「增強」的 `textTertiary`／`textMuted` 同值：這兩個 token 在淺色已貼近 AA 下限，再調亮就會低於 4.5:1，因此不再往下退。這是刻意保留的安全邊界。
+
+### 6.8 色覺四型（C／P／D／T）
+
+- **C**：一般三色覺，使用定案盤。
+- **P**：Protan（紅色弱）；**D**：Deutan（綠色弱）；**T**：Tritan（藍色弱）。
+- 只重映射有色彩語意的 token：`success`／`warning`／`danger`、`tempHigh`／`tempLow`、AQI 六階。
+- 中性色、表面、文字階梯完全不動，所以三階對比在任何色覺型別都成立。
+- 顏色一律搭配圖示與文字（雙重編碼），不靠顏色當唯一線索。
+
+**Light**
+
+| 語意 | C | P | D | T |
+|---|---|---|---|---|
+| `success` | `#15803D` | `#1D4ED8` | `#0F766E` | `#15803D` |
+| `warning` | `#96610A` | `#96610A` | `#96610A` | `#B45309` |
+| `danger` | `#C81E1E` | `#B01E48` | `#5A1616` | `#6B21A8` |
+| `tempHigh` | `#C2410C` | `#C2410C` | `#C2410C` | `#C2410C` |
+| `tempLow` | `#0369A1` | `#1D4ED8` | `#0F766E` | `#15803D` |
+
+**Dark**
+
+| 語意 | C | P | D | T |
+|---|---|---|---|---|
+| `success` | `#5FD69A` | `#67D4F5` | `#4FD1C5` | `#7BD88F` |
+| `warning` | `#FFC65C` | `#FFD166` | `#FFD166` | `#FFB86B` |
+| `danger` | `#FF5C6C` | `#FF5773` | `#EA6C81` | `#FF5F48` |
+| `tempHigh` | `#FFA94D` | `#FFC65C` | `#FFB07A` | `#FFB86B` |
+| `tempLow` | `#66C7FF` | `#7BAEFF` | `#7BAEFF` | `#7BD88F` |
+
+**驗證方式：** `pnpm check:cvd` 以 Machado et al. (2009) 100% 色覺缺陷矩陣模擬 P／D／T，再用 CIEDE2000 計算感知差。語意色最小 ΔE00 ≥ 20、AQI 相鄰階 ≥ 10。
+
+**已知限制（不隱藏）：**
+
+- 災時嚴重度四階目前仍共用 C 型色盤，靠「注意／警戒／嚴重／極嚴重」文字與圖示區分；尚未做四型的獨立色階。
+- 震度十階是氣象署固定色階，不隨色覺型別切換；目前靠數字與名稱雙重編碼。
+- 體感／濕度／風速色票目前只有 light／dark 兩套，尚未依 C／P／D／T 重映射。
+
+### 6.9 對比規則
 
 1. 10–12px 文字一律使用 `textTertiary` 以上。
 2. `textMuted` 只用於 ≥14px 或裝飾性文字；深色模式在 `surfaceRaised` 上仍有 4.44:1。
 3. 狀態 Badge 使用「淡底 + 高對比文字」，不直接用主色當小字。
 4. 深色模式不直接反相；每個語意色單獨調色。
 5. 圖表線條與背景至少維持 3:1 對比。
-6. 互動元件（輸入框、次要按鈕、選中分段）使用 `borderStrong`，與相鄰表面至少 3:1（WCAG 1.4.11）。
+6. 互動元件（輸入框、次要按鈕、選中分段）使用 `borderStrong`，與相鄰表面至少 3:1（WCAG 1.4.11）；`SegmentedControl` 的 `pill` 樣式改以 `brand` 實心填充表達選中，與軌道至少 3:1。
 7. 卡片邊界 `border` 是裝飾用（1.35:1）；卡片分組同時靠間距與內容層級，不單靠顏色。
 8. QR code 是唯一允許純黑白的例外。
-9. 以上由 `pnpm check:contrast` 自動驗證（78 組配對），CI 失敗即不可合併。
+9. 以上由 `pnpm check:contrast` 自動驗證（338 組配對、14 組設定），色覺辨識由 `pnpm check:cvd` 驗證（72 組配對）；CI 失敗即不可合併。
 
-### 6.8 顏色使用禁忌
+### 6.10 顏色使用禁忌
 
 - 元件不得硬編 hex。
 - 資料層不得持有 hex。
@@ -624,7 +683,7 @@ Text / Surface / Screen / 各 feature 元件
 | `SectionHeader` | 區塊標題＋品牌短豎線＋右側動作 | ✅ |
 | `Badge` | 狀態標籤；支援震度色階 | ✅ |
 | `StatTile` | 三個指標 tile | ✅ |
-| `SegmentedControl` | 2–3 選項切換；radio 語意 | ✅ |
+| `SegmentedControl` | 2–3 選項切換；radio 語意；inset（預設）／pill（一週預報／設定）樣式 | ✅ |
 | `ListRow` | 設定與清單列 | ✅ |
 | `IconButton` | 44×44 圖示按鈕 | ✅ |
 | `Button` | primary／secondary／ghost；44／36 | ✅ |
@@ -1318,6 +1377,7 @@ QR code 必須固定黑白才能被掃描，不跟隨主題。
 | 2026-11-20 | IA v1.0 | 產品 IA 與設計規格初版 |
 | 2026-12-04 | SRDS v1.0 | 建立前端設計規格；整理現況與 M2–M6 未來規格 |
 | 2026-12-06 | 色彩 v2 | Deep Sapphire 深色盤、`borderStrong`／`surfaceRaised`、WCAG 2.2 AA 對比護欄 |
+| 2026-12-06 | 色彩 v2.1 | 對比三階、色覺四型（C／P／D／T）、Machado 2009 + CIEDE2000 護欄 |
 
 ### 附錄 D：設計審查清單
 

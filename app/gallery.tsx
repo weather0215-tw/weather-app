@@ -17,9 +17,10 @@ import {
   StateMessage,
   Surface,
   Text,
+  ThemeModePicker,
   useToast,
 } from '@/ui';
-import { useTheme } from '@/theme/ThemeProvider';
+import { useTheme, useThemeMode } from '@/theme/ThemeProvider';
 import { AqiBar } from '@/features/weather/aqi-bar';
 import { TemperatureDisplay } from '@/features/weather/temperature-display';
 import { WeatherIcon } from '@/features/weather/weather-icon';
@@ -53,6 +54,7 @@ const SCENARIOS = (['standard', 'sparse'] as const satisfies readonly ScenarioId
 
 export default function GalleryScreen() {
   const theme = useTheme();
+  const { setMode } = useThemeMode();
   const { showToast } = useToast();
   const [period, setPeriod] = useState<'day' | 'night'>('day');
   const [sheetOpen, setSheetOpen] = useState(false);
@@ -137,6 +139,8 @@ export default function GalleryScreen() {
         <Stack gap="md">
           <Stack direction="row" gap="sm" wrap>
             <Swatch color={theme.color.brand} label="brand" />
+            <Swatch color={theme.color.brandBright} label="brandBright" />
+            <Swatch color={theme.color.brandText} label="brandText" />
             <Swatch color={theme.color.brandSoft} label="brandSoft" />
             <Swatch color={theme.color.surface} label="surface" />
             <Swatch color={theme.color.surfaceAlt} label="surfaceAlt" />
@@ -202,6 +206,7 @@ export default function GalleryScreen() {
       <Surface elevation="e1" padding="lg">
         <Stack gap="lg">
           <SegmentedControl
+            variant="pill"
             value={period}
             onChange={setPeriod}
             accessibilityLabel="預報時段"
@@ -224,15 +229,34 @@ export default function GalleryScreen() {
 
       <SectionHeader title="SegmentedControl" subtitle="鍵盤與讀屏使用 radio 語意" />
       <Surface elevation="e1" padding="lg">
-        <SegmentedControl
-          value={period}
-          onChange={setPeriod}
-          accessibilityLabel="預報時段"
-          options={[
-            { value: 'day', label: '白天' },
-            { value: 'night', label: '夜晚' },
-          ]}
-        />
+        <Stack gap="sm">
+          <Text variant="micro" tone="tertiary">inset（預設）</Text>
+          <SegmentedControl
+            value={period}
+            onChange={setPeriod}
+            accessibilityLabel="預報時段"
+            options={[
+              { value: 'day', label: '白天' },
+              { value: 'night', label: '夜晚' },
+            ]}
+          />
+          <Text variant="micro" tone="tertiary">pill（一週預報／設定頁）</Text>
+          <SegmentedControl
+            variant="pill"
+            value={period}
+            onChange={setPeriod}
+            accessibilityLabel="預報時段"
+            options={[
+              { value: 'day', label: '白天' },
+              { value: 'night', label: '夜晚' },
+            ]}
+          />
+        </Stack>
+      </Surface>
+
+      <SectionHeader title="ThemeModePicker" subtitle="設定頁主題切換：手機預覽＋radio 語意，選中不只靠顏色" />
+      <Surface elevation="e1" padding="lg">
+        <ThemeModePicker value={theme.mode} onChange={setMode} accessibilityLabel="主題（展示）" />
       </Surface>
 
       <SectionHeader title="Accordion" subtitle="同時只開一項，expanded 進入 a11y" />

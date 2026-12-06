@@ -42,7 +42,7 @@ export function Button({
     ghost: {
       backgroundColor: 'transparent',
       borderColor: 'transparent',
-      color: theme.color.brand,
+      color: theme.color.brandText,
     },
   }[variant];
 

@@ -29,7 +29,7 @@ export function Text({ variant = 'body', tone = 'primary', style, ...rest }: Tex
     secondary: theme.color.textSecondary,
     tertiary: theme.color.textTertiary,
     muted: theme.color.textMuted,
-    brand: theme.color.brand,
+    brand: theme.color.brandText,
     success: theme.color.success,
     warning: theme.color.warning,
     danger: theme.color.danger,

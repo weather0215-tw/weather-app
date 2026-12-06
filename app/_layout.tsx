@@ -3,7 +3,7 @@ import { StatusBar } from 'expo-status-bar';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { ToastProvider } from '@/ui';
 import { SirenNoticeProvider } from '@/features/weather/siren-notice';
-import { ThemeProvider, useTheme, useThemeMode } from '@/theme/ThemeProvider';
+import { ThemeProvider, useTheme } from '@/theme/ThemeProvider';
 
 /** 透明 Modal 路由的容器樣式：不可有底色，才能看見底下的頁面。 */
 const transparentScreen = { backgroundColor: 'transparent' } as const;
@@ -24,10 +24,13 @@ const sheetScreenOptions = {
 
 function RootNavigator() {
   const theme = useTheme();
-  const { mode } = useThemeMode();
   return (
     <>
-      <StatusBar style={mode === 'dark' ? 'light' : 'dark'} />
+      {/*
+        狀態列跟隨實際渲染的主題（theme.mode），而不是目標主題：
+        淡出淡入期間若先切換狀態列，會出現內容還沒換、狀態列已先跳色的閃動。
+      */}
+      <StatusBar style={theme.mode === 'dark' ? 'light' : 'dark'} />
       <Stack
         screenOptions={{
           headerShown: false,

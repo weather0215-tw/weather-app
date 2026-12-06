@@ -6,7 +6,7 @@
 import { writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, resolve } from 'node:path';
-import { lightTheme, darkTheme, seismicIntensity } from '../src/theme/tokens.ts';
+import { lightTheme, darkTheme, resolveTheme, seismicIntensity } from '../src/theme/tokens.ts';
 import {
   feelsLikePalette,
   humidityPalette,
@@ -18,8 +18,9 @@ const __dirname = dirname(fileURLToPath(import.meta.url));
 const outFile = resolve(__dirname, '../docs/color-swatches.html');
 
 const coreTokens = [
-  ['brand', '主要動作、選中狀態'],
-  ['brandBright', '強調、漸層、按下態'],
+  ['brand', 'UI 主色／互動色：填充、邊界、圖示（3:1）'],
+  ['brandBright', '品牌輔助／亮點：深底強調、按下態'],
+  ['brandText', '品牌文字色（小字 4.5:1）'],
   ['brandSoft', '淡底、首日高亮、目前位置按鈕'],
   ['onBrand', '品牌底上的文字'],
   ['textPrimary', '標題、數值'],
@@ -80,6 +81,54 @@ const coreRows = coreTokens.map(([key, use]) => {
   const dark = darkTheme.color[key];
   return `<tr><th>${key}</th><td class="use">${use}</td><td class="hex">${sw(light)}</td><td class="hex">${sw(dark)}</td></tr>`;
 }).join('\n');
+
+const tierLabels = [
+  ['low', '標準'],
+  ['medium', '增強'],
+  ['high', '最高'],
+];
+const tierKeys = [
+  ['textPrimary', '主內文'],
+  ['textSecondary', '次要內文'],
+  ['textTertiary', '小字'],
+  ['textMuted', '裝飾／大型'],
+  ['borderStrong', '互動邊界'],
+  ['brand', '品牌／互動'],
+];
+const tierRows = tierKeys.map(([key, label]) => {
+  const cells = [];
+  for (const mode of ['light', 'dark']) {
+    for (const [tier] of tierLabels) {
+      cells.push(`<td class="hex">${sw(resolveTheme({ mode, contrast: tier }).color[key])}</td>`);
+    }
+  }
+  return `<tr><th>${label}<br><span class="use">${key}</span></th>${cells.join('')}</tr>`;
+}).join('');
+
+const cvdLabels = [
+  ['C', '一般 C'],
+  ['P', '紅弱 P'],
+  ['D', '綠弱 D'],
+  ['T', '藍弱 T'],
+];
+const semanticKeys = [
+  ['success', '成功／良好'],
+  ['warning', '注意'],
+  ['danger', '危險'],
+  ['tempHigh', '高溫'],
+  ['tempLow', '低溫'],
+];
+const semanticCvdRows = semanticKeys.map(([key, label]) => {
+  const light = cvdLabels.map(([cvd]) => `<td class="hex">${sw(resolveTheme({ mode: 'light', cvd }).color[key])}</td>`).join('');
+  const dark = cvdLabels.map(([cvd]) => `<td class="hex">${sw(resolveTheme({ mode: 'dark', cvd }).color[key])}</td>`).join('');
+  return `<tr><th>${label}<br><span class="use">${key}</span></th>${light}${dark}</tr>`;
+}).join('');
+
+const aqiCvdRows = aqiLabels.map((label, i) => {
+  const light = cvdLabels.map(([cvd]) => `<td class="hex">${sw(resolveTheme({ mode: 'light', cvd }).color.aqiScale[i])}</td>`).join('');
+  const dark = cvdLabels.map(([cvd]) => `<td class="hex">${sw(resolveTheme({ mode: 'dark', cvd }).color.aqiScale[i])}</td>`).join('');
+  return `<tr><th>${label}</th>${light}${dark}</tr>`;
+}).join('');
 
 const aqiRows = aqiLabels.map((label, i) => `
   <tr><th>${label}</th>
@@ -168,7 +217,7 @@ const html = `<!doctype html>
   <p class="sub">由 <code>scripts/gen-color-swatches.mjs</code> 從 token 自動產生；請勿手動編輯。</p>
 
   <nav>
-    <a href="#core">核心語意色</a><a href="#aqi">AQI 六階</a><a href="#severity">災時嚴重度</a>
+    <a href="#core">核心語意色</a><a href="#tiers">對比三階</a><a href="#cvd">色覺四型</a><a href="#aqi">AQI 六階</a><a href="#severity">災時嚴重度</a>
     <a href="#seismic">震度十階</a><a href="#feels">體感溫度</a><a href="#humidity">相對濕度</a>
     <a href="#wind">風速</a><a href="#neutral">缺值</a>
   </nav>
@@ -180,8 +229,32 @@ const html = `<!doctype html>
     <tbody>${coreRows}</tbody>
   </table></div>
 
+  <h2 id="tiers">1A. 對比三階<span class="en">Contrast tiers</span><span class="mode">標準 ｜ 增強 ｜ 最高</span></h2>
+  <p class="note">只換文字階梯與互動邊界；表面、品牌語意不變。「標準」仍符合 WCAG AA，不是低於 AA。預設為「增強」。</p>
+  <div class="card scroll"><table>
+    <thead><tr><th rowspan="2" style="width:180px">Token</th><th colspan="3">Light</th><th colspan="3">Dark</th></tr>
+    <tr><th>標準</th><th>增強</th><th>最高</th><th>標準</th><th>增強</th><th>最高</th></tr></thead>
+    <tbody>${tierRows}</tbody>
+  </table></div>
+
+  <h2 id="cvd">1B. 色覺四型<span class="en">Colour vision</span><span class="mode">C ｜ P ｜ D ｜ T</span></h2>
+  <p class="note">只重映射語意色與 AQI，中性色與文字階梯不動。顏色一律搭配圖示與文字（雙重編碼）。</p>
+  <div class="card scroll"><table>
+    <thead><tr><th rowspan="2" style="width:180px">語意</th><th colspan="4">Light</th><th colspan="4">Dark</th></tr>
+    <tr>${cvdLabels.map(([, label]) => `<th>${label}</th>`).join('')}${cvdLabels.map(([, label]) => `<th>${label}</th>`).join('')}</tr></thead>
+    <tbody>${semanticCvdRows}</tbody>
+  </table></div>
+
+  <h2 id="aqi-cvd">1C. AQI 色覺映射<span class="en">AQI by colour vision</span><span class="mode">C ｜ P ｜ D ｜ T</span></h2>
+  <p class="note">六階一定保留數字與等級文字；色相只是輔助。相鄰階以 Machado 2009 模擬後 ΔE00 ≥ 10 驗證。</p>
+  <div class="card scroll"><table>
+    <thead><tr><th rowspan="2" style="width:170px">階／範圍</th><th colspan="4">Light</th><th colspan="4">Dark</th></tr>
+    <tr>${cvdLabels.map(([, label]) => `<th>${label}</th>`).join('')}${cvdLabels.map(([, label]) => `<th>${label}</th>`).join('')}</tr></thead>
+    <tbody>${aqiCvdRows}</tbody>
+  </table></div>
+
   <h2 id="aqi">2. AQI 六階<span class="en">Air quality</span><span class="mode">Light ｜ Dark</span></h2>
-  <p class="note">深色六階以亮度排序，灰階也能分辨；顏色只是輔助，數值與等級文字為必要。</p>
+  <p class="note">六階的相鄰色以 CVD 模擬後 ΔE00 ≥ 10 驗證；不強制亮度單調，改以數字、等級文字與橫條位置三重編碼。</p>
   <div class="card scroll"><table>
     <thead><tr><th style="width:170px">階／範圍</th><th>L 主色</th><th>L 淡底</th><th>L 文字</th><th>D 主色</th><th>D 淡底</th><th>D 文字</th></tr></thead>
     <tbody>${aqiRows}</tbody>

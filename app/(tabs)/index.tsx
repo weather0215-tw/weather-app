@@ -238,6 +238,7 @@ export default function WeatherHomeScreen() {
             title="一週預報"
             action={
               <SegmentedControl
+                variant="pill"
                 value={period}
                 onChange={setPeriod}
                 accessibilityLabel="預報時段"

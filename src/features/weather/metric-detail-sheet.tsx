@@ -53,7 +53,7 @@ export function MetricDetailSheet({ kind, city, district, observedTime, weather,
 
   const stat = kind === 'aqi' ? null : toWeatherStat(kind);
   const details = stat ? getWeatherStatDetails(stat, weather, theme.mode) : null;
-  const aqiStatus = aqi ? resolveAqiStatus(aqi.value, aqi.status, theme.mode) : null;
+  const aqiStatus = aqi ? resolveAqiStatus(aqi.value, aqi.status, theme.color) : null;
 
   const title = details ? `即時${details.title}` : '即時空氣品質';
   const value = details?.value ?? aqi?.value ?? '—';

@@ -340,7 +340,8 @@ V2 的導覽從 **6 個 `AppTab`（其中 3 個使用者到不了）** 收斂成
 - **Token 來源：** `src/theme/tokens.ts`、`src/theme/status-palettes.ts`
 - **字級：** 13 個 token，包含 `display`／`tempUnit`／`metricValue`／`metricUnit`／`h1`–`h3`／`body`／`bodyStrong`／`bodyLarge`／`caption`／`micro`／`tabLabel`
 - **色彩：** 淺色與深色對等；深色 v2 以 Deep Sapphire `#131A28` 為畫布；AQI 六階；震度十階；體感 10 階、濕度 6 階、風速 18 階；災時嚴重度四階
-- **對比：** `pnpm check:contrast` 驗證 78 組 WCAG 2.2 AA 配對；互動邊界使用 `borderStrong`（3:1）
+- **對比：** `pnpm check:contrast` 驗證 338 組 WCAG 2.2 AA 配對（2 模式 × 3 階 × 4 型）；互動邊界使用 `borderStrong`（3:1）
+- **色覺：** `pnpm check:cvd` 以 Machado 2009 + CIEDE2000 驗證 72 組語意／AQI 配對
 - **圓角：** `sm 8`／`md 12`／`lg 14`／`xl 18`／`card 20`／`sheet 25`／`pill 999`
 - **陰影：** `e1` 卡片、`e2` 主要卡、`e3` 浮層與 modal
 - **動效：** `fast 150ms`／`base 300ms`／`slow 650ms`；減少動態時位移與縮放改為 0ms
@@ -363,7 +364,7 @@ V2 的導覽從 **6 個 `AppTab`（其中 3 個使用者到不了）** 收斂成
 | `SectionHeader` | ✅ | 品牌短豎線＋標題＋右側動作 |
 | `Badge` | ✅ | 狀態標籤；支援震度色階 |
 | `StatTile` | ✅ | 三個指標 tile |
-| `SegmentedControl` | ✅ | 2–3 選項；radio 語意 |
+| `SegmentedControl` | ✅ | 2–3 選項；radio 語意；inset／pill 樣式 |
 | `ListRow` | ✅ | 設定與清單列 |
 | `IconButton` | ✅ | 44×44 |
 | `Skeleton` | ✅ | 載入骨架 |

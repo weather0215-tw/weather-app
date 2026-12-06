@@ -21,7 +21,7 @@ export function Badge({ label, tone = 'neutral', seismicLevel, size = 'sm', dot 
   const theme = useTheme();
   const palette: Record<BadgeTone, { bg: string; fg: string }> = {
     neutral: { bg: theme.color.surfaceSunken, fg: theme.color.textSecondary },
-    brand: { bg: theme.color.brandSoft, fg: theme.color.brand },
+    brand: { bg: theme.color.brandSoft, fg: theme.color.brandText },
     success: { bg: theme.color.successSoft, fg: theme.color.success },
     warning: { bg: theme.color.warningSoft, fg: theme.color.warning },
     danger: { bg: theme.color.dangerSoft, fg: theme.color.danger },

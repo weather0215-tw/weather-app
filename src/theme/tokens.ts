@@ -11,6 +11,26 @@ import type { TextStyle } from 'react-native';
 
 export type ThemeMode = 'light' | 'dark';
 
+/**
+ * 對比階（Contrast tier）：白話是「文字與背景的亮度差要多大」。
+ * - low（標準）：符合 WCAG AA 的最低要求，降低眩光。
+ * - medium（增強，預設）：內文拉到 AA+（≥7:1），一般閱讀最舒服。
+ * - high（最高）：內文往 AAA（≥10:1）靠近，低視能與強光環境優先。
+ */
+export type ContrastTier = 'low' | 'medium' | 'high';
+
+/**
+ * 色覺型別（CVD type）：白話是「用哪一套語意色，讓不同色弱也能分辨」。
+ * C＝一般三色覺；P＝紅色弱；D＝綠色弱；T＝藍色弱。
+ */
+export type CvdType = 'C' | 'P' | 'D' | 'T';
+
+export interface ThemeSelection {
+  mode: ThemeMode;
+  contrast: ContrastTier;
+  cvd: CvdType;
+}
+
 /** 氣象署 10 級震度色階（0～7）。 */
 export type SeismicIntensityLevel = '0' | '1' | '2' | '3' | '4' | '5-' | '5+' | '6-' | '6+' | '7';
 
@@ -34,8 +54,12 @@ export const seismicIntensity: Record<SeismicIntensityLevel, SeismicIntensitySty
 };
 
 export interface ThemeColors {
+  /** UI 主色／互動色：按鈕填充、選中 pill、邊界、圖示（非文字，≥3:1）。 */
   brand: string;
+  /** 品牌輔助色／亮點：深色底上的強調文字、按下態、漸層。 */
   brandBright: string;
+  /** 品牌文字色：小字級的品牌色文字（≥4.5:1），與 brand 填充分開調色。 */
+  brandText: string;
   brandSoft: string;
   onBrand: string;
 
@@ -106,6 +130,8 @@ export interface ThemeColors {
 
 export interface Theme {
   mode: ThemeMode;
+  contrast: ContrastTier;
+  cvd: CvdType;
   color: ThemeColors;
   space: {
     xxs: number;
@@ -198,9 +224,10 @@ const typography: Theme['typography'] = {
 };
 
 const lightColors: ThemeColors = {
-  brand: '#0057D9',
-  brandBright: '#2096FF',
-  brandSoft: '#EFF6FF',
+  brand: '#0077CC',
+  brandBright: '#0EA5E9',
+  brandText: '#004A80',
+  brandSoft: '#E0F2FE',
   onBrand: '#FFFFFF',
 
   textPrimary: '#1E293B',
@@ -218,7 +245,8 @@ const lightColors: ThemeColors = {
   divider: '#F1F5F9',
 
   success: '#15803D',
-  warning: '#B45309',
+  // 由 CVD 驗證回推：比原 #B45309 更偏黃，與 danger 的 ΔE00 從 15.6 拉到 26.5。
+  warning: '#96610A',
   danger: '#C81E1E',
   successSoft: '#DCFCE7',
   warningSoft: '#FEF3C7',
@@ -238,8 +266,9 @@ const lightColors: ThemeColors = {
 
   seismicOutline: '#1E293B',
 
-  tempHigh: '#F97316',
-  tempLow: '#38BDF8',
+  // tempHigh 也會當成高溫文字（一週表格），因此用可達 4.5:1 的深橘。
+  tempHigh: '#C2410C',
+  tempLow: '#0369A1',
 
   hourlyDayTint: '#FEF9E7',
   hourlyNightTint: '#EFF4FB',
@@ -256,9 +285,11 @@ const lightColors: ThemeColors = {
 };
 
 const darkColors: ThemeColors = {
-  brand: '#7BAEFF',
-  brandBright: '#B6D2FF',
-  brandSoft: '#223A63',
+  // 深色模式不直接反相：互動主色改用 Light Blue 家族，文字另調一階確保 ≥4.5:1。
+  brand: '#0EA5E9',
+  brandBright: '#7DD3FC',
+  brandText: '#38BDF8',
+  brandSoft: '#0C3348',
   onBrand: '#08111F',
 
   textPrimary: '#E9EFFA',
@@ -277,7 +308,8 @@ const darkColors: ThemeColors = {
 
   success: '#5FD69A',
   warning: '#FFC65C',
-  danger: '#FF8F8F',
+  // 與 warning 的 ΔE00 需 ≥20；原本的 #FF8F8F 只有 15.6，偏粉且和琥珀色太近。
+  danger: '#FF5C6C',
   successSoft: '#122A24',
   warningSoft: '#2A2412',
   dangerSoft: '#321A20',
@@ -315,36 +347,186 @@ const darkColors: ThemeColors = {
   shadow: 'rgba(0,0,0,0.60)',
 };
 
-export const lightTheme: Theme = {
-  mode: 'light',
-  color: lightColors,
-  space,
-  radius,
-  typography,
-  shadow: {
+const shadows: Record<ThemeMode, Theme['shadow']> = {
+  light: {
     none: 'none',
     e1: '0 1px 3px rgba(0,0,0,0.06)',
     e2: '0 4px 20px rgba(15,23,42,0.06)',
     e3: '0 20px 40px rgba(15,23,42,0.18)',
   },
-  motion: { fast: 150, base: 300, slow: 650 },
-};
-
-export const darkTheme: Theme = {
-  mode: 'dark',
-  color: darkColors,
-  space,
-  radius,
-  typography,
-  shadow: {
+  dark: {
     none: 'none',
     e1: '0 1px 3px rgba(0,0,0,0.40)',
     e2: '0 8px 24px rgba(0,0,0,0.32)',
     e3: '0 20px 40px rgba(0,0,0,0.50)',
   },
-  motion: { fast: 150, base: 300, slow: 650 },
 };
 
+const motion = { fast: 150, base: 300, slow: 650 } as const;
+
+type TextLadder = Pick<ThemeColors, 'textPrimary' | 'textSecondary' | 'textTertiary' | 'textMuted' | 'borderStrong'> & {
+  /** 高對比階會把品牌藍再壓深，讓非文字互動元件也達 4.5:1。 */
+  brand: string;
+  /** Toast 動作文字會疊在 textPrimary 深底上，低對比階需要更亮的藍。 */
+  brandBright: string;
+};
+
+/**
+ * 六組基礎盤（2 模式 × 3 對比階）：只換文字階梯與互動邊界，表面與品牌含義不變。
+ * 白話：同一套房間，只調燈泡亮度，不動牆壁顏色。
+ */
+const contrastLadders: Record<ThemeMode, Record<ContrastTier, TextLadder>> = {
+  light: {
+    low: {
+      textPrimary: '#334155',
+      textSecondary: '#52627A',
+      textTertiary: '#5F6E85',
+      textMuted: '#74839A',
+      borderStrong: '#7C8BA0',
+      brand: '#0077CC',
+      brandBright: '#38BDF8',
+    },
+    medium: {
+      textPrimary: '#1E293B',
+      textSecondary: '#475569',
+      textTertiary: '#5F6E85',
+      textMuted: '#74839A',
+      borderStrong: '#7C8BA0',
+      brand: '#0077CC',
+      brandBright: '#0EA5E9',
+    },
+    high: {
+      textPrimary: '#020617',
+      textSecondary: '#1E293B',
+      textTertiary: '#334155',
+      textMuted: '#475569',
+      borderStrong: '#5B6A80',
+      brand: '#0068B8',
+      brandBright: '#0EA5E9',
+    },
+  },
+  dark: {
+    low: {
+      textPrimary: '#C9D3E3',
+      textSecondary: '#AEB9CC',
+      textTertiary: '#93A0B5',
+      textMuted: '#74839B',
+      borderStrong: '#6B7A92',
+      brand: '#0EA5E9',
+      brandBright: '#38BDF8',
+    },
+    medium: {
+      textPrimary: '#E9EFFA',
+      textSecondary: '#C2CDDF',
+      textTertiary: '#9FADC4',
+      textMuted: '#8391A8',
+      borderStrong: '#6B7A92',
+      brand: '#0EA5E9',
+      brandBright: '#7DD3FC',
+    },
+    high: {
+      textPrimary: '#F7FAFF',
+      textSecondary: '#DCE4F2',
+      textTertiary: '#B9C5D8',
+      textMuted: '#9AA8BE',
+      borderStrong: '#A3B1C6',
+      brand: '#0EA5E9',
+      brandBright: '#7DD3FC',
+    },
+  },
+};
+
+type CvdSemantic = Pick<ThemeColors, 'success' | 'warning' | 'danger' | 'tempHigh' | 'tempLow'>;
+
+/**
+ * 八組語意覆寫（2 模式 × 4 型）：只換有「意義」的顏色。
+ * 中性色、表面、文字完全不動，所以三階對比在任何色覺型別都成立。
+ * C 型直接使用基礎盤，不另外覆寫。
+ */
+const cvdSemantics: Record<ThemeMode, Record<Exclude<CvdType, 'C'>, CvdSemantic>> = {
+  light: {
+    P: { success: '#1D4ED8', warning: '#96610A', danger: '#B01E48', tempHigh: '#C2410C', tempLow: '#1D4ED8' },
+    D: { success: '#0F766E', warning: '#96610A', danger: '#5A1616', tempHigh: '#C2410C', tempLow: '#0F766E' },
+    T: { success: '#15803D', warning: '#B45309', danger: '#6B21A8', tempHigh: '#C2410C', tempLow: '#15803D' },
+  },
+  dark: {
+    P: { success: '#67D4F5', warning: '#FFD166', danger: '#FF5773', tempHigh: '#FFC65C', tempLow: '#7BAEFF' },
+    D: { success: '#4FD1C5', warning: '#FFD166', danger: '#EA6C81', tempHigh: '#FFB07A', tempLow: '#7BAEFF' },
+    T: { success: '#7BD88F', warning: '#FFB86B', danger: '#FF5F48', tempHigh: '#FFB86B', tempLow: '#7BD88F' },
+  },
+};
+
+interface AqiPalette {
+  scale: ThemeColors['aqiScale'];
+  text: ThemeColors['aqiScaleText'];
+}
+
+const cvdAqi: Record<ThemeMode, Record<CvdType, AqiPalette>> = {
+  light: {
+    C: { scale: lightColors.aqiScale, text: lightColors.aqiScaleText },
+    P: {
+      scale: ['#0EA5E9', '#FDE047', '#FB923C', '#E11D48', '#A855F7', '#9F1239'],
+      text: ['#0369A1', '#A16207', '#C2410C', '#BE123C', '#7E22CE', '#881337'],
+    },
+    D: {
+      scale: ['#14B8A6', '#FDE047', '#FB923C', '#DB2777', '#A855F7', '#9D174D'],
+      text: ['#0F766E', '#A16207', '#C2410C', '#BE185D', '#7E22CE', '#831843'],
+    },
+    T: {
+      scale: ['#22C55E', '#F59E0B', '#EF4444', '#BE185D', '#7C3AED', '#831843'],
+      text: ['#15803D', '#B45309', '#B91C1C', '#BE185D', '#6D28D9', '#831843'],
+    },
+  },
+  dark: {
+    C: { scale: darkColors.aqiScale, text: darkColors.aqiScaleText },
+    P: {
+      scale: ['#5CE3E3', '#FDE047', '#F59E0B', '#FB7185', '#D8B4FE', '#F472B6'],
+      text: ['#5CE3E3', '#FDE047', '#FDBA74', '#FDBA74', '#D8B4FE', '#F9A8D4'],
+    },
+    D: {
+      scale: ['#5CE3C0', '#FDE047', '#FB923C', '#EC4899', '#C4B5FD', '#F43F5E'],
+      text: ['#5CE3C0', '#FDE047', '#FDBA74', '#F9A8D4', '#D8B4FE', '#FDA4AF'],
+    },
+    T: {
+      scale: ['#86EFAC', '#FBBF24', '#FB7185', '#E879F9', '#A78BFA', '#DB2777'],
+      text: ['#86EFAC', '#FDE047', '#FDA4AF', '#F0ABFC', '#C4B5FD', '#F9A8D4'],
+    },
+  },
+};
+
+/**
+ * 解析主題：白話是「依三個開關挑出最後要用的那一組顏色」。
+ * 元件仍然只呼叫 `useTheme()`，不需要知道自己拿到哪一階哪一型。
+ */
+export function resolveTheme({ mode, contrast = 'medium', cvd = 'C' }: Partial<ThemeSelection> & { mode: ThemeMode }): Theme {
+  const base = mode === 'light' ? lightColors : darkColors;
+  const ladder = contrastLadders[mode][contrast];
+  const semantic = cvd === 'C' ? null : cvdSemantics[mode][cvd];
+  const aqi = cvdAqi[mode][cvd];
+
+  return {
+    mode,
+    contrast,
+    cvd,
+    color: {
+      ...base,
+      ...ladder,
+      ...semantic,
+      aqiScale: aqi.scale,
+      aqiScaleText: aqi.text,
+    },
+    space,
+    radius,
+    typography,
+    shadow: shadows[mode],
+    motion,
+  };
+}
+
+export const lightTheme: Theme = resolveTheme({ mode: 'light' });
+export const darkTheme: Theme = resolveTheme({ mode: 'dark' });
+
+/** 相容用的預設盤（淺色／深色、增強階、C 型）。需要其他組合請用 `resolveTheme`。 */
 export const themes: Record<ThemeMode, Theme> = {
   light: lightTheme,
   dark: darkTheme,
