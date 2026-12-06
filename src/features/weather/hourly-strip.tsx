@@ -186,7 +186,7 @@ export function HourlyStrip({ items, sunrise, sunset, anchorTime, cardBleed = tr
   const bleed = cardBleed ? theme.space.lg : 0;
   const contentAvailable = Math.max(0, available - bleed * 2);
 
-  // 若筆數較少可一屏容納則等分寬度；12 筆等較多資料時維持每格舒適寬度並支援橫向滑動。
+  // 若筆數較少可一屏容納則等分寬度；筆數較多（12～24 筆）時維持每格舒適寬度並支援橫向滑動。
   const itemWidth = contentAvailable > 0
     ? Math.max(MIN_ITEM_WIDTH, Math.min(MAX_ITEM_WIDTH, contentAvailable / Math.min(items.length, 6)))
     : MIN_ITEM_WIDTH;

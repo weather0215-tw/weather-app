@@ -114,6 +114,18 @@ const STANDARD_HOURLY: HourlyForecast[] = [
   { time: '23:00', temp: '18', icon: 'clear-night', rainfall: '0.0mm', aqi: 30 },
   { time: '00:00', temp: '18', icon: 'clear-night', rainfall: '0.0mm', aqi: 28 },
   { time: '01:00', temp: '18', icon: 'clear-night', rainfall: '0.0mm', aqi: 28 },
+  { time: '02:00', temp: '17', icon: 'clear-night', rainfall: '0.0mm', aqi: 27 },
+  { time: '03:00', temp: '17', icon: 'clear-night', rainfall: '0.0mm', aqi: 26 },
+  { time: '04:00', temp: '17', icon: 'clear-night', rainfall: '0.0mm', aqi: 25 },
+  { time: '05:00', temp: '17', icon: 'clear-night', rainfall: '0.0mm', aqi: 24 },
+  { time: '06:00', temp: '18', icon: 'cloudy-1-night', rainfall: '0.0mm', aqi: 24 },
+  { time: '07:00', temp: '19', icon: 'cloudy-1-day', rainfall: '0.0mm', aqi: 26 },
+  { time: '08:00', temp: '20', icon: 'clear-day', rainfall: '0.0mm', aqi: 30 },
+  { time: '09:00', temp: '22', icon: 'clear-day', rainfall: '0.0mm', aqi: 34 },
+  { time: '10:00', temp: '23', icon: 'clear-day', rainfall: '0.0mm', aqi: 38 },
+  { time: '11:00', temp: '24', icon: 'clear-day', rainfall: '0.0mm', aqi: 41 },
+  { time: '12:00', temp: '24', icon: 'cloudy-2-day', rainfall: '0.0mm', aqi: 45 },
+  { time: '13:00', temp: '23', icon: 'cloudy-2-day', rainfall: '0.0mm', aqi: 47 },
 ];
 
 const SPARSE_HOURLY: HourlyForecast[] = [
@@ -126,7 +138,7 @@ export const weatherScenarios: Record<ScenarioId, WeatherScenario> = {
   standard: {
     id: 'standard',
     label: 'S1 平時模式',
-    description: '12 筆逐時、AQI 35、地名 5 字',
+    description: '24 筆逐時、AQI 35、地名 5 字',
     city: '臺中市',
     district: '北區',
     updateTime: '14:05',
