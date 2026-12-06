@@ -1,8 +1,8 @@
 import { useState } from 'react';
 import { router } from 'expo-router';
-import { Switch, View } from 'react-native';
-import { ListRow, Screen, SectionHeader, SegmentedControl, Surface, Text, ThemeModePicker, InfoButton, InfoDialog, useToast } from '@/ui';
-import { useTheme, useThemeMode } from '@/theme/ThemeProvider';
+import { View } from 'react-native';
+import { ListRow, Screen, SectionHeader, SegmentedControl, Surface, Text, ThemeModePicker, ToggleSwitch, InfoButton, InfoDialog, useToast } from '@/ui';
+import { useThemeMode } from '@/theme/ThemeProvider';
 import { useSirenNoticeReset } from '@/features/weather/siren-notice';
 import { PageHeader } from '@/features/shell/page-header';
 
@@ -25,7 +25,6 @@ const CVD_OPTIONS = [
 ] as const;
 
 export default function SettingsScreen() {
-  const theme = useTheme();
   const { mode, setMode, contrast, setContrast, cvd, setCvd } = useThemeMode();
   const { showToast } = useToast();
   const resetSirenNotice = useSirenNoticeReset();
@@ -107,11 +106,9 @@ export default function SettingsScreen() {
           title="減少動態"
           subtitle="關閉位移與縮放動畫"
           trailing={
-            <Switch
+            <ToggleSwitch
               value={reduceMotion}
               onValueChange={setReduceMotion}
-              trackColor={{ false: theme.color.border, true: theme.color.brand }}
-              thumbColor={theme.color.surface}
               accessibilityLabel="減少動態"
             />
           }

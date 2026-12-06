@@ -686,7 +686,10 @@ Text / Surface / Screen / 各 feature 元件
 | `Badge` | 狀態標籤；支援震度色階 | ✅ |
 | `StatTile` | 三個指標 tile | ✅ |
 | `SegmentedControl` | 2–3 選項切換；radio 語意；inset（預設）／pill（一週預報／設定）樣式 | ✅ |
-| `ListRow` | 設定與清單列 | ✅ |
+| `ToggleSwitch` | 專案樣式開關；品牌藍＋1px 細邊；不用原生 Switch | ✅ |
+| `InfoButton` | 小圓資訊按鈕；Remix `error-warning-fill` 旋轉成 i | ✅ |
+| `InfoDialog` | 畫面中央說明卡片；背景與 ✕ 關閉 | ✅ |
+| `ListRow` | 設定與清單列；支援 `topRight` 角落動作 | ✅ |
 | `IconButton` | 44×44 圖示按鈕 | ✅ |
 | `Button` | primary／secondary／ghost；44／36 | ✅ |
 | `BottomSheet` | auto／half／full；下滑與背景關閉 | ✅ |

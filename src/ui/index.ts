@@ -16,4 +16,5 @@ export { StateMessage, type StateMessageProps } from './StateMessage';
 export { Surface, type SurfaceProps } from './Surface';
 export { Text, type TextProps, type TextTone, type TextVariant } from './Text';
 export { ThemeModePicker, type ThemeModePickerProps } from './ThemeModePicker';
+export { ToggleSwitch, type ToggleSwitchProps } from './ToggleSwitch';
 export { ToastProvider, useToast } from './Toast';
