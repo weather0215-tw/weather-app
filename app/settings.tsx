@@ -32,8 +32,8 @@ export default function SettingsScreen() {
   const [tone, setTone] = useState<Tone>('standard');
   const [vehicle, setVehicle] = useState<Vehicle>('car');
   const [reduceMotion, setReduceMotion] = useState(false);
-  // 說明卡片目前共用一張空卡片；之後可依 target 填入不同文案。
-  const [infoTarget, setInfoTarget] = useState<'cvd' | 'contrast' | null>(null);
+  // 說明卡片目前只有一顆入口（色彩補助右上角），內容待補。
+  const [infoVisible, setInfoVisible] = useState(false);
 
   const handleResetSirenNotice = () => {
     resetSirenNotice();
@@ -59,7 +59,7 @@ export default function SettingsScreen() {
           topRight={
             <InfoButton
               accessibilityLabel="色彩補助說明"
-              onPress={() => setInfoTarget('cvd')}
+              onPress={() => setInfoVisible(true)}
             />
           }
         >
@@ -74,12 +74,6 @@ export default function SettingsScreen() {
         <ListRow
           title="文字對比"
           subtitle="調整文字與背景的清晰度（或亮度差）"
-          topRight={
-            <InfoButton
-              accessibilityLabel="文字對比說明"
-              onPress={() => setInfoTarget('contrast')}
-            />
-          }
         >
           <SegmentedControl
             variant="pill"
@@ -183,7 +177,7 @@ export default function SettingsScreen() {
         <Text variant="micro" tone="tertiary">設定儲存與權限在 M5 實作</Text>
       </View>
 
-      <InfoDialog visible={infoTarget !== null} onClose={() => setInfoTarget(null)} />
+      <InfoDialog visible={infoVisible} onClose={() => setInfoVisible(false)} />
     </Screen>
   );
 }
