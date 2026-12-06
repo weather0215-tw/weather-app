@@ -42,12 +42,18 @@ export default function SettingsScreen() {
     <Screen scroll header={<PageHeader title="設定" />}>
       <SectionHeader title="顯示與語言" />
       <Surface elevation="e1" padding="lg">
+        <ListRow
+          title="語言設定"
+          subtitle="介面語言，目前只提供繁體中文（M5 開放切換）"
+          trailing={<Text variant="caption" tone="muted">繁體中文 ›</Text>}
+        />
         <ListRow title="主題" subtitle="預覽並選擇淺色或深色外觀">
           <ThemeModePicker value={mode} onChange={setMode} accessibilityLabel="主題" />
         </ListRow>
         <ListRow
           title="色彩補助"
           subtitle="調整狀態色、AQI 與圖表顏色，提升辨識度"
+          divider={false}
         >
           <SegmentedControl
             variant="pill"
