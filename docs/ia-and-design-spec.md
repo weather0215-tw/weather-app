@@ -1,10 +1,16 @@
-# 天氣概況 Weather — V2 資訊架構與設計規格
+# 天氣概況 Weather — V2 資訊架構與產品規格
 
-> 狀態：v1.0（2026-11-20）— §14 已全部拍板，S1 版面規格已補齊。
-> 範圍：只涵蓋前端 UI/UX 重寫。`services`／`data`／`types`／`utils`、Cloudflare Worker、圖磚管線與 CI 全部沿用，不在本次重寫範圍。
-> 目的：在寫任何 V2 程式碼之前，先把「有哪些畫面、畫面之間怎麼走、長什麼樣、什麼狀態下顯示什麼」定下來。
+> **版本：** v1.1（2026-12-04）
+> **設計語言：** 晴雨之間設計系統（SunRain Design System，SRDS）v1.0
+> **範圍：** 產品範圍、資訊架構、導覽決策、里程碑。前端 token、元件與畫面實作規格見 `docs/frontend-design-spec.md`。
+> **目的：** 說清楚「有哪些畫面、畫面之間怎麼走、什麼狀態下顯示什麼」，以及目前已實作到哪裡。
 
-> **施工順序（2026-11-20 定案）**：不做「八頁一次設計完」。先 Shell + S1 做到定稿（fixture 資料＋極端案例）→ 接真資料 → 再設計 S2／S3。M3 地圖與 M4 防災的視覺等輪到時再定，避免被資料形狀與 MapLibre 能力推翻。
+> **文件分工：**
+> - 本文件：產品 IA、畫面目的、資料策略、里程碑、已拍板決策。
+> - `docs/frontend-design-spec.md`：設計原則、token、元件庫、版面、無障礙、實作現況與 M2–M6 規格。
+> - `README.md`：開發指令、專案結構、快速狀態。
+
+> **施工順序（2026-11-20 定案，2026-12-04 更新）**：先 Shell + S1 定稿（fixture＋極端案例）→ Phase 1–7 前端設計改善 → 接真資料（M2）→ 再設計 S2／S3 與後續 M3／M4。M3 地圖與 M4 防災的視覺等輪到時再定，避免被資料形狀與 MapLibre 能力推翻。
 
 ---
 
@@ -15,6 +21,8 @@ V2 的導覽從 **6 個 `AppTab`（其中 3 個使用者到不了）** 收斂成
 ---
 
 ## 1. 現況盤點
+
+> **歷史對照：** 本節是 2026-11-20 對舊版 App 的盤點，保留作為重寫依據與決策背景。V2 目前的實作狀態見 §12 與 `docs/frontend-design-spec.md` §16。
 
 ### 1.1 可達性缺口（最重要的發現）
 
@@ -70,11 +78,11 @@ V2 的導覽從 **6 個 `AppTab`（其中 3 個使用者到不了）** 收斂成
 
 ### 3.1 導覽模型
 
-**4 個主 tab + 2 個全域入口**
+**4 個主 tab + 3 個全域入口（地點、防災卡、設定）**
 
 ```
 ┌──────────────────────────────────────────────┐
-│  [地點 ▾]            天氣概況        [設定]  │  ← 全域 header
+│  [地點 ▾]                  [防災卡] [設定]   │  ← 全域 header
 ├──────────────────────────────────────────────┤
 │                                              │
 │                 目前 tab 內容                │
@@ -87,8 +95,8 @@ V2 的導覽從 **6 個 `AppTab`（其中 3 個使用者到不了）** 收斂成
 | 位置 | 元件 | 行為 |
 |---|---|---|
 | header 左 | 地點選擇器（顯示 `臺中市 北區 ▾`） | 開啟地點 sheet（搜尋／收藏／目前位置） |
-| header 中 | 目前頁面標題 | 首頁顯示品牌名，其餘顯示頁名 |
-| header 右 | 設定 | push `/settings` |
+| header 中 | 無 | 首頁不重複顯示品牌名，把第一屏留給資料；子頁由 PageHeader 顯示標題 |
+| header 右 | 數位防災卡、設定 | 開啟防災卡 sheet；push `/settings` |
 | 底部 | 4 tabs | 各自保留獨立的導覽堆疊 |
 
 **與現況差異**
@@ -106,24 +114,37 @@ V2 的導覽從 **6 個 `AppTab`（其中 3 個使用者到不了）** 收斂成
 
 ### 3.2 站點地圖
 
+**現況（2026-12-04）**
+
 ```
-/weather                         天氣首頁（tab 1）
-  └─ /location                   地點選擇（modal sheet）
-  └─ /metrics/:kind              指標詳情（modal sheet；kind = aqi | feels-like | humidity | wind）
-/observation                     天氣觀測（tab 2，全螢幕地圖）
-  └─ /observation/stations/:id   測站詳情（sheet）
-/life                            生活天氣（tab 3）
-  └─ /life/indices/:id           生活指數詳情（sheet）
-/disaster                        防災中心（tab 4）
+/                                天氣首頁（tab 1；實際路由為 `/`）
+  ├─ /location                   地點選擇（透明 Modal + BottomSheet）
+  ├─ /metrics/[kind]             指標詳情（透明 Modal；kind = aqi | feelsLike | humidity | wind）
+  ├─ /disaster-card              數位防災卡（透明 Modal + BottomSheet）
+  └─ /settings                   設定
+/gallery                         UI 元件展示（Modal；入口僅 __DEV__）
+/observation                     天氣觀測（tab 2；M3 前為開發中占位）
+/life                            生活天氣（tab 3；M4 前為開發中占位）
+/disaster                        防災中心（tab 4；M4 前為開發中占位）
+```
+
+**未來（M2–M5）**
+
+```
+/observation
+  └─ /observation/stations/[id]  測站詳情（sheet）
+/life
+  └─ /life/indices/[id]          生活指數詳情（sheet）
+/disaster
   ├─ /disaster/earthquake        地震應變
   ├─ /disaster/typhoon           颱風準備
   ├─ /disaster/human             人為災害應變
   └─ /disaster/warning-map       災防預警地圖
-/settings                        設定
-  ├─ /settings/appearance        外觀
-  ├─ /settings/vehicle           行車防禦
-  └─ /settings/attribution       資料來源與授權
-/alert                           警報內容（modal）
+/settings
+  ├─ /settings/appearance        外觀（目前併在單頁設定）
+  ├─ /settings/vehicle           行車防禦（目前併在單頁設定）
+  └─ /settings/attribution       資料來源與授權（目前併在單頁設定）
+/alert                           警報內容（modal，M5）
 ```
 
 ### 3.3 導覽規則
@@ -140,19 +161,36 @@ V2 的導覽從 **6 個 `AppTab`（其中 3 個使用者到不了）** 收斂成
 
 ## 4. 畫面規格
 
-### S1 天氣首頁 `/weather`
+> **實作狀態（2026-12-04）：** S1 與災時模式已實作（示意資料）；地點、指標、設定、數位防災卡為版面完成；觀測、生活、防災中心仍是刻意保留的「開發中」占位。完整 token、元件與畫面規格見 `docs/frontend-design-spec.md`。
+
+| 畫面 | 狀態 | 說明 |
+|---|---|---|
+| S1 天氣首頁 `/` | ✅ 已實作 | 以 fixture 運作；ready／loading／empty／error 可切換，stale 以資料標記 |
+| 災時模式 | ✅ 已實作 | S1 的一種狀態；預警型／突發型 |
+| S2 地點 `/location` | 🟡 版面完成 | 搜尋與收藏為示意資料，M2 接真資料 |
+| S3 指標詳情 `/metrics/[kind]` | 🟡 版面完成 | AQI／體感／濕度／風速；M2 接真資料 |
+| S4 生活 `/life` | ⬜ 開發中 | M4 |
+| S5 觀測 `/observation` | ⬜ 開發中 | M3 |
+| S6 防災中心 `/disaster` | ⬜ 開發中 | M4 |
+| S7 防災指南 `/disaster/:type` | ⬜ 未實作 | M4 |
+| S8 預警地圖 `/disaster/warning-map` | ⬜ 未實作 | M4 |
+| S9 設定 `/settings` | 🟡 版面完成 | 主題／語氣／車種／減少動態；持久化在 M5 |
+| S10 警報 `/alert` | ⬜ 未實作 | M5 |
+| 數位防災卡 `/disaster-card` | 🟡 版面完成 | 示意資料；QR code 固定黑白 |
+
+### S1 天氣首頁 `/`
 
 | 項目 | 內容 |
 |---|---|
 | 目的 | 30 秒內掌握現在天氣與今日提醒 |
 | 資料 | `/weather/current`（含 hourly）、`/weather/weekly`、`/air-quality` |
-| 區塊（由上到下） | ① 即時天氣卡 ② 現在適合做什麼 ③ 未來 6 小時 ④ 一週預報 ⑤ 日月 ⑥ 頁尾品牌 |
+| 區塊（由上到下） | ① 即時天氣卡 ② 現在適合做什麼 ③ 未來 6 小時 ④ 一週預報 ⑤ 日月 ⑥ 頁尾預覽（僅 `__DEV__`） |
 | 主要動作 | 下拉更新、切換地點、收藏、開啟指標詳情、開啟生活天氣 |
 | 狀態 | 載入中／有資料（新鮮）／有資料（過期 > 間隔）／錯誤（保留舊資料） |
 | 離開 | 底部 tab、header 地點／設定 |
 
 **即時天氣卡**
-- 地點、更新時間（`HH:MM 更新`；缺值顯示「資料時間暫缺」）
+- 更新時間（`HH:MM 更新`；缺值顯示「資料時間暫缺」）；地點顯示在 header
 - 溫度、天氣狀態、體感／濕度／風速三個 tile
 - AQI 橫條 + 數值
 - 背景：目前 IWESR 場景關閉，V2 第一版先用靜態漸層，場景模組另案評估
@@ -163,46 +201,46 @@ V2 的導覽從 **6 個 `AppTab`（其中 3 個使用者到不了）** 收斂成
 
 **一週預報**：白天／夜晚切換（預設依台灣時間 06:00–18:00 自動）；折線圖需有無障礙摘要。
 
-**日月**：日出、日落、白晝長度；攝影時段標記維持「示意資料」字樣。
+**日月**：日出、日落、白晝長度；頁尾「資料示意」僅在 `__DEV__` 顯示。
 
 #### S1 版面規格（v1.0 定案）
 
 | 區塊 | 規格 |
 |---|---|
 | 頁面 | `surfaceAlt` 背景、水平 padding 16、區塊間距 16、底部留白 96（避開 tab bar） |
-| Shell header | 高 56：左「臺中市 北區 ▾」（h3）＋右設定 44×44；首頁標題不重複顯示，讓第一屏留給資料 |
-| 即時天氣卡 | radius 25、padding 20、elevation e2；背景為 `brandSoft → surface` 的靜態漸層（上方 60%），不做 IWESR 場景 |
+| Shell header | 高 56：左「臺中市 北區 ▾」（h3）＋右防災卡、設定（44×44）；底色 `surface`、下緣 1px `divider`，與 tab bar 同色；首頁標題不重複顯示，讓第一屏留給資料 |
+| 即時天氣卡 | radius 20、padding 20、elevation e2；背景為 `brandSoft → surface` 的靜態漸層（上方 60%），不做 IWESR 場景 |
 | 　第一列 | 左 `Badge(即時天氣, dot)`；右「HH:MM 更新」micro／tertiary，缺值顯示「資料時間暫缺」 |
-| 　第二列 | 左溫度 `TemperatureDisplay`（display 60＋tempUnit 28）；右 `WeatherIcon` 96；狀態文字分散在數字寬度內 |
+| 　第二列 | 左溫度 `TemperatureDisplay`（display 60＋tempUnit 28）；右 `WeatherIcon` 96（內容寬 <310 時 76）；兩者垂直置中，狀態文字置中在數字下方 |
 | 　第三列 | `StatTile` × 3，gap 8（體感／濕度／風速） |
 | 　第四列 | `AqiBar`；AQI 缺值時整條不渲染，不留空位 |
-| 現在適合做什麼 | `SectionHeader`＋右側「查看更多 ›」；寬 ≥ 360 顯示 4 張、否則 3 張；單卡 padding 12、icon 18、value 13/600、說明 10（不用 9px） |
-| 未來 6 小時 | `Surface e1` padding 16；每格固定 58 寬並整組置中；時間 caption、icon 32、溫度 bodyStrong、降雨 pill；跨格溫度折線 2px `brand` |
-| 一週預報 | `SectionHeader`＋`SegmentedControl(白天/夜晚)`；列高 44；日期 66 寬；icon 24＋降雨 pill；溫度區間條 80×5（`tempLow → tempHigh`）；min/max 13 tabular |
-| 日月 | `Surface e1`；弧線區高 120；日出／日落 21/700；白晝長度 caption |
-| 頁尾 | 「Weather V2・資料示意」caption/muted 置中 |
+| 現在適合做什麼 | `SectionHeader`＋右側「查看更多 ›」；寬 ≥ 360 顯示 4 張、否則 3 張；單卡 padding 12、icon 18、value 12/600、說明 10（不用 9px） |
+| 未來 6 小時 | `Surface e1` padding 16；每格 46–58 自適應並整組置中；時間 caption、icon 28／32、溫度 bodyStrong、降雨 pill；跨格溫度折線 2px `brand` |
+| 一週預報 | `SectionHeader`＋`SegmentedControl(白天/夜晚)`；依實際筆數等寬的雙曲線圖：頂部星期＋日期；上段高溫數字＋圖示＋暖色平滑曲線；下段低溫數字＋圖示＋灰階平滑曲線；底部降雨機率 pill；首日欄位 `brandSoft` 高亮；系統字級 >1.3 改表格 |
+| 日月 | `Surface e1`；弧線區 ViewBox 280×110；日出／日落 h2 24/700；白晝長度 caption |
+| 頁尾 | 「Weather V2・資料示意」僅在 `__DEV__` 顯示 |
 
-**極端案例（fixture 必須涵蓋，也是資料層驗收條件）**
+**極端案例（fixture 目標；目前涵蓋標準與稀疏）**
 
-1. 標準：6 筆逐時、AQI 35、地名 5 字。
-2. 稀疏：3 筆逐時、AQI 缺值、地名 8 字（臺東縣 蘭嶼鄉）。
-3. 極值：溫度 3 位數、狀態 10 字以上、AQI 160、7 筆一週但逐時 1 筆。
+1. 標準：6 筆逐時、AQI 35、地名 5 字。✅
+2. 稀疏：3 筆逐時、AQI 缺值、地名 8 字（臺東縣 蘭嶼鄉）。✅
+3. 極值：溫度 3 位數、狀態 10 字以上、AQI 160、7 筆一週但逐時 1 筆。⬜ 待補
 
 **狀態呈現**
 
 - Loading：卡片骨架與實際版面同高（不做整頁轉圈）。
-- Stale：更新時間後加「· 可能非最新」，其餘照常可操作。
+- Stale：更新時間後加「・可能非最新」，其餘照常可操作。
 - Empty／Error：區塊內就地顯示 `StateMessage`，其餘區塊不受影響。
 
 
 ### S2 地點選擇 `/location`（sheet）
 
-- 搜尋全台鄉鎮（現有 `searchTaiwanLocations`）
-- 「現在位置」按鈕與四種錯誤文案
+- 搜尋全台鄉鎮（現有 `searchTaiwanLocations`）；搜尋框左側為 `search-2-line` 圖示＋小分隔線
+- 搜尋框右側為方形「現在位置」圖示按鈕（`compass-discover-fill`，label「使用目前位置」）與四種錯誤文案
 - 收藏清單（可刪除、顯示目前溫度）
 - 選取後：**先更新 header 地點，再抓資料**；失敗保留舊資料並提示
 
-### S3 指標詳情 `/metrics/:kind`（sheet）
+### S3 指標詳情 `/metrics/[kind]`（sheet）
 
 - AQI：數值、狀態、PM2.5／PM10／O3／NO2、測站名、觀測時間
 - 體感／濕度／風速：數值、狀態、說明、觀測時間
@@ -297,78 +335,18 @@ V2 的導覽從 **6 個 `AppTab`（其中 3 個使用者到不了）** 收斂成
 
 ## 6. 設計系統
 
-### 6.1 色彩 token
+> **本節只保留產品 IA 需要的摘要。** 完整 token、色彩、字級、元件、版面與無障礙規格已移至 `docs/frontend-design-spec.md`（晴雨之間設計系統 SRDS v1.0）。若本節與程式不同，以程式與前端設計規格為準。
 
-**Light**
+- **Token 來源：** `src/theme/tokens.ts`、`src/theme/status-palettes.ts`
+- **字級：** 13 個 token，包含 `display`／`tempUnit`／`metricValue`／`metricUnit`／`h1`–`h3`／`body`／`bodyStrong`／`bodyLarge`／`caption`／`micro`／`tabLabel`
+- **色彩：** 淺色與深色對等；深色 v2 以 Deep Sapphire `#131A28` 為畫布；AQI 六階；震度十階；體感 10 階、濕度 6 階、風速 18 階；災時嚴重度四階
+- **對比：** `pnpm check:contrast` 驗證 78 組 WCAG 2.2 AA 配對；互動邊界使用 `borderStrong`（3:1）
+- **圓角：** `sm 8`／`md 12`／`lg 14`／`xl 18`／`card 20`／`sheet 25`／`pill 999`
+- **陰影：** `e1` 卡片、`e2` 主要卡、`e3` 浮層與 modal
+- **動效：** `fast 150ms`／`base 300ms`／`slow 650ms`；減少動態時位移與縮放改為 0ms
+- **護欄：** `pnpm check:tokens` 禁止硬編 hex 與 `fontSize`；QR code 純黑白是唯一例外
 
-| Token | 值 | 用途 |
-|---|---|---|
-| `brand` | `#0057D9` | 主要動作、選中狀態 |
-| `brandBright` | `#2096FF` | 漸層、圖示 |
-| `text.primary` | `#1E293B` | 標題、數值 |
-| `text.secondary` | `#475569` | 內文 |
-| `text.tertiary` | `#64748B` | 說明文字（小字最低限度，見 §8） |
-| `text.muted` | `#94A3B8` | **僅限 ≥ 14px 或裝飾** |
-| `surface` | `#FFFFFF` | 卡片 |
-| `surfaceAlt` | `#F4F7F9` | 頁面背景 |
-| `surfaceSunken` | `#F8FAFC` | 內凹區塊 |
-| `border` | `#E2E8F0` | 邊框 |
-| `divider` | `#F1F5F9` | 分隔線 |
-| `success` | `#16A34A` | 良好 |
-| `warning` | `#F59E0B` | 注意 |
-| `danger` | `#DC2626` | 危險 |
-| `aqi.good` | `#4ADE80` | AQI ≤ 50 |
-| `aqi.moderate` | `#FACC15` | 51–100 |
-| `aqi.poor` | `#8B4513` | > 100 |
-| `temp.high` | `#F97316` | 一週高溫線 |
-| `temp.low` | `#38BDF8` | 一週低溫線 |
-
-**Dark**
-
-| Token | 值 |
-|---|---|
-| `text.primary` | `#F1F5F9` |
-| `text.secondary` | `#CBD5E1` |
-| `text.tertiary` | `#94A3B8` |
-| `surface` | `#172033` |
-| `surfaceAlt` | `#0B1120` |
-| `surfaceSunken` | `#111827` |
-| `border` | `#273449` |
-| `divider` | `#1E293B` |
-
-> 舊的 `theme-runtime.ts` 明確對照表可作為 V2 配色回歸測試的清單（哪些舊色要對應到哪個 token）。
-
-### 6.2 字級
-
-| Token | 大小/行高 | 字重 | 用途 |
-|---|---|---|---|
-| `display` | 60/60 | 400 | 首頁溫度 |
-| `h1` | 30/36 | 700 | 頁面主標 |
-| `h2` | 24/28 | 700 | 卡片大數值 |
-| `h3` | 18/24 | 600 | 卡片標題 |
-| `body` | 14/22 | 400 | 內文 |
-| `bodyStrong` | 14/22 | 600 | 強調 |
-| `caption` | 12/18 | 500 | 說明 |
-| `micro` | 10/14 | 500 | 標籤（僅搭配高對比色） |
-
-數字一律 `fontVariant: ['tabular-nums']`。
-
-### 6.3 間距與圓角
-
-- 間距：`2 / 4 / 8 / 12 / 16 / 20 / 24 / 32`（4 的倍數）
-- 頁面水平 padding：`16`；卡片內距：`16` 或 `20`
-- 圓角：`pill=999 / sm=8 / md=12 / lg=16 / xl=22 / card=28`
-- 陰影：`level0`（無）、`level1`（卡片）、`level2`（浮層）、`level3`（modal）
-
-### 6.4 動效
-
-| Token | 時長 | 曲線 |
-|---|---|---|
-| `fast` | 150ms | `ease-out` |
-| `base` | 300ms | `ease-out(cubic)` |
-| `slow` | 650ms | `ease-in-out(cubic)` |
-
-`reduceMotion` 開啟時：位移與縮放一律改為 0ms 直接切換，透明度可保留。
+完整內容請看 `docs/frontend-design-spec.md` §6–§10。
 
 ---
 
@@ -376,43 +354,61 @@ V2 的導覽從 **6 個 `AppTab`（其中 3 個使用者到不了）** 收斂成
 
 **Primitives（`src/ui`）**
 
-| 元件 | 狀態 |
-|---|---|
-| `Text` | ✅ M1 |
-| `Stack` | ✅ M1 |
-| `Surface` | ✅ M1 |
-| `SectionHeader` | ✅ M1 |
-| `Badge` | ✅ M1 |
-| `StatTile` | ✅ M1 |
-| `SegmentedControl` | ✅ M1 |
-| `ListRow` | ✅ M1 |
-| `IconButton` | ✅ M1 |
-| `Skeleton` | ✅ M1 |
-| `StateMessage`（EmptyState／ErrorState） | ✅ M1 |
-| `Button` | ✅ M1.5（primary／secondary／ghost、44／36） |
-| `BottomSheet` | ✅ M1.5（auto／half／full、下滑與背景關閉） |
-| `Accordion` | ✅ M1.5（單開預設、`expanded` a11y） |
-| `Toast` | ✅ M1.5（`ToastProvider`、預設 8 秒、可帶動作） |
+| 元件 | 狀態 | 備註 |
+|---|---|---|
+| `Text` | ✅ | 全 App 唯一文字元件；字級與顏色來自 token |
+| `Stack` | ✅ | 間距與方向容器 |
+| `Screen` | ✅ | 安全區、最大寬度 430、footer／floatingAction |
+| `Surface` | ✅ | 卡片／浮層基礎；按壓回饋 |
+| `SectionHeader` | ✅ | 品牌短豎線＋標題＋右側動作 |
+| `Badge` | ✅ | 狀態標籤；支援震度色階 |
+| `StatTile` | ✅ | 三個指標 tile |
+| `SegmentedControl` | ✅ | 2–3 選項；radio 語意 |
+| `ListRow` | ✅ | 設定與清單列 |
+| `IconButton` | ✅ | 44×44 |
+| `Skeleton` | ✅ | 載入骨架 |
+| `StateMessage` | ✅ | Empty／Error |
+| `Button` | ✅ | primary／secondary／ghost；44／36 |
+| `BottomSheet` | ✅ | auto／half／full；下滑與背景關閉 |
+| `Accordion` | ✅ | 單開預設；`expanded` a11y |
+| `Toast` | ✅ | `ToastProvider`、預設 8 秒、可帶動作 |
 
 **Patterns（`src/features/*`）**
 
+**現況**
+
 | 元件 | 使用畫面 | 狀態 |
 |---|---|---|
-| `CurrentWeatherCard` | S1 | ✅ M1.5 |
-| `HourlyStrip` | S1 | ✅ M1.5（1 筆時不畫折線） |
-| `WeeklyList` | S1 | ✅ M1.5（白天／夜晚共用） |
-| `TempRangeBar` | S1 | ✅ M1.5 |
-| `SuggestionGrid` | S1、S4 | ✅ M1.5（4／3 欄自適應） |
-| `AstroCard` | S1 | ✅ M1.5 |
-| `WeatherIcon` | 全 App | ✅ M1.5（共用 SVG 資產，`expo-image`） |
-| `LifeIcon` | S1、S4 | ✅ M1.5（12 個生活指數） |
-| `DrivingDefenseCard` | S4 | M4 |
-| `DisasterGuide` | S7 | M4 |
-| `DisasterGrid` | S6 | M4 |
-| `LayerMenu` / `LegendBar` | S5 | M3 |
-| `StationSheet` | S5 | M3 |
-| `PlaceSheet` | S2 | M2 |
-| `AlertDialog` | S10 | M5 |
+| `AppHeader` / `PageHeader` / `TabIcon` | 全 App | ✅ |
+| `CurrentWeatherCard` | S1 | ✅ |
+| `TemperatureDisplay` | S1 | ✅ |
+| `WeatherIcon` | 全 App | ✅ Meteocons Fill，`expo-image` |
+| `AqiBar` | S1、Gallery | ✅ 六階色票 |
+| `HourlyStrip` | S1、災時 | ✅ 1 筆時不畫折線 |
+| `WeeklyList`（Chart／Table） | S1 | ✅ >1.3 切表格 |
+| `SuggestionGrid` | S1 | ✅ 4／3 欄自適應 |
+| `AstroCard` | S1 | ✅ |
+| `MetricDetailSheet` | S3 | 🟡 示意資料 |
+| `SirenFab` / `SirenTorch` | S1、災時 | ✅ |
+| `DisasterModeStrip` / `PrimaryAlertCard` | 災時 | ✅ |
+| `ActionChecklist` / `AlertTimeline` / `OtherAlertsList` | 災時 | ✅ |
+| `WeatherSummaryRow` / `ForecastDisclosure` | 災時 | ✅ |
+| `EmergencyBar` / `EmergencyCard` | 災時 | ✅ |
+| `SeismicIntensitySheet` | 災時 | ✅ |
+| `LifeIcon` | S1、Gallery | ✅ |
+
+**未來**
+
+| 元件 | 使用畫面 | 里程碑 | 狀態 |
+|---|---|---|---|
+| `DrivingDefenseCard` | S4 | M4 | ⬜ |
+| `LifeIndexGrid` | S4 | M4 | ⬜ |
+| `DisasterGrid` | S6 | M4 | ⬜ |
+| `DisasterGuide` | S7 | M4 | ⬜ |
+| `LayerMenu` / `LegendBar` | S5 | M3 | ⬜ |
+| `StationSheet` | S5 | M3 | ⬜ |
+| `PlaceSheet` 完整版 | S2 | M2 | ⬜ |
+| `AlertDialog` | S10 | M5 | ⬜ |
 
 **禁止事項**
 
@@ -425,12 +421,14 @@ V2 的導覽從 **6 個 `AppTab`（其中 3 個使用者到不了）** 收斂成
 
 ## 8. 無障礙
 
+> 完整無障礙規格、已知缺口與待實機驗證項目見 `docs/frontend-design-spec.md` §13、§16。
+
 1. 所有可點元素：`accessibilityRole` + `accessibilityLabel`（動態內容要含數值）。
-2. 觸控目標 ≥ 44×44（現有部分圖層按鈕只有 30–32，需調整）。
+2. 觸控目標 ≥ 44×44；例外以 `hitSlop` 補足（sm Button 36、sheet close 32 + hitSlop 8）。
 3. 小字對比：`#94A3B8` 在白底約 2.6:1，**未達 AA 4.5:1**；10–12px 文字一律改用 `#64748B`（約 4.8:1）。
-4. 圖表提供文字摘要（一週溫度、6 小時走勢）。
+4. 圖表提供文字摘要（一週溫度、6 小時走勢）；字級 >1.3 時一週圖表切表格。
 5. 支援動態字級：避免固定高度容器裁切文字。
-6. `reduceMotion` 遵循系統與 App 設定。
+6. `reduceMotion` 目前遵循系統設定；App 內「減少動態」開關在 M5 接上。
 7. Modal／sheet 使用 `accessibilityViewIsModal`，焦點留在其中。
 
 ---
@@ -438,6 +436,8 @@ V2 的導覽從 **6 個 `AppTab`（其中 3 個使用者到不了）** 收斂成
 ## 9. 行為驗收清單（從現有程式碼提取）
 
 > 重寫最容易漏的就是這些「看不出來但使用者在用」的行為。逐項打勾才可上線。
+>
+> **目前狀態（2026-12-04）：** 本清單是 M2 之後的完整驗收條件，尚有多數未實作。已完成的設計／無障礙項目與待實機驗證清單見 `docs/frontend-design-spec.md` §16。
 
 **資料與更新**
 - [ ] 下拉更新會繞過 CDN 快取（`_ts` 參數）
@@ -496,48 +496,46 @@ V2 的導覽從 **6 個 `AppTab`（其中 3 個使用者到不了）** 收斂成
 
 ---
 
-## 11. V2 專案結構（monorepo）
+## 11. V2 專案結構
+
+> 目前是**單一 Expo App**，不是 monorepo；`packages/core` 尚未拆分。Cloudflare Worker 不在本專案內。以下是實際結構。
 
 ```
-Weather-APP/
-  apps/
-    mobile/
-      app/                        # expo-router：只放路由與 layout
-        _layout.tsx               # ThemeProvider + SafeArea + 字型
-        (tabs)/_layout.tsx
-        (tabs)/index.tsx          # 天氣
-        (tabs)/observation.tsx
-        (tabs)/life.tsx
-        (tabs)/disaster.tsx
-        disaster/[type].tsx
-        disaster/warning-map.tsx
-        settings/index.tsx
-        location.tsx              # modal
-        alert.tsx                 # modal
-        metrics/[kind].tsx        # modal
-      src/
-        theme/                    # tokens.ts、ThemeProvider.tsx、useTheme.ts
-        ui/                       # primitives（不得 import features）
-        features/
-          weather/                # components + hooks，不得 import 其他 feature
-          observation/
-          life/
-          disaster/
-          settings/
-        lib/                      # 純工具（可 import core）
-  packages/
-    core/                         # services / data / types / utils（邏輯不改）
-  cloudflare-worker/              # 不動
-  scripts/                        # 不動
-  assets/                         # 不動
+app/                            Expo Router 路由與資料注入
+  _layout.tsx                   ThemeProvider + Toast + SirenNotice + Stack
+  (tabs)/_layout.tsx            4 個主 tab
+  (tabs)/index.tsx              天氣首頁／災時模式
+  (tabs)/observation.tsx        觀測（開發中）
+  (tabs)/life.tsx               生活（開發中）
+  (tabs)/disaster.tsx           防災（開發中）
+  location.tsx                  地點選擇（透明 Modal）
+  metrics/[kind].tsx            指標詳情（透明 Modal）
+  disaster-card.tsx             數位防災卡（透明 Modal）
+  settings.tsx                  設定
+  gallery.tsx                   元件展示（僅 __DEV__）
+src/
+  theme/                        tokens.ts、ThemeProvider.tsx、status-palettes.ts
+  ui/                           16 個 primitives（不得 import features）
+  features/
+    shell/                      header、tab icon、集中 SVG path
+    weather/                    首頁、逐時、一週、災時模式
+  data/                         圖示 mapping、AQI、指標文案
+  lib/                          時間、音效、減少動態
+  types/                        TypeScript 型別
+assets/
+  weather-icons/static/         40 個 Meteocons SVG
+docs/                           產品 IA、前端設計規格
+scripts/                        check-design-tokens.mjs
 ```
 
-**邊界規則（用 ESLint 強制）**
+**邊界規則（目前以型別與慣例維持；ESLint 尚未強制）**
 
-1. `ui` 不可 import `features`、`app`。
-2. `features/*` 不可 import 其他 `features/*`；共用邏輯上移 `lib` 或 `packages/core`。
+1. `src/ui` 不可 import `src/features` 或 `app`。
+2. `src/features` 不可 import 其他 feature；共用邏輯上移 `src/lib` 或 `src/data`。
 3. `app/` 只做路由與資料注入，不寫樣式細節。
-4. `packages/core` 不可 import React Native。
+4. `src/data` 不持有 hex；顏色由 theme 提供。
+5. 元件不得硬編 hex 或 `fontSize`。
+6. 若未來拆分 `packages/core`，該層不可 import React Native。
 
 ---
 
@@ -546,15 +544,22 @@ Weather-APP/
 | 里程碑 | 交付 | 驗收標準 |
 |---|---|---|
 | M0 規格 | 本文件 + 待決策拍板 | 你確認 §14 |
-| M1 骨架 | monorepo、expo-router、ThemeProvider、9 個 primitives、元件展示頁 | 淺/深色切換全頁正確；lint 通過 |
-| M1.5 Shell＋S1 定稿 | Shell header、設定／地點路由骨架、6 個新 primitive、S1 hi-fi（fixture＋三組極端案例） | 淺深色、三組案例、Loading／Empty／Error 皆可切換檢視 |
+| M1 骨架 | 單一 Expo App、expo-router、ThemeProvider、9 個 primitives、元件展示頁 | 淺/深色切換全頁正確；lint 通過 |
+| M1.5 Shell＋S1 定稿 | Shell header、設定／地點路由骨架、6 個新 primitive、S1 hi-fi（fixture＋標準／稀疏案例；極值待補） | 淺深色、標準／稀疏案例、Loading／Empty／Error 皆可切換檢視 |
 | M2 首頁 slice | S1 + S2 + S3 | §9「資料與更新／地點／主題」全勾 |
 | M3 觀測 slice | S5 | §9「觀測地圖」全勾 |
 | M4 生活＋防災 | S4、S6、S7 | §9「防災」全勾；三種災害共用一個元件 |
 | M5 收尾 | S8、S9、S10 | §9「其他」全勾；舊 App 功能對照表 100% 覆蓋 |
 | M6 切換 | 上架設定、舊版下架 | 行為清單全勾、無 P0 缺陷 |
 
-**實作現況（2026-11-20）**：M1 完成；M1.5 進行中——Shell header、`BottomSheet`／`Accordion`／`Toast`／`Button`／`WeatherIcon`／`TempRangeBar` 與 S1 hi-fi 樣板。
+**實作現況（2026-12-04）：**
+
+- ✅ M1 完成。
+- ✅ M1.5 完成：Shell header、4 個 tab、設計 token、16 個 primitives、S1 hi-fi（fixture）。
+- ✅ Phase 1–7 前端設計改善完成：色彩收斂、字級／觸控、`TemperatureDisplay`、`WeeklyList` 圖表／表格、無障礙、占位頁、token 護欄。
+- 🟡 S1 與災時模式以 fixture 運作；地點／指標／設定／防災卡為版面完成。
+- ⬜ M2 尚未開始；觀測／生活／防災中心仍是「開發中」占位。
+- **設計語言：** 晴雨之間設計系統（SRDS）v1.0；完整前端規格見 `docs/frontend-design-spec.md`。
 
 ---
 

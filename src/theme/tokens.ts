@@ -47,8 +47,12 @@ export interface ThemeColors {
   surface: string;
   surfaceAlt: string;
   surfaceSunken: string;
+  /** 浮層（BottomSheet／Dialog）再高一階的表面；淺色與 surface 同值。 */
+  surfaceRaised: string;
 
   border: string;
+  /** 互動元件（輸入框、次要按鈕、選中分段）的邊界，需符合 WCAG 1.4.11 的 3:1。 */
+  borderStrong: string;
   divider: string;
 
   success: string;
@@ -78,9 +82,23 @@ export interface ThemeColors {
   tempHigh: string;
   tempLow: string;
 
+  /** 逐時預報的日夜分區底色：白天淡暖、夜晚淡冷。 */
+  hourlyDayTint: string;
+  hourlyNightTint: string;
+
   aqiGood: string;
   aqiModerate: string;
   aqiPoor: string;
+
+  /**
+   * AQI 六階（良好→危害），與環境部標準一致。
+   * 首頁 AqiBar 與 AQI 詳情抽屜共用同一組色，避免同值不同色。
+   */
+  aqiScale: readonly [string, string, string, string, string, string];
+  /** 六階對應的淡底（badge／卡片用）。 */
+  aqiScaleSoft: readonly [string, string, string, string, string, string];
+  /** 六階對應的高對比文字色（深色模式另有一套）。 */
+  aqiScaleText: readonly [string, string, string, string, string, string];
 
   overlay: string;
   shadow: string;
@@ -105,10 +123,24 @@ export interface Theme {
     lg: number;
     xl: number;
     card: number;
+    /** 抽屜式浮層（BottomSheet）專用；不隨卡片圓角調整。 */
+    sheet: number;
     pill: number;
   };
   typography: Record<
-    'display' | 'tempUnit' | 'h1' | 'h2' | 'h3' | 'body' | 'bodyStrong' | 'caption' | 'micro',
+    | 'display'
+    | 'tempUnit'
+    | 'metricValue'
+    | 'metricUnit'
+    | 'h1'
+    | 'h2'
+    | 'h3'
+    | 'body'
+    | 'bodyStrong'
+    | 'bodyLarge'
+    | 'caption'
+    | 'micro'
+    | 'tabLabel',
     Pick<TextStyle, 'fontSize' | 'lineHeight' | 'fontWeight'>
   >;
   shadow: {
@@ -138,9 +170,10 @@ const space = {
 const radius = {
   sm: 8,
   md: 12,
-  lg: 16,
-  xl: 22,
-  card: 25,
+  lg: 14,
+  xl: 18,
+  card: 20,
+  sheet: 25,
   pill: 999,
 } as const;
 
@@ -148,13 +181,20 @@ const typography: Theme['typography'] = {
   display: { fontSize: 60, lineHeight: 60, fontWeight: '400' },
   // 溫度單位（°）與數字分開，才能獨立縮小並緊貼數字右側。
   tempUnit: { fontSize: 28, lineHeight: 30, fontWeight: '400' },
+  // 指標詳情抽屜的大數值（AQI／體感／濕度／風速）。
+  metricValue: { fontSize: 48, lineHeight: 48, fontWeight: '600' },
+  metricUnit: { fontSize: 11, lineHeight: 16, fontWeight: '400' },
   h1: { fontSize: 30, lineHeight: 36, fontWeight: '700' },
   h2: { fontSize: 24, lineHeight: 28, fontWeight: '700' },
   h3: { fontSize: 18, lineHeight: 24, fontWeight: '600' },
   body: { fontSize: 14, lineHeight: 22, fontWeight: '400' },
   bodyStrong: { fontSize: 14, lineHeight: 22, fontWeight: '600' },
+  // 較大的卡片數值（例如數位防災卡的欄位值）。
+  bodyLarge: { fontSize: 16, lineHeight: 22, fontWeight: '600' },
   caption: { fontSize: 12, lineHeight: 18, fontWeight: '500' },
   micro: { fontSize: 10, lineHeight: 14, fontWeight: '500' },
+  // 底部 tab 標籤；只給導覽列使用，不透過 Text variant 呈現。
+  tabLabel: { fontSize: 11, lineHeight: 14, fontWeight: '500' },
 };
 
 const lightColors: ThemeColors = {
@@ -165,27 +205,29 @@ const lightColors: ThemeColors = {
 
   textPrimary: '#1E293B',
   textSecondary: '#475569',
-  textTertiary: '#64748B',
-  textMuted: '#94A3B8',
+  textTertiary: '#5F6E85',
+  textMuted: '#74839A',
 
   surface: '#FFFFFF',
   surfaceAlt: '#F4F7F9',
   surfaceSunken: '#F8FAFC',
+  surfaceRaised: '#FFFFFF',
 
   border: '#E2E8F0',
+  borderStrong: '#7C8BA0',
   divider: '#F1F5F9',
 
-  success: '#16A34A',
+  success: '#15803D',
   warning: '#B45309',
-  danger: '#DC2626',
+  danger: '#C81E1E',
   successSoft: '#DCFCE7',
   warningSoft: '#FEF3C7',
   dangerSoft: '#FEE2E2',
 
   severityAdvisory: '#B45309',
   severityWarning: '#C2410C',
-  severitySevere: '#DC2626',
-  severityExtreme: '#B91C1C',
+  severitySevere: '#C21818',
+  severityExtreme: '#991B1B',
   severityAdvisorySoft: '#FEF3C7',
   severityWarningSoft: '#FFEDD5',
   severitySevereSoft: '#FEE2E2',
@@ -199,64 +241,78 @@ const lightColors: ThemeColors = {
   tempHigh: '#F97316',
   tempLow: '#38BDF8',
 
+  hourlyDayTint: '#FEF9E7',
+  hourlyNightTint: '#EFF4FB',
+
   aqiGood: '#4ADE80',
   aqiModerate: '#FACC15',
   aqiPoor: '#8B4513',
+  aqiScale: ['#22C55E', '#FACC15', '#F97316', '#EF4444', '#A855F7', '#7F1D1D'],
+  aqiScaleSoft: ['#DCFCE7', '#FEF9C3', '#FFEDD5', '#FEE2E2', '#F3E8FF', '#FECACA'],
+  aqiScaleText: ['#15803D', '#A16207', '#C2410C', '#B91C1C', '#7E22CE', '#7F1D1D'],
 
   overlay: 'rgba(15,23,42,0.40)',
   shadow: 'rgba(15,23,42,0.16)',
 };
 
 const darkColors: ThemeColors = {
-  brand: '#60A5FA',
-  brandBright: '#93C5FD',
-  brandSoft: '#1E3A5F',
-  onBrand: '#0B1120',
+  brand: '#7BAEFF',
+  brandBright: '#B6D2FF',
+  brandSoft: '#223A63',
+  onBrand: '#08111F',
 
-  textPrimary: '#F1F5F9',
-  textSecondary: '#CBD5E1',
-  textTertiary: '#94A3B8',
-  textMuted: '#64748B',
+  textPrimary: '#E9EFFA',
+  textSecondary: '#C2CDDF',
+  textTertiary: '#9FADC4',
+  textMuted: '#8391A8',
 
-  surface: '#172033',
-  surfaceAlt: '#0B1120',
-  surfaceSunken: '#111827',
+  surface: '#1B2639',
+  surfaceAlt: '#131A28',
+  surfaceSunken: '#0E1421',
+  surfaceRaised: '#202B40',
 
-  border: '#273449',
-  divider: '#1E293B',
+  border: '#2E3B52',
+  borderStrong: '#6B7A92',
+  divider: '#222E42',
 
-  success: '#4ADE80',
-  warning: '#FBBF24',
-  danger: '#F87171',
-  successSoft: '#102A25',
-  warningSoft: '#2A2414',
-  dangerSoft: '#2D1B22',
+  success: '#5FD69A',
+  warning: '#FFC65C',
+  danger: '#FF8F8F',
+  successSoft: '#122A24',
+  warningSoft: '#2A2412',
+  dangerSoft: '#321A20',
 
-  severityAdvisory: '#FCD34D',
-  severityWarning: '#FDBA74',
-  // 深色模式不直接用淺色紅（會過暗），改用同色相但更飽和的 red-400／red-500。
-  severitySevere: '#F87171',
-  severityExtreme: '#EF4444',
-  severityAdvisorySoft: '#2A2414',
+  severityAdvisory: '#FFD166',
+  severityWarning: '#FFB07A',
+  severitySevere: '#FF8F8F',
+  severityExtreme: '#FF6B6B',
+  severityAdvisorySoft: '#2A2412',
   severityWarningSoft: '#2B1B0E',
   severitySevereSoft: '#3B1D24',
-  severityExtremeSoft: '#5A1212',
+  severityExtremeSoft: '#42151A',
 
   attention: '#FFB300',
   onAttention: '#3B2A00',
 
   // 深色模式下震度色塊改用淺色外框，避免深色邊線消失在深色背景。
-  seismicOutline: '#F1F5F9',
+  seismicOutline: '#E9EFFA',
 
-  tempHigh: '#FB923C',
-  tempLow: '#7DD3FC',
+  tempHigh: '#FFA94D',
+  tempLow: '#66C7FF',
 
-  aqiGood: '#4ADE80',
-  aqiModerate: '#FACC15',
-  aqiPoor: '#C08457',
+  hourlyDayTint: '#1F1E24',
+  hourlyNightTint: '#16233B',
 
-  overlay: 'rgba(2,6,23,0.60)',
-  shadow: 'rgba(0,0,0,0.55)',
+  aqiGood: '#5CE39B',
+  aqiModerate: '#FDE047',
+  aqiPoor: '#FB8A8A',
+  // 深色模式：以「深底 + 高亮」重新調色，並讓亮度由亮到暗，灰階也能排序。
+  aqiScale: ['#5CE39B', '#FDE047', '#FDBA74', '#FB8A8A', '#C79BFF', '#FF5C7A'],
+  aqiScaleSoft: ['#122A25', '#2A2412', '#2E2213', '#341A22', '#281C3E', '#3A121C'],
+  aqiScaleText: ['#5CE39B', '#FDE047', '#FDBA74', '#FCA5A5', '#D8B4FE', '#FFA3B5'],
+
+  overlay: 'rgba(3,8,18,0.66)',
+  shadow: 'rgba(0,0,0,0.60)',
 };
 
 export const lightTheme: Theme = {

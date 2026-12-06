@@ -36,7 +36,7 @@ export function Button({
     },
     secondary: {
       backgroundColor: theme.color.surface,
-      borderColor: theme.color.border,
+      borderColor: theme.color.borderStrong,
       color: theme.color.textPrimary,
     },
     ghost: {

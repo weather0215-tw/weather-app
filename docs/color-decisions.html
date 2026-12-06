@@ -1,0 +1,402 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>SRDS 色彩決策預覽 — 7 個選項</title>
+<style>
+  :root { color-scheme: light; }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: #EEF1F6; color: #0F172A;
+    font-family: -apple-system, "Segoe UI", "Microsoft JhengHei", "PingFang TC", "Noto Sans TC", sans-serif;
+    line-height: 1.55; -webkit-font-smoothing: antialiased;
+    padding-bottom: 120px;
+  }
+  .page { max-width: 1080px; margin: 0 auto; padding: 38px 22px 40px; }
+  h1 { font-size: 26px; margin: 0 0 6px; letter-spacing: -0.01em; }
+  .sub { color: #64748B; font-size: 13px; margin: 0 0 18px; }
+  .hint {
+    display: flex; gap: 8px; align-items: flex-start;
+    background: #E0EAFF; color: #1E3A8A; border-radius: 12px;
+    padding: 10px 14px; font-size: 12.5px; margin-bottom: 8px;
+  }
+  .hint b { color: #172554; }
+  h2 { font-size: 17px; margin: 40px 0 4px; padding-top: 14px; border-top: 2px solid #0F172A; }
+  h2 .n { display: inline-flex; width: 22px; height: 22px; border-radius: 7px; background: #0F172A; color: #fff; font-size: 12px; align-items: center; justify-content: center; margin-right: 8px; vertical-align: 2px; }
+  .q { font-size: 12.5px; color: #475569; margin: 2px 0 14px; }
+  .opts { display: grid; gap: 12px; }
+  .opts.two { grid-template-columns: 1fr 1fr; }
+  .opts.three { grid-template-columns: repeat(3, 1fr); }
+  .opt {
+    position: relative; text-align: left; font: inherit; color: inherit; cursor: pointer;
+    background: #fff; border: 2px solid #E2E8F0; border-radius: 16px; padding: 0;
+    overflow: hidden; transition: border-color .15s, box-shadow .15s, transform .1s;
+  }
+  .opt:hover { border-color: #94A3B8; }
+  .opt[aria-pressed="true"] { border-color: #0057D9; box-shadow: 0 0 0 4px rgba(0,87,217,.12); }
+  .opt:active { transform: scale(.995); }
+  .opt .head { display: flex; align-items: center; gap: 8px; padding: 11px 14px 8px; }
+  .opt .tag {
+    font-size: 11px; font-weight: 800; letter-spacing: .04em; color: #475569;
+    background: #F1F5F9; border-radius: 6px; padding: 2px 7px;
+  }
+  .opt .name { font-size: 13.5px; font-weight: 700; flex: 1; }
+  .opt .rec { font-size: 10.5px; font-weight: 800; color: #166534; background: #DCFCE7; border-radius: 999px; padding: 2px 8px; }
+  .opt[aria-pressed="true"] .rec { background: #0057D9; color: #fff; }
+  .opt .body { padding: 4px 14px 14px; }
+  .opt .meta { font-size: 11.5px; color: #64748B; margin-top: 10px; display: flex; flex-wrap: wrap; gap: 4px 12px; }
+  .opt .meta b { color: #0F172A; font-variant-numeric: tabular-nums; }
+  .hexrow { display: flex; flex-wrap: wrap; gap: 6px 14px; margin-top: 8px; font-family: ui-monospace, Consolas, monospace; font-size: 11.5px; color: #334155; }
+  .hexrow i { display: inline-block; width: 13px; height: 13px; border-radius: 3px; margin-right: 5px; vertical-align: -2px; box-shadow: inset 0 0 0 1px rgba(15,23,42,.14); }
+  .frame { border-radius: 12px; padding: 8px; }
+  .frame .fh { height: 26px; border-radius: 7px 7px 0 0; display: flex; align-items: center; padding: 0 8px; font-size: 9px; font-weight: 700; }
+  .frame .fb { border-radius: 0 0 7px 7px; padding: 8px; display: flex; flex-direction: column; gap: 6px; }
+  .frame .fc { border-radius: 8px; padding: 8px; }
+  .frame .fl { height: 4px; border-radius: 999px; }
+
+  .seg { display: inline-flex; background: #F1F5F9; border-radius: 10px; padding: 3px; gap: 2px; }
+  .seg span { font-size: 11px; font-weight: 600; color: #64748B; padding: 4px 10px; border-radius: 8px; }
+  .seg span.on { background: #fff; color: #0F172A; box-shadow: 0 1px 3px rgba(15,23,42,.12); }
+
+  .ladder { border-radius: 12px; padding: 12px; }
+  .ladder .lbl { font-size: 10.5px; font-weight: 800; letter-spacing: .05em; opacity: .7; margin-bottom: 6px; }
+  .ladder p { margin: 0 0 3px; font-size: 12.5px; }
+
+  .beforeafter { display: flex; flex-direction: column; gap: 8px; }
+  .ba { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .ba .k { width: 92px; font-size: 11.5px; color: #64748B; flex: none; }
+  .ba .sample { font-size: 13px; padding: 3px 6px; border-radius: 5px; }
+  .ba .arrow { color: #94A3B8; font-size: 12px; }
+  .ba .ratio { font-size: 11px; color: #64748B; font-family: ui-monospace, monospace; }
+
+  .swatches { display: flex; gap: 6px; flex-wrap: wrap; }
+  .swatches span { width: 30px; height: 30px; border-radius: 7px; box-shadow: inset 0 0 0 1px rgba(0,0,0,.12); }
+
+  .bar {
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 20;
+    background: rgba(255,255,255,.96); border-top: 1px solid #E2E8F0;
+    backdrop-filter: blur(10px); box-shadow: 0 -8px 24px rgba(15,23,42,.06);
+  }
+  .barin { max-width: 1080px; margin: 0 auto; padding: 10px 22px; display: flex; align-items: center; gap: 14px; }
+  .bar .sum { flex: 1; font-size: 11.5px; color: #334155; line-height: 1.5; }
+  .bar .sum b { color: #0057D9; }
+  .bar button {
+    font: inherit; font-size: 12.5px; font-weight: 700; color: #fff; background: #0057D9;
+    border: 0; border-radius: 10px; padding: 9px 16px; cursor: pointer; white-space: nowrap;
+  }
+  .bar button:active { transform: scale(.98); }
+  .copied { color: #166534 !important; background: #DCFCE7 !important; }
+
+  @media (max-width: 760px) {
+    .opts.two, .opts.three { grid-template-columns: 1fr; }
+    .page { padding: 26px 14px 20px; }
+    .barin { padding: 8px 14px; }
+    .bar .sum { font-size: 10.5px; }
+    .bar button { padding: 8px 12px; font-size: 11.5px; }
+  }
+</style>
+</head>
+<body>
+<div class="page">
+  <h1>7 個決定，先看再選</h1>
+  <p class="sub">每個選項都有色塊、實際元件樣張與對比數值。點選後，底部會整理你的選擇。</p>
+  <div class="hint">
+    <span>💡</span>
+    <div><b>選了不會立刻改程式。</b>這頁只是把「色碼」變成「看得出來的差異」，確認後我才進下一階段（resolver＋contrast 護欄）。</div>
+  </div>
+
+  <!-- 1 -->
+  <h2><span class="n">1</span>畫布要多深？</h2>
+  <p class="q">三者的文字對比都遠超 AAA；差別在「卡片與畫布的分離感」與「全黑環境的壓迫感」。</p>
+  <div class="opts three" data-q="1">
+    <button class="opt" data-v="A" data-label="A #131A28" aria-pressed="true">
+      <div class="head"><span class="tag">A</span><span class="name">Deep Sapphire</span><span class="rec">建議</span></div>
+      <div class="body">
+        <div class="frame" style="background:#131A28">
+          <div class="fh" style="background:#172033;color:#E9EFFA">臺中市 北區 ▾</div>
+          <div class="fb" style="background:#131A28">
+            <div class="fc" style="background:#1B2639"><div class="fl" style="background:#E9EFFA;width:58%"></div><div class="fl" style="background:#9FADC4;width:36%;margin-top:5px"></div></div>
+            <div class="fc" style="background:#1B2639"><div class="fl" style="background:#8AB6FF;width:44%"></div></div>
+          </div>
+        </div>
+        <div class="hexrow"><span><i style="background:#131A28"></i>#131A28</span><span><i style="background:#1B2639"></i>#1B2639</span></div>
+        <div class="meta"><span>文字 <b>15.08</b></span><span>卡片分離 <b>1.15</b></span><span>品牌藍調最明顯</span></div>
+      </div>
+    </button>
+    <button class="opt" data-v="B" data-label="B #101725" aria-pressed="false">
+      <div class="head"><span class="tag">B</span><span class="name">更深一階</span></div>
+      <div class="body">
+        <div class="frame" style="background:#101725">
+          <div class="fh" style="background:#172033;color:#E9EFFA">臺中市 北區 ▾</div>
+          <div class="fb" style="background:#101725">
+            <div class="fc" style="background:#1B2639"><div class="fl" style="background:#E9EFFA;width:58%"></div><div class="fl" style="background:#9FADC4;width:36%;margin-top:5px"></div></div>
+            <div class="fc" style="background:#1B2639"><div class="fl" style="background:#8AB6FF;width:44%"></div></div>
+          </div>
+        </div>
+        <div class="hexrow"><span><i style="background:#101725"></i>#101725</span><span><i style="background:#1B2639"></i>#1B2639</span></div>
+        <div class="meta"><span>文字 <b>15.53</b></span><span>卡片分離 <b>1.18</b></span><span>更沉、更省電</span></div>
+      </div>
+    </button>
+    <button class="opt" data-v="C" data-label="C #0E1420" aria-pressed="false">
+      <div class="head"><span class="tag">C</span><span class="name">最深一階</span></div>
+      <div class="body">
+        <div class="frame" style="background:#0E1420">
+          <div class="fh" style="background:#172033;color:#E9EFFA">臺中市 北區 ▾</div>
+          <div class="fb" style="background:#0E1420">
+            <div class="fc" style="background:#1B2639"><div class="fl" style="background:#E9EFFA;width:58%"></div><div class="fl" style="background:#9FADC4;width:36%;margin-top:5px"></div></div>
+            <div class="fc" style="background:#1B2639"><div class="fl" style="background:#8AB6FF;width:44%"></div></div>
+          </div>
+        </div>
+        <div class="hexrow"><span><i style="background:#0E1420"></i>#0E1420</span><span><i style="background:#1B2639"></i>#1B2639</span></div>
+        <div class="meta"><span>文字 <b>15.96</b></span><span>卡片分離 <b>1.21</b></span><span>接近黑，藍調較淡</span></div>
+      </div>
+    </button>
+  </div>
+
+  <!-- 2 -->
+  <h2><span class="n">2</span>卡片與浮層的層級差？</h2>
+  <p class="q">Material Dark 的 tonal elevation。差異只有 8% 與 14% 的 tint，但如果沒有差，浮層會「黏」在卡片上。</p>
+  <div class="opts two" data-q="2">
+    <button class="opt" data-v="A" data-label="A 卡片8%／浮層11%" aria-pressed="true">
+      <div class="head"><span class="tag">A</span><span class="name">8% ／ 11%</span><span class="rec">建議</span></div>
+      <div class="body">
+        <div class="frame" style="background:#131A28;padding:12px">
+          <div class="fc" style="background:#1B2639"><div class="fl" style="background:#E9EFFA;width:50%"></div>
+            <div class="fc" style="background:#202B40;margin-top:8px"><div class="fl" style="background:#8AB6FF;width:40%"></div></div>
+          </div>
+        </div>
+        <div class="hexrow"><span><i style="background:#1B2639"></i>卡片 #1B2639</span><span><i style="background:#202B40"></i>浮層 #202B40</span></div>
+        <div class="meta"><span>卡片 <b>1.15</b></span><span>浮層 <b>1.23</b></span><span>柔和、接近 Material 預設</span></div>
+      </div>
+    </button>
+    <button class="opt" data-v="B" data-label="B 卡片11%／浮層14%" aria-pressed="false">
+      <div class="head"><span class="tag">B</span><span class="name">11% ／ 14%</span></div>
+      <div class="body">
+        <div class="frame" style="background:#131A28;padding:12px">
+          <div class="fc" style="background:#202B40"><div class="fl" style="background:#E9EFFA;width:50%"></div>
+            <div class="fc" style="background:#243046;margin-top:8px"><div class="fl" style="background:#8AB6FF;width:40%"></div></div>
+          </div>
+        </div>
+        <div class="hexrow"><span><i style="background:#202B40"></i>卡片 #202B40</span><span><i style="background:#243046"></i>浮層 #243046</span></div>
+        <div class="meta"><span>卡片 <b>1.23</b></span><span>浮層 <b>1.32</b></span><span>結構更清楚，但整體更亮</span></div>
+      </div>
+    </button>
+  </div>
+
+  <!-- 3 -->
+  <h2><span class="n">3</span>強調色要多亮？</h2>
+  <p class="q">三個都通過 AA。越亮越清楚，也越容易在全黑環境產生光暈感。</p>
+  <div class="opts three" data-q="3">
+    <button class="opt" data-v="A" data-label="A #8AB6FF" aria-pressed="true">
+      <div class="head"><span class="tag">A</span><span class="name">標準亮</span><span class="rec">建議</span></div>
+      <div class="body">
+        <div style="background:#1B2639;border-radius:10px;padding:12px">
+          <div style="background:#8AB6FF;color:#08111F;border-radius:8px;padding:7px;text-align:center;font-size:11.5px;font-weight:700">查看颱風準備</div>
+          <div style="color:#8AB6FF;font-size:11.5px;font-weight:700;margin-top:8px">› 查看更多</div>
+        </div>
+        <div class="hexrow"><span><i style="background:#8AB6FF"></i>#8AB6FF</span></div>
+        <div class="meta"><span>對卡片 <b>7.39</b></span><span>按鈕文字 <b>9.20</b></span></div>
+      </div>
+    </button>
+    <button class="opt" data-v="B" data-label="B #7BAEFF" aria-pressed="false">
+      <div class="head"><span class="tag">B</span><span class="name">柔和</span></div>
+      <div class="body">
+        <div style="background:#1B2639;border-radius:10px;padding:12px">
+          <div style="background:#7BAEFF;color:#08111F;border-radius:8px;padding:7px;text-align:center;font-size:11.5px;font-weight:700">查看颱風準備</div>
+          <div style="color:#7BAEFF;font-size:11.5px;font-weight:700;margin-top:8px">› 查看更多</div>
+        </div>
+        <div class="hexrow"><span><i style="background:#7BAEFF"></i>#7BAEFF</span></div>
+        <div class="meta"><span>對卡片 <b>6.75</b></span><span>按鈕文字 <b>8.41</b></span><span>較不刺眼</span></div>
+      </div>
+    </button>
+    <button class="opt" data-v="C" data-label="C #9CC3FF" aria-pressed="false">
+      <div class="head"><span class="tag">C</span><span class="name">更亮</span></div>
+      <div class="body">
+        <div style="background:#1B2639;border-radius:10px;padding:12px">
+          <div style="background:#9CC3FF;color:#08111F;border-radius:8px;padding:7px;text-align:center;font-size:11.5px;font-weight:700">查看颱風準備</div>
+          <div style="color:#9CC3FF;font-size:11.5px;font-weight:700;margin-top:8px">› 查看更多</div>
+        </div>
+        <div class="hexrow"><span><i style="background:#9CC3FF"></i>#9CC3FF</span></div>
+        <div class="meta"><span>對卡片 <b>8.43</b></span><span>按鈕文字 <b>10.51</b></span><span>最清楚，光暈感較高</span></div>
+      </div>
+    </button>
+  </div>
+
+  <!-- 4 -->
+  <h2><span class="n">4</span>預設對比階？</h2>
+  <p class="q">三階都符合 AA；差別是「閱讀壓迫感」。這會決定使用者第一次打開 App 的預設值。</p>
+  <div class="opts three" data-q="4">
+    <button class="opt" data-v="A" data-label="A 低" aria-pressed="false">
+      <div class="head"><span class="tag">A</span><span class="name">低（AA 下限）</span></div>
+      <div class="body">
+        <div class="ladder" style="background:#1B2639">
+          <div class="lbl" style="color:#93A0B5">低</div>
+          <p style="color:#C9D3E3">今天臺中市晴時多雲</p>
+          <p style="color:#AEB9CC">最高 28°，最低 21°</p>
+          <p style="color:#93A0B5;font-size:11.5px">更新於 14:05</p>
+        </div>
+        <div class="meta"><span>主文 <b>10.06</b></span><span>內文 <b>7.67</b></span></div>
+      </div>
+    </button>
+    <button class="opt" data-v="B" data-label="B 中" aria-pressed="true">
+      <div class="head"><span class="tag">B</span><span class="name">中（預設）</span><span class="rec">建議</span></div>
+      <div class="body">
+        <div class="ladder" style="background:#1B2639">
+          <div class="lbl" style="color:#9FADC4">中</div>
+          <p style="color:#E9EFFA">今天臺中市晴時多雲</p>
+          <p style="color:#C2CDDF">最高 28°，最低 21°</p>
+          <p style="color:#9FADC4;font-size:11.5px">更新於 14:05</p>
+        </div>
+        <div class="meta"><span>主文 <b>13.15</b></span><span>內文 <b>9.47</b></span></div>
+      </div>
+    </button>
+    <button class="opt" data-v="C" data-label="C 高" aria-pressed="false">
+      <div class="head"><span class="tag">C</span><span class="name">高（AAA）</span></div>
+      <div class="body">
+        <div class="ladder" style="background:#1B2639">
+          <div class="lbl" style="color:#B9C5D8">高</div>
+          <p style="color:#F7FAFF">今天臺中市晴時多雲</p>
+          <p style="color:#DCE4F2">最高 28°，最低 21°</p>
+          <p style="color:#B9C5D8;font-size:11.5px">更新於 14:05</p>
+        </div>
+        <div class="meta"><span>主文 <b>14.51</b></span><span>內文 <b>11.88</b></span></div>
+      </div>
+    </button>
+  </div>
+
+  <!-- 5 -->
+  <h2><span class="n">5</span>設定頁要怎麼稱呼？</h2>
+  <p class="q">功能一樣，差別是「低」會不會讓人以為不合規。</p>
+  <div class="opts two" data-q="5">
+    <button class="opt" data-v="A" data-label="A 低／中／高" aria-pressed="true">
+      <div class="head"><span class="tag">A</span><span class="name">低 ／ 中 ／ 高</span><span class="rec">建議</span></div>
+      <div class="body">
+        <div class="seg"><span>低</span><span class="on">中</span><span>高</span></div>
+        <div style="font-size:11px;color:#64748B;margin-top:8px">低＝符合 AA 下限，降低眩光</div>
+        <div class="meta"><span>簡短、好掃讀</span><span>需要一行說明</span></div>
+      </div>
+    </button>
+    <button class="opt" data-v="B" data-label="B 標準／增強／最高" aria-pressed="false">
+      <div class="head"><span class="tag">B</span><span class="name">標準 ／ 增強 ／ 最高</span></div>
+      <div class="body">
+        <div class="seg"><span>標準</span><span class="on">增強</span><span>最高</span></div>
+        <div style="font-size:11px;color:#64748B;margin-top:8px">不會被誤會成「低於標準」</div>
+        <div class="meta"><span>語意更準</span><span>字數較長</span></div>
+      </div>
+    </button>
+  </div>
+
+  <!-- 6 -->
+  <h2><span class="n">6</span>淺色模式這 5 個微調，接受嗎？</h2>
+  <p class="q">右邊是修正後，左邊是目前。每一列都附實際比率。</p>
+  <div class="opts two" data-q="6">
+    <button class="opt" data-v="A" data-label="A 全部接受" aria-pressed="true">
+      <div class="head"><span class="tag">A</span><span class="name">全部接受</span><span class="rec">建議</span></div>
+      <div class="body">
+        <div class="beforeafter">
+          <div class="ba"><span class="k">tertiary</span><span class="sample" style="background:#F4F7F9;color:#64748B">14:05 更新</span><span class="arrow">→</span><span class="sample" style="background:#F4F7F9;color:#5F6E85">14:05 更新</span></div>
+          <div class="ba"><span class="k">muted</span><span class="sample" style="background:#fff;color:#94A3B8">示意資料</span><span class="arrow">→</span><span class="sample" style="background:#fff;color:#74839A">示意資料</span></div>
+          <div class="ba"><span class="k">success</span><span class="sample" style="background:#DCFCE7;color:#16A34A">空氣良好</span><span class="arrow">→</span><span class="sample" style="background:#DCFCE7;color:#15803D">空氣良好</span></div>
+          <div class="ba"><span class="k">danger</span><span class="sample" style="background:#FEE2E2;color:#DC2626">危險</span><span class="arrow">→</span><span class="sample" style="background:#FEE2E2;color:#C81E1E">危險</span></div>
+          <div class="ba"><span class="k">輸入框邊界</span><span class="sample" style="border:1px solid #E2E8F0;background:#fff;color:#94A3B8">搜尋</span><span class="arrow">→</span><span class="sample" style="border:1px solid #7C8BA0;background:#fff;color:#94A3B8">搜尋</span></div>
+        </div>
+        <div class="meta"><span>有色文字與邊界全部達 AA／3:1</span></div>
+      </div>
+    </button>
+    <button class="opt" data-v="B" data-label="B 只修成功／危險" aria-pressed="false">
+      <div class="head"><span class="tag">B</span><span class="name">只修 success／danger</span></div>
+      <div class="body">
+        <div class="beforeafter">
+          <div class="ba"><span class="k">success</span><span class="sample" style="background:#DCFCE7;color:#15803D">空氣良好</span></div>
+          <div class="ba"><span class="k">danger</span><span class="sample" style="background:#FEE2E2;color:#C81E1E">危險</span></div>
+        </div>
+        <div class="meta"><span>tertiary 在 alt 上仍是 4.42</span><span>輸入框仍是 1.23</span></div>
+      </div>
+    </button>
+  </div>
+
+  <!-- 7 -->
+  <h2><span class="n">7</span>色覺模式要調到哪裡？</h2>
+  <p class="q">左邊只調狀態色；右邊連品牌色也一起換。注意：品牌色本來就不承擔「好／壞」語意。</p>
+  <div class="opts two" data-q="7">
+    <button class="opt" data-v="A" data-label="A 只調狀態／AQI／圖表" aria-pressed="true">
+      <div class="head"><span class="tag">A</span><span class="name">只調語意色</span><span class="rec">建議</span></div>
+      <div class="body">
+        <div style="background:#131A28;border-radius:10px;padding:12px">
+          <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px">
+            <span style="background:#122A24;color:#67D4F5;font-size:10px;font-weight:700;padding:2px 8px;border-radius:999px">良好</span>
+            <span style="background:#2A2412;color:#FFD166;font-size:10px;font-weight:700;padding:2px 8px;border-radius:999px">注意</span>
+            <span style="background:#321A20;color:#FFA06B;font-size:10px;font-weight:700;padding:2px 8px;border-radius:999px">危險</span>
+          </div>
+          <div style="background:#8AB6FF;color:#08111F;border-radius:8px;padding:7px;text-align:center;font-size:11.5px;font-weight:700">主要動作（品牌不變）</div>
+        </div>
+        <div class="meta"><span>狀態色改走藍／橘軸</span><span>品牌維持 #8AB6FF</span></div>
+      </div>
+    </button>
+    <button class="opt" data-v="B" data-label="B 品牌也一起調" aria-pressed="false">
+      <div class="head"><span class="tag">B</span><span class="name">品牌也跟著換</span></div>
+      <div class="body">
+        <div style="background:#131A28;border-radius:10px;padding:12px">
+          <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px">
+            <span style="background:#122A24;color:#67D4F5;font-size:10px;font-weight:700;padding:2px 8px;border-radius:999px">良好</span>
+            <span style="background:#2A2412;color:#FFD166;font-size:10px;font-weight:700;padding:2px 8px;border-radius:999px">注意</span>
+            <span style="background:#321A20;color:#FFA06B;font-size:10px;font-weight:700;padding:2px 8px;border-radius:999px">危險</span>
+          </div>
+          <div style="background:#A8C8FF;color:#08111F;border-radius:8px;padding:7px;text-align:center;font-size:11.5px;font-weight:700">主要動作（品牌也換）</div>
+        </div>
+        <div class="meta"><span>品牌改 #A8C8FF</span><span>一致性較低</span></div>
+      </div>
+    </button>
+  </div>
+</div>
+
+<div class="bar">
+  <div class="barin">
+    <div class="sum" id="sum"></div>
+    <button id="copy" type="button">複製我的選擇</button>
+  </div>
+</div>
+
+<script>
+  (function () {
+    var groups = Array.prototype.slice.call(document.querySelectorAll('.opts'));
+    function selected() {
+      return groups.map(function (g) {
+        var on = g.querySelector('.opt[aria-pressed="true"]');
+        return { q: g.dataset.q, label: on ? on.dataset.label : '未選' };
+      });
+    }
+    function render() {
+      var s = selected();
+      var parts = s.map(function (x) { return 'Q' + x.q + ' ' + x.label; });
+      document.getElementById('sum').innerHTML = parts.map(function (p) {
+        return '<b>' + p + '</b>';
+      }).join('　·　');
+    }
+    groups.forEach(function (g) {
+      g.querySelectorAll('.opt').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          g.querySelectorAll('.opt').forEach(function (b) { b.setAttribute('aria-pressed', 'false'); });
+          btn.setAttribute('aria-pressed', 'true');
+          render();
+        });
+      });
+    });
+    document.getElementById('copy').addEventListener('click', function () {
+      var btn = this;
+      var text = 'SRDS 色彩決策：\n' + selected().map(function (x) { return 'Q' + x.q + '：' + x.label; }).join('\n');
+      var done = function () {
+        btn.textContent = '已複製';
+        btn.classList.add('copied');
+        setTimeout(function () { btn.textContent = '複製我的選擇'; btn.classList.remove('copied'); }, 1600);
+      };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(done).catch(done);
+      } else { done(); }
+    });
+    render();
+  })();
+</script>
+</body>
+</html>

@@ -1,0 +1,284 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>SRDS 色彩重新規劃 — 深色提案</title>
+<style>
+  :root { color-scheme: light; }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: #EEF1F6; color: #0F172A;
+    font-family: -apple-system, "Segoe UI", "Microsoft JhengHei", "PingFang TC", "Noto Sans TC", sans-serif;
+    line-height: 1.55; -webkit-font-smoothing: antialiased;
+  }
+  .page { max-width: 1120px; margin: 0 auto; padding: 40px 24px 96px; }
+  h1 { font-size: 27px; margin: 0 0 6px; letter-spacing: -0.01em; }
+  .sub { color: #64748B; font-size: 13px; margin: 0 0 22px; }
+  .draft {
+    display: inline-block; margin-bottom: 26px; padding: 4px 10px; border-radius: 999px;
+    background: #FEF3C7; color: #92400E; font-size: 12px; font-weight: 700;
+  }
+  h2 { font-size: 18px; margin: 48px 0 6px; padding-top: 14px; border-top: 2px solid #0F172A; }
+  h2 .en { font-size: 12px; color: #64748B; font-weight: 500; margin-left: 8px; }
+  p.note { font-size: 12.5px; color: #475569; margin: 4px 0 16px; }
+  .phones { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+  .col-title { display: flex; align-items: baseline; gap: 8px; margin: 0 0 10px; font-size: 13px; font-weight: 700; }
+  .col-title span { font-weight: 500; color: #64748B; font-size: 12px; }
+  .phone {
+    border-radius: 22px; padding: 12px; background: var(--canvas);
+    box-shadow: 0 18px 40px rgba(15,23,42,0.14), inset 0 0 0 1px rgba(255,255,255,0.06);
+  }
+  .current { --canvas:#0B1120; --card:#172033; --sunken:#111827; --text:#F1F5F9; --sec:#CBD5E1; --ter:#94A3B8; --muted:#64748B; --border:#273449; --divider:#1E293B; --brand:#60A5FA; --soft:#1E3A5F; --onbrand:#0B1120; --success:#4ADE80; --warning:#FBBF24; --danger:#F87171; }
+  .proposed { --canvas:#131A28; --card:#1B2639; --sunken:#0E1421; --text:#E9EFFA; --sec:#C2CDDF; --ter:#9FADC4; --muted:#8391A8; --border:#2E3B52; --divider:#222E42; --brand:#7BAEFF; --soft:#223A63; --onbrand:#08111F; --success:#5FD69A; --warning:#FFC65C; --danger:#FF8F8F; }
+  .phead {
+    height: 46px; display: flex; align-items: center; justify-content: space-between;
+    padding: 0 10px; border-bottom: 1px solid var(--divider); color: var(--text); font-weight: 700; font-size: 13px;
+  }
+  .phead .icons { color: var(--ter); letter-spacing: 6px; font-weight: 400; }
+  .pbody { padding: 10px 6px 4px; display: flex; flex-direction: column; gap: 10px; }
+  .pcard { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 14px; }
+  .prow { display: flex; align-items: center; justify-content: space-between; }
+  .pchip {
+    font-size: 10px; font-weight: 700; color: var(--brand); background: var(--soft);
+    padding: 2px 8px; border-radius: 999px;
+  }
+  .pmuted { font-size: 10px; color: var(--muted); }
+  .ptemp { font-size: 46px; font-weight: 300; color: var(--text); line-height: 1.05; margin: 8px 0 0; }
+  .ptemp span { font-size: 20px; vertical-align: top; }
+  .pstatus { font-size: 12px; color: var(--sec); margin-bottom: 10px; }
+  .ptiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+  .ptile { background: var(--sunken); border-radius: 10px; padding: 8px 6px; text-align: center; }
+  .ptile .k { font-size: 9px; color: var(--ter); }
+  .ptile .v { font-size: 13px; font-weight: 700; color: var(--text); margin-top: 2px; }
+  .paqi { margin-top: 10px; }
+  .pbar { height: 5px; border-radius: 999px; background: linear-gradient(90deg,#5FD69A,#FDE047,#FDBA74,#FB8A8A,#C79BFF,#FF5C7A); }
+  .current .pbar { background: linear-gradient(90deg,#4ADE80,#FACC15,#FB923C,#F87171,#C084FC,#EF4444); }
+  .pbarrow { display: flex; justify-content: space-between; font-size: 9.5px; color: var(--ter); margin-top: 5px; }
+  .paction { display: flex; gap: 6px; margin-top: 10px; }
+  .pbtn { flex: 1; text-align: center; font-size: 11.5px; font-weight: 700; padding: 8px; border-radius: 10px; background: var(--brand); color: var(--onbrand); }
+  .pbtn.ghost { background: transparent; color: var(--brand); border: 1px solid var(--border); }
+  .pbadges { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 2px; }
+  .pbadge { font-size: 10px; font-weight: 700; padding: 2px 8px; border-radius: 999px; }
+  .ptab { height: 38px; display: flex; align-items: center; justify-content: space-around; border-top: 1px solid var(--divider); color: var(--ter); font-size: 10px; }
+  .ptab b { color: var(--brand); font-weight: 700; }
+
+  .card { background: #fff; border: 1px solid #E2E8F0; border-radius: 14px; overflow: hidden; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  thead th { background: #F8FAFC; text-align: left; font-size: 11px; letter-spacing: .04em; color: #64748B; font-weight: 600; padding: 9px 12px; border-bottom: 1px solid #E2E8F0; }
+  tbody td, tbody th { text-align: left; padding: 8px 12px; border-bottom: 1px solid #F1F5F9; font-weight: 400; vertical-align: middle; }
+  tbody th { font-weight: 600; white-space: nowrap; }
+  tbody tr:last-child td { border-bottom: 0; }
+  code, .mono { font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: 12px; }
+  .sw { display: inline-block; width: 20px; height: 20px; border-radius: 5px; vertical-align: -5px; margin-right: 7px; box-shadow: inset 0 0 0 1px rgba(15,23,42,.12); }
+  .pass, .warn, .fail { display: inline-block; font-size: 11px; font-weight: 700; padding: 1px 7px; border-radius: 999px; }
+  .pass { background: #DCFCE7; color: #166534; }
+  .warn { background: #FEF3C7; color: #92400E; }
+  .fail { background: #FEE2E2; color: #991B1B; }
+  .ladders { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+  .ladder { border-radius: 14px; padding: 16px; border: 1px solid #E2E8F0; }
+  .ladder.dark { color: #E9EFFA; }
+  .ladder .lbl { font-size: 11px; font-weight: 700; letter-spacing: .04em; opacity: .65; margin-bottom: 8px; }
+  .ladder p { margin: 0 0 6px; font-size: 13px; }
+  .ladder small { font-size: 11px; opacity: .75; }
+  .cvd { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+  .cvdcol { background: #131A28; border-radius: 14px; padding: 14px; color: #E9EFFA; }
+  .cvdcol h3 { margin: 0 0 2px; font-size: 14px; }
+  .cvdcol .desc { font-size: 10.5px; color: #9FADC4; margin-bottom: 10px; }
+  .cvdrow { display: flex; align-items: center; gap: 8px; margin: 7px 0; font-size: 11px; }
+  .cvdrow .dot { width: 18px; height: 18px; border-radius: 5px; flex: none; }
+  .fixgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px,1fr)); gap: 10px; }
+  .fix { border: 1px solid #E2E8F0; background: #fff; border-radius: 12px; padding: 12px; }
+  .fix .t { font-size: 12px; font-weight: 700; margin-bottom: 6px; }
+  .fix .pair { display: flex; align-items: center; gap: 8px; font-size: 12px; margin: 4px 0; }
+  .fix .arrow { color: #94A3B8; }
+  @media (max-width: 720px) {
+    .phones, .ladders, .cvd { grid-template-columns: 1fr; }
+    .page { padding: 26px 14px 70px; }
+  }
+</style>
+</head>
+<body>
+<div class="page">
+  <h1>SRDS 色彩重新規劃</h1>
+  <p class="sub">深色模式提案 v0.1 ・ 以 Deep Sapphire 為畫布 ・ 所有比率以 WCAG 2.2 相對亮度公式實測</p>
+  <div class="draft">草案：尚未替換程式 token</div>
+
+  <h2>1. 深色模式：現況 vs 提案<span class="en">Side by side</span></h2>
+  <p class="note">差別不在「藍色多一點」，而在：畫布不是近黑、卡片有層級、文字有亮度階梯、強調色收斂。</p>
+  <div class="phones">
+    <div>
+      <div class="col-title">現況 <span>canvas #0B1120 ・ card #172033</span></div>
+      <div class="phone current">
+        <div class="phead"><span>臺中市 北區 ▾</span><span class="icons">▤ ☰</span></div>
+        <div class="pbody">
+          <div class="pcard">
+            <div class="prow"><span class="pchip">● 即時天氣</span><span class="pmuted">14:05 更新</span></div>
+            <div class="ptemp">22<span>°</span></div>
+            <div class="pstatus">晴時多雲</div>
+            <div class="ptiles">
+              <div class="ptile"><div class="k">體感</div><div class="v">24°</div></div>
+              <div class="ptile"><div class="k">濕度</div><div class="v">68%</div></div>
+              <div class="ptile"><div class="k">風速</div><div class="v">3 m/s</div></div>
+            </div>
+            <div class="paqi">
+              <div class="pbar"></div>
+              <div class="pbarrow"><span>良好</span><span>35 AQI</span></div>
+            </div>
+          </div>
+          <div class="pcard">
+            <div class="prow"><span class="pchip">● 颱風警報</span><span class="pmuted">14:05</span></div>
+            <div class="pstatus" style="margin:8px 0 10px">強颱丹娜絲今晚觸陸</div>
+            <div class="pbadges">
+              <span class="pbadge" style="background:#2A2414;color:#FCD34D">注意</span>
+              <span class="pbadge" style="background:#3B1D24;color:#F87171">嚴重</span>
+              <span class="pbadge" style="background:#102A25;color:#4ADE80">良好</span>
+            </div>
+            <div class="paction"><div class="pbtn">查看準備</div><div class="pbtn ghost">警報內容</div></div>
+          </div>
+        </div>
+        <div class="ptab"><b>● 天氣</b><span>◉ 觀測</span><span>❧ 生活</span><span>⛨ 防災</span></div>
+      </div>
+    </div>
+
+    <div>
+      <div class="col-title">提案 <span>canvas #131A28 ・ card #1B2639</span></div>
+      <div class="phone proposed">
+        <div class="phead"><span>臺中市 北區 ▾</span><span class="icons">▤ ☰</span></div>
+        <div class="pbody">
+          <div class="pcard">
+            <div class="prow"><span class="pchip">● 即時天氣</span><span class="pmuted">14:05 更新</span></div>
+            <div class="ptemp">22<span>°</span></div>
+            <div class="pstatus">晴時多雲</div>
+            <div class="ptiles">
+              <div class="ptile"><div class="k">體感</div><div class="v">24°</div></div>
+              <div class="ptile"><div class="k">濕度</div><div class="v">68%</div></div>
+              <div class="ptile"><div class="k">風速</div><div class="v">3 m/s</div></div>
+            </div>
+            <div class="paqi">
+              <div class="pbar"></div>
+              <div class="pbarrow"><span>良好</span><span>35 AQI</span></div>
+            </div>
+          </div>
+          <div class="pcard">
+            <div class="prow"><span class="pchip">● 颱風警報</span><span class="pmuted">14:05</span></div>
+            <div class="pstatus" style="margin:8px 0 10px">強颱丹娜絲今晚觸陸</div>
+            <div class="pbadges">
+              <span class="pbadge" style="background:#2A2412;color:#FFD166">注意</span>
+              <span class="pbadge" style="background:#3B1D24;color:#FF8F8F">嚴重</span>
+              <span class="pbadge" style="background:#122A24;color:#5FD69A">良好</span>
+            </div>
+            <div class="paction"><div class="pbtn">查看準備</div><div class="pbtn ghost">警報內容</div></div>
+          </div>
+        </div>
+        <div class="ptab"><b>● 天氣</b><span>◉ 觀測</span><span>❧ 生活</span><span>⛨ 防災</span></div>
+      </div>
+    </div>
+  </div>
+
+  <h2>2. 為什麼要改：實測對比<span class="en">Measured contrast</span></h2>
+  <p class="note">WCAG 內文需 4.5:1、大型文字與 UI 元件需 3:1。下列是深色模式的實際計算。</p>
+  <div class="card">
+    <table>
+      <thead><tr><th>配對</th><th>現況</th><th>比率</th><th>提案</th><th>比率</th><th>結果</th></tr></thead>
+      <tbody>
+        <tr><th>textPrimary / card</th><td class="mono"><i class="sw" style="background:#F1F5F9"></i>#F1F5F9</td><td class="mono">14.85</td><td class="mono"><i class="sw" style="background:#E9EFFA"></i>#E9EFFA</td><td class="mono">13.15</td><td><span class="pass">AAA</span></td></tr>
+        <tr><th>textSecondary / card</th><td class="mono"><i class="sw" style="background:#CBD5E1"></i>#CBD5E1</td><td class="mono">10.96</td><td class="mono"><i class="sw" style="background:#C2CDDF"></i>#C2CDDF</td><td class="mono">9.47</td><td><span class="pass">AAA</span></td></tr>
+        <tr><th>textTertiary / card</th><td class="mono"><i class="sw" style="background:#94A3B8"></i>#94A3B8</td><td class="mono">6.34</td><td class="mono"><i class="sw" style="background:#9FADC4"></i>#9FADC4</td><td class="mono">6.69</td><td><span class="pass">AA</span></td></tr>
+        <tr><th>textMuted / card</th><td class="mono"><i class="sw" style="background:#64748B"></i>#64748B</td><td class="mono" style="color:#B91C1C;font-weight:700">3.42</td><td class="mono"><i class="sw" style="background:#8391A8"></i>#8391A8</td><td class="mono">4.76</td><td><span class="pass">修正</span></td></tr>
+        <tr><th>UI 邊界 / card</th><td class="mono"><i class="sw" style="background:#273449"></i>#273449</td><td class="mono" style="color:#B91C1C;font-weight:700">1.30</td><td class="mono"><i class="sw" style="background:#6B7A92"></i>#6B7A92</td><td class="mono">3.49</td><td><span class="pass">達 3:1</span></td></tr>
+        <tr><th>brand / card</th><td class="mono"><i class="sw" style="background:#60A5FA"></i>#60A5FA</td><td class="mono">6.40</td><td class="mono"><i class="sw" style="background:#7BAEFF"></i>#7BAEFF</td><td class="mono">6.75</td><td><span class="pass">AA</span></td></tr>
+        <tr><th>card / canvas</th><td class="mono"><i class="sw" style="background:#172033"></i>#172033</td><td class="mono">1.16</td><td class="mono"><i class="sw" style="background:#1B2639"></i>#1B2639</td><td class="mono">1.15</td><td><span class="warn">靠層級＋outline</span></td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h2>3. 對比三階<span class="en">Contrast levels</span></h2>
+  <p class="note">「低」不是低於 AA，而是降低眩光；三階都必須通過 AA。</p>
+  <div class="ladders">
+    <div class="ladder dark" style="background:#1B2639">
+      <div class="lbl">深色・低（AA 下限）</div>
+      <p style="color:#C9D3E3">主標題 textPrimary 10.06</p>
+      <p style="color:#AEB9CC">內文 textSecondary 7.67</p>
+      <small style="color:#93A0B5">說明 textTertiary 5.74</small>
+    </div>
+    <div class="ladder dark" style="background:#1B2639">
+      <div class="lbl">深色・中（預設）</div>
+      <p style="color:#E9EFFA">主標題 textPrimary 13.15</p>
+      <p style="color:#C2CDDF">內文 textSecondary 9.47</p>
+      <small style="color:#9FADC4">說明 textTertiary 6.69</small>
+    </div>
+    <div class="ladder dark" style="background:#1B2639">
+      <div class="lbl">深色・高（AAA）</div>
+      <p style="color:#F7FAFF">主標題 textPrimary 14.51</p>
+      <p style="color:#DCE4F2">內文 textSecondary 11.88</p>
+      <small style="color:#B9C5D8">說明 textTertiary 8.71</small>
+    </div>
+  </div>
+
+  <h2>4. 色覺四型（深色第一版）<span class="en">C / P / D / T</span></h2>
+  <p class="note">只重映射語意色，中性色與對比階不動；所有型別都必須搭配圖示與文字。</p>
+  <div class="cvd">
+    <div class="cvdcol">
+      <h3>C 型</h3><div class="desc">一般三色覺（標準）</div>
+      <div class="cvdrow"><i class="dot" style="background:#5FD69A"></i>success #5FD69A</div>
+      <div class="cvdrow"><i class="dot" style="background:#FFC65C"></i>warning #FFC65C</div>
+      <div class="cvdrow"><i class="dot" style="background:#FF8F8F"></i>danger #FF8F8F</div>
+    </div>
+    <div class="cvdcol">
+      <h3>P 型</h3><div class="desc">Protan・紅錐異常</div>
+      <div class="cvdrow"><i class="dot" style="background:#67D4F5"></i>success #67D4F5</div>
+      <div class="cvdrow"><i class="dot" style="background:#FFD166"></i>warning #FFD166</div>
+      <div class="cvdrow"><i class="dot" style="background:#FFA06B"></i>danger #FFA06B</div>
+    </div>
+    <div class="cvdcol">
+      <h3>D 型</h3><div class="desc">Deutan・綠錐異常</div>
+      <div class="cvdrow"><i class="dot" style="background:#4FD1C5"></i>success #4FD1C5</div>
+      <div class="cvdrow"><i class="dot" style="background:#FFD166"></i>warning #FFD166</div>
+      <div class="cvdrow"><i class="dot" style="background:#FF7A9C"></i>danger #FF7A9C</div>
+    </div>
+    <div class="cvdcol">
+      <h3>T 型</h3><div class="desc">Tritan・藍錐異常</div>
+      <div class="cvdrow"><i class="dot" style="background:#7BD88F"></i>success #7BD88F</div>
+      <div class="cvdrow"><i class="dot" style="background:#FFB86B"></i>warning #FFB86B</div>
+      <div class="cvdrow"><i class="dot" style="background:#FF6B9D"></i>danger #FF6B9D</div>
+    </div>
+  </div>
+
+  <h2>5. 淺色模式微調<span class="en">Light micro-fixes</span></h2>
+  <p class="note">只修可量測的缺口，不動整體色感。</p>
+  <div class="fixgrid">
+    <div class="fix">
+      <div class="t">textTertiary（頁面底色上）</div>
+      <div class="pair"><i class="sw" style="background:#64748B"></i>#64748B <span class="arrow">→</span> <i class="sw" style="background:#5F6E85"></i>#5F6E85</div>
+      <small>4.42 → 4.81（AA）</small>
+    </div>
+    <div class="fix">
+      <div class="t">textMuted（白底）</div>
+      <div class="pair"><i class="sw" style="background:#94A3B8"></i>#94A3B8 <span class="arrow">→</span> <i class="sw" style="background:#74839A"></i>#74839A</div>
+      <small>2.56 → 3.85（僅大型／裝飾）</small>
+    </div>
+    <div class="fix">
+      <div class="t">success（當文字）</div>
+      <div class="pair"><i class="sw" style="background:#16A34A"></i>#16A34A <span class="arrow">→</span> <i class="sw" style="background:#15803D"></i>#15803D</div>
+      <small>3.30 → 5.02（AA）</small>
+    </div>
+    <div class="fix">
+      <div class="t">danger（當文字）</div>
+      <div class="pair"><i class="sw" style="background:#DC2626"></i>#DC2626 <span class="arrow">→</span> <i class="sw" style="background:#C81E1E"></i>#C81E1E</div>
+      <small>4.49 → 5.33（AA）</small>
+    </div>
+    <div class="fix">
+      <div class="t">borderStrong（新增，互動元件）</div>
+      <div class="pair"><i class="sw" style="background:#E2E8F0"></i>#E2E8F0 <span class="arrow">→</span> <i class="sw" style="background:#7C8BA0"></i>#7C8BA0</div>
+      <small>1.23 → 3.47（達 3:1）</small>
+    </div>
+  </div>
+
+  <p class="note" style="margin-top:34px">
+    完整規格（含 24 組色盤結構、CVD 驗證方法、WCAG 2.2 對照、不宣稱事項）見
+    <code>docs/color-system-proposal.md</code>。
+  </p>
+</div>
+</body>
+</html>

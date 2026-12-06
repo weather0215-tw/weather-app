@@ -46,15 +46,18 @@ export function SegmentedControl<T extends string>({
             accessibilityState={{ checked: selected }}
             accessibilityLabel={option.label}
             onPress={() => onChange(option.value)}
+            hitSlop={{ top: 8, bottom: 8 }}
             style={{
-              paddingHorizontal: theme.space.md,
-              paddingVertical: theme.space.xs + 1,
+              borderWidth: selected ? 1 : 0,
+              borderColor: theme.color.borderStrong,
+              paddingHorizontal: theme.space.md - (selected ? 1 : 0),
+              paddingVertical: theme.space.xs + 1 - (selected ? 1 : 0),
               borderRadius: theme.radius.sm - 2,
               backgroundColor: selected ? theme.color.surface : 'transparent',
               boxShadow: selected ? theme.shadow.e1 : theme.shadow.none,
             }}
           >
-            <Text variant="caption" tone={selected ? 'primary' : 'muted'} style={{ fontWeight: selected ? '600' : '500' }}>
+            <Text variant="caption" tone={selected ? 'primary' : 'tertiary'} maxFontSizeMultiplier={1.4} style={{ fontWeight: selected ? '600' : '500' }}>
               {option.label}
             </Text>
           </Pressable>

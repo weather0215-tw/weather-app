@@ -1,9 +1,10 @@
 import { useMemo, useState } from 'react';
 import { router } from 'expo-router';
-import { TextInput, View } from 'react-native';
-import { BottomSheet, Button, ListRow, SectionHeader, Stack, Text, useToast } from '@/ui';
+import { Pressable, TextInput, View } from 'react-native';
+import Svg, { Path } from 'react-native-svg';
+import { BottomSheet, ListRow, SectionHeader, Text, useToast } from '@/ui';
 import { useTheme } from '@/theme/ThemeProvider';
-import { weatherScenarios } from '@/features/weather/fixtures';
+import { actionIconPaths } from '@/features/shell/icons';
 
 const favorites = [
   { city: '臺中市', district: '北區' },
@@ -31,32 +32,78 @@ export default function LocationScreen() {
 
   return (
     <BottomSheet visible embedded onClose={() => router.back()} title="選擇地點" height="full">
-      <TextInput
-        value={query}
-        onChangeText={setQuery}
-        placeholder="搜尋鄉鎮市區"
-        placeholderTextColor={theme.color.textMuted}
-        accessibilityLabel="搜尋地點"
-        style={{
-          height: 44,
-          paddingHorizontal: theme.space.lg,
-          borderRadius: theme.radius.lg,
-          borderWidth: 1,
-          borderColor: theme.color.border,
-          backgroundColor: theme.color.surfaceSunken,
-          color: theme.color.textPrimary,
-        }}
-      />
+      <View style={{ gap: theme.space.sm }}>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: theme.space.sm }}>
+          <View
+            style={{
+              flex: 1,
+              height: 44,
+              flexDirection: 'row',
+              alignItems: 'center',
+              paddingLeft: theme.space.md,
+              paddingRight: theme.space.lg,
+              borderRadius: theme.radius.lg,
+              borderWidth: 1,
+              borderColor: theme.color.borderStrong,
+              backgroundColor: theme.color.surfaceSunken,
+            }}
+          >
+            <Svg width={18} height={18} viewBox="0 0 24 24" fill={theme.color.textTertiary}>
+              <Path d={actionIconPaths.search} />
+            </Svg>
+            <View
+              style={{
+                width: 1,
+                height: 16,
+                marginHorizontal: theme.space.sm,
+                backgroundColor: theme.color.border,
+              }}
+            />
+            <TextInput
+              value={query}
+              onChangeText={setQuery}
+              placeholder="搜尋鄉鎮市區"
+              placeholderTextColor={theme.color.textMuted}
+              accessibilityLabel="搜尋地點"
+              autoCapitalize="none"
+              autoCorrect={false}
+              returnKeyType="search"
+              style={{
+                flex: 1,
+                height: '100%',
+                padding: 0,
+                color: theme.color.textPrimary,
+              }}
+            />
+          </View>
 
-      <Stack gap="sm">
-        <Button label="使用目前位置" variant="secondary" full onPress={() => select('臺中市', '北區')} />
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel="使用目前位置"
+            onPress={() => select('臺中市', '北區')}
+            style={({ pressed }) => ({
+              width: 44,
+              height: 44,
+              alignItems: 'center',
+              justifyContent: 'center',
+              borderRadius: theme.radius.lg,
+              backgroundColor: pressed ? theme.color.brandBright : theme.color.brandSoft,
+              opacity: pressed ? 0.85 : 1,
+            })}
+          >
+            <Svg width={22} height={22} viewBox="0 0 24 24" fill={theme.color.brand}>
+              <Path d={actionIconPaths.compassDiscover} />
+            </Svg>
+          </Pressable>
+        </View>
+
         <Text variant="micro" tone="tertiary" style={{ textAlign: 'center' }}>
           定位失敗時會顯示：權限未開／定位服務未開／無法判定鄉鎮
         </Text>
-      </Stack>
+      </View>
 
       <View style={{ gap: theme.space.sm }}>
-        <SectionHeader title="收藏地點" subtitle={`目前：${weatherScenarios.standard.city} ${weatherScenarios.standard.district}`} />
+        <SectionHeader title="收藏地點" />
         {results.length === 0 ? (
           <Text variant="caption" tone="tertiary">找不到符合「{query}」的地點。</Text>
         ) : (

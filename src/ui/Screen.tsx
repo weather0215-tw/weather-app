@@ -36,59 +36,74 @@ export function Screen({
   const column = { width: '100%', maxWidth: MAX_CONTENT_WIDTH, alignSelf: 'center' } as const;
   const bottomSpace = theme.space.xxxl * (footer ? 4 : 3);
 
+  // Header 與 tab bar 同底色（surface）：安全區、整條 bar 與分隔線都吃滿版寬。
+  const headerEdges = edges.filter((edge) => edge === 'top');
+  const contentEdges = header ? edges.filter((edge) => edge !== 'top') : edges;
+
   return (
-    <SafeAreaView edges={edges} style={{ flex: 1, backgroundColor }}>
+    <View style={{ flex: 1, backgroundColor }}>
       {header ? (
-        <View style={[column, { paddingHorizontal: padding }]}>{header}</View>
-      ) : null}
-      {scroll ? (
-        <ScrollView
-          showsVerticalScrollIndicator={false}
-          contentInsetAdjustmentBehavior="never"
-          contentContainerStyle={{ paddingTop: header ? theme.space.lg : 0, paddingBottom: bottomSpace }}
+        <SafeAreaView
+          edges={headerEdges}
+          style={{
+            backgroundColor: theme.color.surface,
+            borderBottomWidth: 1,
+            borderBottomColor: theme.color.divider,
+          }}
         >
-          <View style={[column, { padding, paddingTop: 0, gap: theme.space.lg }]}>{children}</View>
-        </ScrollView>
-      ) : (
-        <View style={[column, { flex: 1, padding, paddingTop: header ? theme.space.lg : padding, gap: theme.space.lg }]}>
-          {children}
-        </View>
-      )}
-      {footer ? (
-        <View pointerEvents="box-none" style={{ position: 'absolute', left: 0, right: 0, bottom: 0, alignItems: 'center' }}>
-          <View
-            style={{
-              width: '100%',
-              maxWidth: MAX_CONTENT_WIDTH,
-              paddingHorizontal: padding,
-              paddingTop: theme.space.sm,
-              paddingBottom: theme.space.sm,
-              backgroundColor: theme.color.surfaceAlt,
-            }}
+          <View style={[column, { paddingHorizontal: padding }]}>{header}</View>
+        </SafeAreaView>
+      ) : null}
+      <SafeAreaView edges={contentEdges} style={{ flex: 1, backgroundColor }}>
+        {scroll ? (
+          <ScrollView
+            showsVerticalScrollIndicator={false}
+            contentInsetAdjustmentBehavior="never"
+            contentContainerStyle={{ paddingTop: header ? theme.space.lg : 0, paddingBottom: bottomSpace }}
           >
-            {footer}
+            <View style={[column, { padding, paddingTop: 0, gap: theme.space.lg }]}>{children}</View>
+          </ScrollView>
+        ) : (
+          <View style={[column, { flex: 1, padding, paddingTop: header ? theme.space.lg : padding, gap: theme.space.lg }]}>
+            {children}
           </View>
-        </View>
-      ) : null}
-      {floatingAction ? (
-        <View
-          pointerEvents="box-none"
-          style={{ position: 'absolute', left: 0, right: 0, bottom: 0, alignItems: 'center' }}
-        >
+        )}
+        {footer ? (
+          <View pointerEvents="box-none" style={{ position: 'absolute', left: 0, right: 0, bottom: 0, alignItems: 'center' }}>
+            <View
+              style={{
+                width: '100%',
+                maxWidth: MAX_CONTENT_WIDTH,
+                paddingHorizontal: padding,
+                paddingTop: theme.space.sm,
+                paddingBottom: theme.space.sm,
+                backgroundColor: theme.color.surfaceAlt,
+              }}
+            >
+              {footer}
+            </View>
+          </View>
+        ) : null}
+        {floatingAction ? (
           <View
             pointerEvents="box-none"
-            style={{
-              width: '100%',
-              maxWidth: MAX_CONTENT_WIDTH,
-              paddingHorizontal: padding,
-              paddingBottom: theme.space.lg,
-              alignItems: 'flex-end',
-            }}
+            style={{ position: 'absolute', left: 0, right: 0, bottom: 0, alignItems: 'center' }}
           >
-            {floatingAction}
+            <View
+              pointerEvents="box-none"
+              style={{
+                width: '100%',
+                maxWidth: MAX_CONTENT_WIDTH,
+                paddingHorizontal: padding,
+                paddingBottom: theme.space.lg,
+                alignItems: 'flex-end',
+              }}
+            >
+              {floatingAction}
+            </View>
           </View>
-        </View>
-      ) : null}
-    </SafeAreaView>
+        ) : null}
+      </SafeAreaView>
+    </View>
   );
 }
