@@ -21,7 +21,7 @@ function Metric({ label, value, description }: { label: string; value: string; d
     >
       <Text variant="micro" tone="tertiary">{label}</Text>
       <Text variant="h3" style={{ fontVariant: ['tabular-nums'] }}>{value}</Text>
-      <Text variant="micro" tone="muted">{description}</Text>
+      <Text variant="micro" tone="tertiary">{description}</Text>
     </View>
   );
 }
@@ -75,7 +75,7 @@ export function SeismicIntensitySheet({ detail }: { detail: SeismicIntensityDeta
         </View>
       </Surface>
 
-      <Text variant="micro" tone="muted">
+      <Text variant="micro" tone="tertiary">
         資料來源：中央氣象署地震報告・PGA／PGV 為測站觀測示意值
       </Text>
     </View>

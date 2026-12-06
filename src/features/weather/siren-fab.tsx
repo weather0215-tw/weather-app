@@ -1,11 +1,13 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Animated, AccessibilityInfo, Platform, Pressable, View } from 'react-native';
+import { Animated, AccessibilityInfo, Pressable, View } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
 import { useFocusEffect } from 'expo-router';
 import { useTheme } from '@/theme/ThemeProvider';
 import { useReduceMotion } from '@/lib/use-reduce-motion';
 import { startSiren, type SirenHandle } from '@/lib/siren';
 import { useToast } from '@/ui';
+import { useSirenNotice } from './siren-notice';
+import { SirenTorch } from './siren-torch';
 
 /** Material Symbols 的警笛圖示（512 viewBox）。 */
 const SIREN_PATH =
@@ -16,16 +18,18 @@ const AUTO_STOP_MS = 30_000;
 const FAB_SIZE = 56;
 
 /**
- * S1 平時模式的警笛懸浮按鈕：按一下啟動連續警笛，再按一下停止。
+ * S1 平時模式的警笛懸浮按鈕：按一下啟動連續警笛（SOS 震動＋手電筒閃光），再按一下停止。
  * 切換分頁或離開畫面時會自動停止。
  */
 export function SirenFab() {
   const theme = useTheme();
   const { showToast } = useToast();
+  const requestSirenNotice = useSirenNotice();
   const reduceMotion = useReduceMotion();
   const [active, setActive] = useState(false);
   const sirenRef = useRef<SirenHandle | null>(null);
   const autoStopRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const startedAtRef = useRef(0);
   const pulse = useRef(new Animated.Value(0)).current;
 
   const stop = useCallback((announce: boolean) => {
@@ -38,6 +42,11 @@ export function SirenFab() {
     setActive(false);
     if (announce) AccessibilityInfo.announceForAccessibility('警笛已停止');
   }, []);
+
+  /** 無法使用閃光燈時仍保留震動／音效，只提示閃光無法使用。 */
+  const handleTorchUnavailable = useCallback(() => {
+    showToast('無法開啟閃光燈，僅保留警笛提示');
+  }, [showToast]);
 
   // 離開 S1（切換分頁或進到其他畫面）時一定要停掉，避免警笛在其他頁面繼續響。
   useFocusEffect(
@@ -63,30 +72,33 @@ export function SirenFab() {
     };
   }, [active, pulse, reduceMotion]);
 
-  const handlePress = useCallback(() => {
-    if (sirenRef.current) {
-      stop(true);
-      return;
-    }
-
+  const startSirenNow = useCallback(() => {
+    const startedAt = Date.now();
     const handle = startSiren();
     if (!handle) {
       showToast('此裝置無法播放警笛');
       return;
     }
 
+    startedAtRef.current = startedAt;
     sirenRef.current = handle;
     setActive(true);
     // 不用 toast：底部提示條會蓋住按鈕，反而讓使用者無法立刻再按一次停止。
-    AccessibilityInfo.announceForAccessibility(
-      Platform.OS === 'web' ? '警笛已啟動，再按一次停止' : '已啟動震動警笛，再按一次停止',
-    );
+    AccessibilityInfo.announceForAccessibility('警笛已啟動，再按一次停止');
 
     autoStopRef.current = setTimeout(() => {
       autoStopRef.current = null;
       stop(true);
     }, AUTO_STOP_MS);
-  }, [stop]);
+  }, [showToast, stop]);
+
+  const handlePress = useCallback(() => {
+    if (sirenRef.current) {
+      stop(true);
+      return;
+    }
+    requestSirenNotice(startSirenNow);
+  }, [requestSirenNotice, startSirenNow, stop]);
 
   return (
     <View style={{ width: FAB_SIZE, height: FAB_SIZE }}>
@@ -109,7 +121,7 @@ export function SirenFab() {
       <Pressable
         accessibilityRole="button"
         accessibilityLabel={active ? '停止警笛' : '啟動警笛'}
-        accessibilityHint="播放防災警笛，吸引周遭注意"
+        accessibilityHint="播放防災警笛並閃爍手電筒，吸引周遭注意"
         accessibilityState={{ selected: active }}
         onPress={handlePress}
         style={({ pressed }) => ({
@@ -128,6 +140,12 @@ export function SirenFab() {
           <Path d={SIREN_PATH} fill={theme.color.onBrand} />
         </Svg>
       </Pressable>
+
+      <SirenTorch
+        active={active}
+        startedAt={startedAtRef.current}
+        onUnavailable={handleTorchUnavailable}
+      />
     </View>
   );
 }

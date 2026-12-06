@@ -4,13 +4,13 @@ import { Animated, Pressable, View } from 'react-native';
 import { useTheme } from '@/theme/ThemeProvider';
 import { useReduceMotion } from '@/lib/use-reduce-motion';
 import { Button, StatTile, Surface, Text } from '@/ui';
-import type { MakinWeatherIconName } from '@/types/weather';
+import type { WeatherIllustrationIconName } from '@/types/weather';
 import { WeatherIcon } from '../weather-icon';
 import { DisasterIcon } from './icons';
 import { severityColors } from './severity';
 import type { DisasterAlert, DisasterHazard } from './types';
 
-const WEATHER_ICONS: Partial<Record<DisasterHazard, MakinWeatherIconName>> = {
+const WEATHER_ICONS: Partial<Record<DisasterHazard, WeatherIllustrationIconName>> = {
   typhoon: 'tropical-storm',
   'heavy-rain': 'rainy-3-day',
   'strong-wind': 'wind',

@@ -2,7 +2,7 @@ import type { SeismicIntensityLevel } from '@/theme/tokens';
 import type {
   AppData,
   HourlyForecast,
-  MakinWeatherIconName,
+  WeatherIllustrationIconName,
   WeeklyForecast,
 } from '@/types/weather';
 
@@ -111,7 +111,7 @@ export interface DisasterTimelineStep {
 export interface DisasterWeatherSummary {
   temp: string;
   status: string;
-  icon: MakinWeatherIconName;
+  icon: WeatherIllustrationIconName;
   feelsLike?: string;
   humidity?: string;
   windSpeed?: string;

@@ -1,6 +1,6 @@
-import { useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { router } from 'expo-router';
-import { View } from 'react-native';
+import { Pressable, View } from 'react-native';
 import { useTheme } from '@/theme/ThemeProvider';
 import {
   Badge,
@@ -14,9 +14,11 @@ import {
   Text,
   useToast,
 } from '@/ui';
-import { playSiren } from '@/lib/siren';
+import { playSiren, SOS_ONE_SHOT_MS } from '@/lib/siren';
 import { AppHeader } from '@/features/shell/app-header';
 import { HourlyStrip } from '../hourly-strip';
+import { useSirenNotice } from '../siren-notice';
+import { SirenTorch } from '../siren-torch';
 import { previewStateLabels, type PreviewState } from '../fixtures';
 import { ActionChecklist, AlertTimeline, OtherAlertsList } from './alert-sections';
 import { DisasterModeStrip } from './disaster-mode-strip';
@@ -142,6 +144,7 @@ export function DisasterModeScreen({ scenario, previewState }: DisasterModeScree
   const [intensityOpen, setIntensityOpen] = useState(false);
   const theme = useTheme();
   const { showToast } = useToast();
+  const requestSirenNotice = useSirenNotice();
 
   const isLoading = previewState === 'loading';
   const isEmpty = previewState === 'empty';
@@ -149,10 +152,36 @@ export function DisasterModeScreen({ scenario, previewState }: DisasterModeScree
   const location = `${scenario.city} ${scenario.district}`;
   const alertCount = 1 + scenario.others.length;
   const openGuide = () => router.push('/disaster');
-  const handleSiren = () => {
-    const played = playSiren();
-    showToast(played ? '警笛已啟動' : '已啟動震動警笛');
-  };
+
+  const [sirenActive, setSirenActive] = useState(false);
+  const [sirenStartedAt, setSirenStartedAt] = useState(0);
+  const sirenTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  useEffect(() => () => {
+    if (sirenTimerRef.current) clearTimeout(sirenTimerRef.current);
+  }, []);
+
+  const handleTorchUnavailable = useCallback(() => {
+    showToast('無法開啟閃光燈，僅保留警笛提示');
+  }, [showToast]);
+
+  const startSirenNow = useCallback(() => {
+    const startedAt = Date.now();
+    playSiren();
+    setSirenStartedAt(startedAt);
+    setSirenActive(true);
+    if (sirenTimerRef.current) clearTimeout(sirenTimerRef.current);
+    // 單次警笛跑完一輪 SOS 後就收起相機，避免閃光燈與相機一直佔用。
+    sirenTimerRef.current = setTimeout(() => {
+      sirenTimerRef.current = null;
+      setSirenActive(false);
+    }, SOS_ONE_SHOT_MS + 100);
+    showToast('已啟動警笛');
+  }, [showToast]);
+
+  const handleSiren = useCallback(() => {
+    requestSirenNotice(startSirenNow);
+  }, [requestSirenNotice, startSirenNow]);
 
   return (
     <Screen
@@ -176,6 +205,13 @@ export function DisasterModeScreen({ scenario, previewState }: DisasterModeScree
       }
       footer={scenario.kind === 'sudden' ? <EmergencyBar onPressSiren={handleSiren} /> : undefined}
     >
+      <SirenTorch
+        active={sirenActive}
+        repeat={false}
+        startedAt={sirenStartedAt}
+        onUnavailable={handleTorchUnavailable}
+      />
+
       {isError ? (
         <Surface elevation="e2" padding="lg">
           <StateMessage
@@ -207,14 +243,15 @@ export function DisasterModeScreen({ scenario, previewState }: DisasterModeScree
           <SectionHeader
             title="現在該做什麼"
             action={
-              <Text
-                variant="caption"
-                tone="brand"
+              <Pressable
                 accessibilityRole="button"
+                accessibilityLabel="開啟完整防災指南"
+                hitSlop={8}
                 onPress={openGuide}
+                style={({ pressed }) => ({ minHeight: 44, justifyContent: 'center', opacity: pressed ? 0.6 : 1 })}
               >
-                完整指南 ›
-              </Text>
+                <Text variant="caption" tone="brand">完整指南 ›</Text>
+              </Pressable>
             }
           />
           <ActionChecklist actions={scenario.actions} onPressAction={openGuide} />
@@ -228,12 +265,13 @@ export function DisasterModeScreen({ scenario, previewState }: DisasterModeScree
 
           {scenario.kind === 'warning' && scenario.hourly.length > 0 ? (
             <>
-              <SectionHeader
-                title="未來 6 小時"
-                subtitle={`${scenario.hourly[0].time} 起・共 ${scenario.hourly.length} 筆`}
-              />
+              <SectionHeader title="逐時預報" />
               <Surface elevation="e1" padding="lg">
-                <HourlyStrip items={scenario.hourly} />
+                <HourlyStrip
+                  items={scenario.hourly}
+                  sunrise={scenario.astro.sunrise}
+                  sunset={scenario.astro.sunset}
+                />
               </Surface>
             </>
           ) : null}
@@ -273,13 +311,15 @@ export function DisasterModeScreen({ scenario, previewState }: DisasterModeScree
       {/* 緊急聯絡不受收合影響，任何時候都要能打到。 */}
       {!isLoading && !isEmpty && scenario.kind === 'warning' ? <EmergencyCard onPressSiren={handleSiren} /> : null}
 
-      <View style={{ alignItems: 'center', gap: 6 }}>
-        <Badge
-          label={`預覽：${scenario.label}・${previewStateLabels[previewState]}`}
-          tone={scenario.primary.severity >= 3 ? 'danger' : 'warning'}
-        />
-        <Text variant="caption" tone="muted">Weather V2・資料示意，非實際觀測值</Text>
-      </View>
+      {__DEV__ ? (
+        <View style={{ alignItems: 'center', gap: 6 }}>
+          <Badge
+            label={`預覽：${scenario.label}・${previewStateLabels[previewState]}`}
+            tone={scenario.primary.severity >= 3 ? 'danger' : 'warning'}
+          />
+          <Text variant="caption" tone="tertiary">Weather V2・資料示意，非實際觀測值</Text>
+        </View>
+      ) : null}
 
       <AlertSheet alert={sheetAlert} onClose={() => setSheetAlert(undefined)} />
 

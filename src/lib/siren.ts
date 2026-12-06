@@ -7,6 +7,49 @@ export interface SirenHandle {
 
 let activeHandle: SirenHandle | null = null;
 
+// 警笛震動與閃光採用國際求救訊號 SOS：三短、三長、三短。
+// Vibration 陣列格式為 [延遲, 震動, 停頓, 震動, 停頓, ...]，單位毫秒。
+const SHORT = 150;
+const LONG = 450;
+const GAP_ELEMENT = 150; // 同一個字母內的點／劃間隔
+const GAP_LETTER = 450; // 字母之間的間隔
+const GAP_CYCLE = 900; // 一輪 SOS 結束後、下一輪開始前的間隔
+
+export interface SosStep {
+  /** true 表示震動／亮燈，false 表示停頓。 */
+  on: boolean;
+  /** 持續時間（毫秒）。 */
+  duration: number;
+}
+
+/** 一輪 SOS（三短、三長、三短）的明滅時序。 */
+export const SOS_STEPS: readonly SosStep[] = [
+  { on: true, duration: SHORT }, { on: false, duration: GAP_ELEMENT },
+  { on: true, duration: SHORT }, { on: false, duration: GAP_ELEMENT },
+  { on: true, duration: SHORT }, { on: false, duration: GAP_LETTER }, // S
+  { on: true, duration: LONG }, { on: false, duration: GAP_ELEMENT },
+  { on: true, duration: LONG }, { on: false, duration: GAP_ELEMENT },
+  { on: true, duration: LONG }, { on: false, duration: GAP_LETTER }, // O
+  { on: true, duration: SHORT }, { on: false, duration: GAP_ELEMENT },
+  { on: true, duration: SHORT }, { on: false, duration: GAP_ELEMENT },
+  { on: true, duration: SHORT }, // S
+];
+
+/** 單次 SOS 的總時長（不含結尾停頓）。 */
+export const SOS_ONE_SHOT_MS = SOS_STEPS.reduce((total, step) => total + step.duration, 0);
+
+/** 連續 SOS 的循環時序，結尾多留一段停頓再接下一輪。 */
+export const SOS_REPEAT_STEPS: readonly SosStep[] = [
+  ...SOS_STEPS,
+  { on: false, duration: GAP_CYCLE },
+];
+
+/** 連續 SOS 一輪的總時長。 */
+export const SOS_CYCLE_MS = SOS_REPEAT_STEPS.reduce((total, step) => total + step.duration, 0);
+
+const SOS_PATTERN = [0, ...SOS_REPEAT_STEPS.map((step) => step.duration)];
+const SOS_ONE_SHOT_PATTERN = [0, ...SOS_STEPS.map((step) => step.duration)];
+
 /** 停止目前播放中的連續警笛（若有的話）。 */
 export function stopSiren(): void {
   activeHandle?.stop();
@@ -15,7 +58,7 @@ export function stopSiren(): void {
 
 /**
  * 啟動連續警笛，回傳可停止的控制物件。
- * Web 使用 Web Audio 的掃頻振盪器；原生端沒有音訊模組，以重複震動代替。
+ * Web 使用 Web Audio 的掃頻振盪器；原生端沒有音訊模組，以重複的 SOS 震動代替。
  * 同時間只會有一個警笛，重複呼叫會先停止上一個。
  */
 export function startSiren(): SirenHandle | null {
@@ -75,7 +118,7 @@ export function startSiren(): SirenHandle | null {
     }
   }
 
-  Vibration.vibrate([0, 400, 200, 400, 200, 400], true);
+  Vibration.vibrate(SOS_PATTERN, true);
   let stopped = false;
   const handle: SirenHandle = {
     stop: () => {
@@ -91,7 +134,7 @@ export function startSiren(): SirenHandle | null {
 
 /**
  * 播放約 1.6 秒的警笛聲。
- * Web 使用 Web Audio；原生端目前沒有音訊模組，以震動代替並回傳 false。
+ * Web 使用 Web Audio；原生端目前沒有音訊模組，改以 SOS（三短、三長、三短）震動代替並回傳 false。
  */
 export function playSiren(): boolean {
   if (Platform.OS === 'web') {
@@ -127,6 +170,6 @@ export function playSiren(): boolean {
     }
   }
 
-  Vibration.vibrate([0, 400, 200, 400, 200, 400]);
+  Vibration.vibrate(SOS_ONE_SHOT_PATTERN);
   return false;
 }

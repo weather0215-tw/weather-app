@@ -31,7 +31,7 @@ export function WeatherSummaryRow({ weather }: { weather: DisasterWeatherSummary
           {weather.aqi ? (
             <Badge label={`AQI ${weather.aqi.value}`} tone={weather.aqi.value <= 50 ? 'success' : weather.aqi.value <= 100 ? 'warning' : 'danger'} />
           ) : (
-            <Text variant="micro" tone="muted">AQI 暫缺</Text>
+            <Text variant="micro" tone="tertiary">AQI 暫缺</Text>
           )}
         </View>
 
@@ -94,8 +94,13 @@ export function ForecastDisclosure({
             <View style={{ gap: theme.space.lg }}>
               {includeHourly && hourly.length > 0 ? (
                 <View style={{ gap: theme.space.sm }}>
-                  <Text variant="bodyStrong">未來 {hourly.length} 小時</Text>
-                  <HourlyStrip items={hourly} />
+                  <Text variant="bodyStrong">逐時預報</Text>
+                  <HourlyStrip
+                    items={hourly}
+                    sunrise={astro.sunrise}
+                    sunset={astro.sunset}
+                    cardBleed={false}
+                  />
                 </View>
               ) : null}
 
