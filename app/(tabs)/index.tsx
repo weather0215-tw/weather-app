@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { router, useLocalSearchParams } from 'expo-router';
-import { View } from 'react-native';
+import { Pressable, View } from 'react-native';
 import {
   Badge,
   Button,
@@ -92,7 +92,27 @@ function HourlySkeleton() {
   );
 }
 
-function ListSkeleton({ rows = 4 }: { rows?: number }) {
+function WeeklySkeleton() {
+  const theme = useTheme();
+  return (
+    <Surface elevation="e1" padding="lg">
+      <Stack direction="row" gap="xs" justify="space-between">
+        {[0, 1, 2, 3, 4, 5, 6].map((index) => (
+          <Stack key={index} gap="sm" align="center" flex={1}>
+            <Skeleton width={20} height={10} />
+            <Skeleton width={22} height={10} />
+            <Skeleton width={24} height={24} radius={12} />
+            <Skeleton width={16} height={32} radius={theme.radius.sm} />
+            <Skeleton width={22} height={10} />
+            <Skeleton width={28} height={14} radius={theme.radius.pill} />
+          </Stack>
+        ))}
+      </Stack>
+    </Surface>
+  );
+}
+
+function ListSkeleton({ rows = 2 }: { rows?: number }) {
   return (
     <Surface elevation="e1" padding="lg">
       <Stack gap="lg">
@@ -180,9 +200,15 @@ export default function WeatherHomeScreen() {
           <SectionHeader
             title="現在適合做什麼"
             action={
-              <Text variant="caption" tone="brand" accessibilityRole="button" onPress={() => router.push('/life')}>
-                查看更多 ›
-              </Text>
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel="查看更多生活建議"
+                hitSlop={8}
+                onPress={() => router.push('/life')}
+                style={({ pressed }) => ({ minHeight: 44, justifyContent: 'center', opacity: pressed ? 0.6 : 1 })}
+              >
+                <Text variant="caption" tone="brand">查看更多 ›</Text>
+              </Pressable>
             }
           />
           {isLoading ? <SuggestionSkeleton /> : (
@@ -192,17 +218,19 @@ export default function WeatherHomeScreen() {
             </Surface>
           )}
 
-          <SectionHeader
-            title="未來 6 小時"
-            subtitle={isLoading || scenario.hourly.length === 0 ? undefined : `${scenario.hourly[0].time} 起・共 ${scenario.hourly.length} 筆`}
-          />
+          <SectionHeader title="逐時預報" />
           {isLoading ? <HourlySkeleton /> : scenario.hourly.length === 0 ? (
             <Surface elevation="e1" padding="lg">
               <StateMessage variant="empty" title="暫無逐時資料" />
             </Surface>
           ) : (
             <Surface elevation="e1" padding="lg">
-              <HourlyStrip items={scenario.hourly} />
+              <HourlyStrip
+                items={scenario.hourly}
+                sunrise={scenario.astro.sunrise}
+                sunset={scenario.astro.sunset}
+                anchorTime={scenario.observedTime ?? scenario.updateTime}
+              />
             </Surface>
           )}
 
@@ -220,7 +248,7 @@ export default function WeatherHomeScreen() {
               />
             }
           />
-          {isLoading ? <ListSkeleton rows={5} /> : scenario.weekly.length === 0 ? (
+          {isLoading ? <WeeklySkeleton /> : scenario.weekly.length === 0 ? (
             <Surface elevation="e1" padding="lg">
               <StateMessage variant="empty" title="目前沒有一週預報" />
             </Surface>
@@ -244,13 +272,15 @@ export default function WeatherHomeScreen() {
         </>
       ) : null}
 
-      <View style={{ alignItems: 'center', gap: 6 }}>
-        <Badge
-          label={`預覽：${scenario.label}・${previewStateLabels[previewState]}`}
-          tone={isError ? 'danger' : isEmpty ? 'warning' : 'neutral'}
-        />
-        <Text variant="caption" tone="muted">Weather V2・資料示意，非實際觀測值</Text>
-      </View>
+      {__DEV__ ? (
+        <View style={{ alignItems: 'center', gap: 6 }}>
+          <Badge
+            label={`預覽：${scenario.label}・${previewStateLabels[previewState]}`}
+            tone={isError ? 'danger' : isEmpty ? 'warning' : 'neutral'}
+          />
+          <Text variant="caption" tone="tertiary">Weather V2・資料示意，非實際觀測值</Text>
+        </View>
+      ) : null}
     </Screen>
   );
 }

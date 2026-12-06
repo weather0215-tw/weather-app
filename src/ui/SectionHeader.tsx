@@ -17,8 +17,8 @@ export function SectionHeader({ title, subtitle, action }: SectionHeaderProps) {
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: theme.space.sm, flexShrink: 1 }}>
         <View style={{ width: 3, height: 14, borderRadius: theme.radius.pill, backgroundColor: theme.color.brand }} />
         <View style={{ flexShrink: 1 }}>
-          <Text variant="h3">{title}</Text>
-          {subtitle ? <Text variant="caption" tone="tertiary">{subtitle}</Text> : null}
+          <Text variant="h3" maxFontSizeMultiplier={1.6}>{title}</Text>
+          {subtitle ? <Text variant="caption" tone="tertiary" maxFontSizeMultiplier={1.6}>{subtitle}</Text> : null}
         </View>
       </View>
       {action}

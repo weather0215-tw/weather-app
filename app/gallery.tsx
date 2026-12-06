@@ -21,9 +21,9 @@ import {
 } from '@/ui';
 import { useTheme } from '@/theme/ThemeProvider';
 import { AqiBar } from '@/features/weather/aqi-bar';
-import { TempRangeBar } from '@/features/weather/temp-range-bar';
 import { TemperatureDisplay } from '@/features/weather/temperature-display';
 import { WeatherIcon } from '@/features/weather/weather-icon';
+import { WeeklyList } from '@/features/weather/weekly-list';
 import { weatherScenarios, type ScenarioId } from '@/features/weather/fixtures';
 
 function Swatch({ color, label }: { color: string; label: string }) {
@@ -198,16 +198,26 @@ export default function GalleryScreen() {
         </Stack>
       </Surface>
 
-      <SectionHeader title="TempRangeBar" subtitle="一週預報的溫度區間" />
+      <SectionHeader title="WeeklyList" subtitle="一週預報：高溫／低溫雙曲線、降雨機率；切換白天／夜晚" />
       <Surface elevation="e1" padding="lg">
-        <Stack gap="md">
-          <Stack direction="row" align="center" gap="md">
-            <TempRangeBar left="0%" width="60%" accessibilityLabel="低溫區間" />
-            <Text variant="caption" tone="tertiary">0–60%</Text>
+        <Stack gap="lg">
+          <SegmentedControl
+            value={period}
+            onChange={setPeriod}
+            accessibilityLabel="預報時段"
+            options={[
+              { value: 'day', label: '白天' },
+              { value: 'night', label: '夜晚' },
+            ]}
+          />
+          <Stack gap="sm">
+            <Text variant="caption" tone="tertiary">S1 平時模式</Text>
+            <WeeklyList items={weatherScenarios.standard.weekly} period={period} />
           </Stack>
-          <Stack direction="row" align="center" gap="md">
-            <TempRangeBar left="35%" width="65%" accessibilityLabel="高溫區間" />
-            <Text variant="caption" tone="tertiary">35–100%</Text>
+          <View style={{ height: 1, backgroundColor: theme.color.divider }} />
+          <Stack gap="sm">
+            <Text variant="caption" tone="tertiary">S1 稀疏資料（高降雨機率、夜晚資料較不完整）</Text>
+            <WeeklyList items={weatherScenarios.sparse.weekly} period={period} />
           </Stack>
         </Stack>
       </Surface>
@@ -270,8 +280,8 @@ export default function GalleryScreen() {
 
       <SectionHeader title="ListRow" subtitle="設定與清單共用" />
       <Surface elevation="e1" padding="lg">
-        <ListRow title="外觀" subtitle="淺色／深色" trailing={<Text variant="caption" tone="muted">深色</Text>} />
-        <ListRow title="行車防禦" subtitle="汽車／機車" trailing={<Text variant="caption" tone="muted">汽車</Text>} />
+        <ListRow title="外觀" subtitle="淺色／深色" trailing={<Text variant="caption" tone="tertiary">深色</Text>} />
+        <ListRow title="行車防禦" subtitle="汽車／機車" trailing={<Text variant="caption" tone="tertiary">汽車</Text>} />
         <ListRow title="資料來源與授權" subtitle="氣象署、國土測繪中心、Natural Earth" trailing={<Text variant="caption" tone="muted">›</Text>} divider={false} />
       </Surface>
 
@@ -323,7 +333,7 @@ export default function GalleryScreen() {
         </Stack>
       </Surface>
 
-      <Text variant="caption" tone="muted" style={{ textAlign: 'center' }}>
+      <Text variant="caption" tone="tertiary" style={{ textAlign: 'center' }}>
         Weather V2・M1.5
       </Text>
 

@@ -1,32 +1,33 @@
 import type { ColorValue } from 'react-native';
 import Svg, { Circle, Path } from 'react-native-svg';
+import { useTheme } from '@/theme/ThemeProvider';
+import { tabIconPaths } from './icons';
 
 export type TabIconName = 'weather' | 'observation' | 'life' | 'disaster';
 
-const SUN_PATH =
-  'M12 18C8.68629 18 6 15.3137 6 12C6 8.68629 8.68629 6 12 6C15.3137 6 18 8.68629 18 12C18 15.3137 15.3137 18 12 18ZM12 16C14.2091 16 16 14.2091 16 12C16 9.79086 14.2091 8 12 8C9.79086 8 8 9.79086 8 12C8 14.2091 9.79086 16 12 16ZM11 1H13V4H11V1ZM11 20H13V23H11V20ZM3.51472 4.92893L4.92893 3.51472L7.05025 5.63604L5.63604 7.05025L3.51472 4.92893ZM16.9497 18.364L18.364 16.9497L20.4853 19.0711L19.0711 20.4853L16.9497 18.364ZM19.0711 3.51472L20.4853 4.92893L18.364 7.05025L16.9497 5.63604L19.0711 3.51472ZM5.63604 16.9497L7.05025 18.364L4.92893 20.4853L3.51472 19.0711L5.63604 16.9497ZM23 11V13H20V11H23ZM4 11V13H1V11H4Z';
+export interface TabIconProps {
+  name: TabIconName;
+  color: ColorValue;
+  size?: number;
+  /** 未完成的 tab 在右上角加一個小點。 */
+  dot?: boolean;
+}
 
-const EYE_PATH =
-  'M12.0003 3C17.3924 3 21.8784 6.87976 22.8189 12C21.8784 17.1202 17.3924 21 12.0003 21C6.60812 21 2.12215 17.1202 1.18164 12C2.12215 6.87976 6.60812 3 12.0003 3ZM12.0003 19C16.2359 19 19.8603 16.052 20.7777 12C19.8603 7.94803 16.2359 5 12.0003 5C7.7646 5 4.14022 7.94803 3.22278 12C4.14022 16.052 7.7646 19 12.0003 19ZM12.0003 16.5C9.51498 16.5 7.50026 14.4853 7.50026 12C7.50026 9.51472 9.51498 7.5 12.0003 7.5C14.4855 7.5 16.5003 9.51472 16.5003 12C16.5003 14.4853 14.4855 16.5 12.0003 16.5ZM12.0003 14.5C13.381 14.5 14.5003 13.3807 14.5003 12C14.5003 10.6193 13.381 9.5 12.0003 9.5C10.6196 9.5 9.50026 10.6193 9.50026 12C9.50026 13.3807 10.6196 14.5 12.0003 14.5Z';
-
-const LEAF_PATH =
-  'M20.998 3V5C20.998 14.6274 15.6255 19 8.99805 19L7.0964 18.9999C7.3079 15.9876 8.24541 14.1648 10.6939 11.9989C11.8979 10.9338 11.7965 10.3189 11.2029 10.6721C7.1193 13.1016 5.09114 16.3862 5.00119 21.6302L4.99805 22H2.99805C2.99805 20.6373 3.11376 19.3997 3.34381 18.2682C3.1133 16.9741 2.99805 15.2176 2.99805 13C2.99805 7.47715 7.4752 3 12.998 3C14.998 3 16.998 4 20.998 3Z';
-
-const SHIELD_PATH =
-  'M12 2L4 5v6.09c0 4.94 3.41 9.56 8 10.91 4.59-1.35 8-5.97 8-10.91V5l-8-3Zm0 4.5 1.4 2.84 3.13.46-2.27 2.21.54 3.12L12 13.66l-2.8 1.47.54-3.12-2.27-2.21 3.13-.46L12 6.5Z';
-
-const PATHS: Record<TabIconName, string> = {
-  weather: SUN_PATH,
-  observation: EYE_PATH,
-  life: LEAF_PATH,
-  disaster: SHIELD_PATH,
-};
-
-export function TabIcon({ name, color, size = 22 }: { name: TabIconName; color: ColorValue; size?: number }) {
+export function TabIcon({ name, color, size = 22, dot = false }: TabIconProps) {
+  const theme = useTheme();
   return (
     <Svg width={size} height={size} viewBox="0 0 24 24" fill={color}>
-      <Path d={PATHS[name]} />
-      {name === 'weather' ? <Circle cx="12" cy="12" r="0" /> : null}
+      <Path d={tabIconPaths[name]} />
+      {dot ? (
+        <Circle
+          cx="19.5"
+          cy="4.5"
+          r="2.5"
+          fill={theme.color.warning}
+          stroke={theme.color.surface}
+          strokeWidth="1.5"
+        />
+      ) : null}
     </Svg>
   );
 }

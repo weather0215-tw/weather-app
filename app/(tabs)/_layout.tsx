@@ -14,7 +14,7 @@ export default function TabsLayout() {
       screenOptions={{
         headerShown: false,
         tabBarActiveTintColor: theme.color.brand,
-        tabBarInactiveTintColor: theme.color.textMuted,
+        tabBarInactiveTintColor: theme.color.textTertiary,
         tabBarStyle: {
           height: TAB_BAR_CONTENT_HEIGHT + insets.bottom,
           paddingTop: theme.space.sm,
@@ -23,7 +23,7 @@ export default function TabsLayout() {
           borderTopColor: theme.color.divider,
           borderTopWidth: 1,
         },
-        tabBarLabelStyle: { fontSize: 10, fontWeight: '500' },
+        tabBarLabelStyle: { fontSize: theme.typography.tabLabel.fontSize, fontWeight: theme.typography.tabLabel.fontWeight },
         sceneStyle: { backgroundColor: theme.color.surfaceAlt },
       }}
     >
@@ -38,21 +38,21 @@ export default function TabsLayout() {
         name="observation"
         options={{
           title: '觀測',
-          tabBarIcon: ({ color }) => <TabIcon name="observation" color={color} />,
+          tabBarIcon: ({ color }) => <TabIcon name="observation" color={color} dot />,
         }}
       />
       <Tabs.Screen
         name="life"
         options={{
           title: '生活',
-          tabBarIcon: ({ color }) => <TabIcon name="life" color={color} />,
+          tabBarIcon: ({ color }) => <TabIcon name="life" color={color} dot />,
         }}
       />
       <Tabs.Screen
         name="disaster"
         options={{
           title: '防災',
-          tabBarIcon: ({ color }) => <TabIcon name="disaster" color={color} />,
+          tabBarIcon: ({ color }) => <TabIcon name="disaster" color={color} dot />,
         }}
       />
     </Tabs>

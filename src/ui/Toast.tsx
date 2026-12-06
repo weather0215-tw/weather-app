@@ -1,5 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type PropsWithChildren } from 'react';
-import { Animated, Pressable } from 'react-native';
+import { AccessibilityInfo, Animated, Platform, Pressable } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTheme } from '@/theme/ThemeProvider';
 import { useReduceMotion } from '@/lib/use-reduce-motion';
@@ -45,6 +45,10 @@ export function ToastProvider({ children }: PropsWithChildren) {
 
   useEffect(() => {
     if (!toast) return;
+    // Android 由 accessibilityLiveRegion 播報；iOS 需要明確呼叫。
+    if (Platform.OS === 'ios') {
+      AccessibilityInfo.announceForAccessibility(toast.message);
+    }
     opacity.setValue(0);
     translateY.setValue(12);
     Animated.parallel([
@@ -77,7 +81,8 @@ export function ToastProvider({ children }: PropsWithChildren) {
         >
           <Pressable
             accessibilityRole="alert"
-            accessibilityLabel={toast.message}
+            accessibilityLabel={toast.options.actionLabel ? `${toast.message}，${toast.options.actionLabel}` : toast.message}
+            accessibilityHint={toast.options.actionLabel ? '點擊執行' : '點擊關閉'}
             onPress={toast.options.onAction ?? hideToast}
             style={{
               flexDirection: 'row',

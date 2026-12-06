@@ -1,0 +1,258 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8" />
+<title>逐時預報 範例</title>
+<style>
+  :root {
+    --brand: #60A5FA;
+    --brand-soft: #1E3A5F;
+    --text-1: #F1F5F9;
+    --text-2: #CBD5E1;
+    --text-3: #94A3B8;
+    --surface: #172033;
+    --sunken: #111827;
+    --border: #273449;
+    --page: #0B1120;
+    --warn: #B45309;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    padding: 28px 24px 40px;
+    background: var(--page);
+    font-family: "Microsoft JhengHei", "Noto Sans TC", "PingFang TC", sans-serif;
+    color: var(--text-1);
+    width: 560px;
+  }
+  .section { margin-bottom: 34px; }
+  .cap { font-size: 12px; color: var(--text-3); margin-bottom: 6px; letter-spacing: .02em; }
+  .title { font-size: 16px; font-weight: 700; margin: 0 0 10px; }
+  .card {
+    background: var(--surface);
+    border-radius: 18px;
+    padding: 16px;
+    box-shadow: 0 8px 24px rgba(0,0,0,.32);
+  }
+  .strip-wrap { position: relative; overflow: hidden; }
+  .strip { display: flex; align-items: flex-start; position: relative; }
+  .col { width: 52px; flex: none; display: flex; flex-direction: column; align-items: center; position: relative; z-index: 2; }
+  .t { height: 18px; display: flex; align-items: center; font-size: 12px; line-height: 18px; color: var(--text-3); font-variant-numeric: tabular-nums; }
+  .col.now .t { color: var(--brand); font-weight: 700; }
+  .icon { height: 32px; margin-top: 6px; display: flex; align-items: center; justify-content: center; position: relative; }
+  .band { height: 36px; margin-top: 6px; }
+  .temp { height: 22px; margin-top: 4px; display: flex; align-items: center; font-size: 14px; font-weight: 600; font-variant-numeric: tabular-nums; }
+  .aqi { width: 100%; padding: 0 4px; margin-top: 6px; }
+  .aqi i { display: block; height: 4.5px; border-radius: 999px; }
+  .pop { height: 18px; margin-top: 6px; display: flex; align-items: center; }
+  .pop span {
+    background: var(--brand-soft); color: var(--brand);
+    font-size: 10px; font-weight: 700; line-height: 14px;
+    padding: 1px 5px; border-radius: 999px; font-variant-numeric: tabular-nums;
+  }
+  .mm { font-size: 9px; color: var(--text-3); line-height: 12px; margin-top: 4px; font-variant-numeric: tabular-nums; }
+  .svg { position: absolute; left: 0; pointer-events: none; z-index: 3; }
+  .fade {
+    position: absolute; top: 0; right: 0; bottom: 0; width: 44px; z-index: 5;
+    background: linear-gradient(90deg, rgba(23,32,51,0), #172033 88%);
+  }
+  .dot-alert {
+    position: absolute; top: -2px; right: 3px;
+    width: 13px; height: 13px; border-radius: 999px;
+    background: #FB923C; color: #fff; font-size: 9px; font-weight: 700;
+    display: flex; align-items: center; justify-content: center;
+    box-shadow: 0 0 0 2px #172033;
+  }
+  .nowline {
+    position: absolute; top: 0; bottom: 0; width: 1px; z-index: 1;
+    background: rgba(0,87,217,.35);
+  }
+  .nowband {
+    position: absolute; top: 0; bottom: 0; border-radius: 10px; z-index: 0;
+    background: var(--brand-soft); opacity: .85;
+  }
+  .daypart, .nightpart { position: absolute; top: 0; bottom: 0; z-index: 0; }
+  .daypart { background: linear-gradient(180deg, rgba(255,196,80,.10), rgba(255,196,80,.03)); }
+  .nightpart { background: linear-gradient(180deg, rgba(96,165,250,.10), rgba(96,165,250,.03)); }
+  .sunset {
+    position: absolute; top: 0; bottom: 0; width: 1px; z-index: 1;
+    background: repeating-linear-gradient(180deg, #CBD5E1 0 4px, transparent 4px 8px);
+  }
+  .legend { font-size: 11px; color: var(--text-3); margin-top: 8px; }
+  .sheet {
+    margin: -12px 10px 0;
+    background: var(--surface);
+    border-radius: 22px 22px 18px 18px;
+    box-shadow: 0 -10px 34px rgba(0,0,0,.5);
+    padding: 14px 18px 18px;
+    position: relative;
+  }
+  .grabber { width: 38px; height: 4px; border-radius: 999px; background: #273449; margin: 0 auto 12px; }
+  .sheet-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+  .sheet-head h3 { margin: 0; font-size: 15px; font-weight: 700; }
+  .sheet-head .close { color: var(--text-3); font-size: 16px; }
+  .grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
+  .tile { background: var(--sunken); border-radius: 12px; padding: 8px 10px; }
+  .tile .k { font-size: 10px; color: var(--text-3); }
+  .tile .v { font-size: 15px; font-weight: 600; margin-top: 2px; font-variant-numeric: tabular-nums; }
+  .tile .s { font-size: 10px; color: var(--text-3); margin-top: 1px; }
+  .uvbar { height: 4px; border-radius: 999px; margin-top: 6px; background: linear-gradient(90deg,#22C55E,#FACC15,#F97316,#EF4444,#A855F7); position: relative; }
+  .uvbar i { position: absolute; top: -2px; width: 8px; height: 8px; border-radius: 999px; background: #0B1120; border: 2px solid #FB923C; }
+</style>
+</head>
+<body>
+
+<div class="section">
+  <div class="cap">A · 在降雨 pill 下加「降雨量 mm」，並在對應時段標記特報</div>
+  <div class="title">逐時預報</div>
+  <div class="card">
+    <div class="strip-wrap">
+      <div id="stripA" class="strip"></div>
+      <div class="fade"></div>
+    </div>
+  </div>
+</div>
+
+<div class="section">
+  <div class="cap">B · 點擊時段 → 底部詳情（體感／濕度／風／UV／mm／AQI）</div>
+  <div class="title">逐時預報</div>
+  <div class="card">
+    <div class="strip-wrap">
+      <div id="stripB" class="strip"></div>
+      <div class="fade"></div>
+    </div>
+  </div>
+  <div class="sheet">
+    <div class="grabber"></div>
+    <div class="sheet-head">
+      <h3>18:00 <span style="font-weight:500;font-size:12px;color:#64748B">多雲・降雨 20%</span></h3>
+      <div class="close">✕</div>
+    </div>
+    <div class="grid">
+      <div class="tile"><div class="k">體感</div><div class="v">24°</div><div class="s">比實際 +3°</div></div>
+      <div class="tile"><div class="k">相對濕度</div><div class="v">68%</div><div class="s">適中</div></div>
+      <div class="tile"><div class="k">風</div><div class="v">3 m/s ↙</div><div class="s">西南風・微風</div></div>
+      <div class="tile"><div class="k">紫外線</div><div class="v">7</div><div class="s">高量級</div><div class="uvbar"><i style="left:calc(70% - 4px)"></i></div></div>
+      <div class="tile"><div class="k">降雨量</div><div class="v">0.4 mm</div><div class="s">短暫陣雨</div></div>
+      <div class="tile"><div class="k">空氣品質</div><div class="v" style="color:#A16207">48</div><div class="s">普通・PM2.5 9</div></div>
+    </div>
+  </div>
+</div>
+
+<div class="section">
+  <div class="cap">C · 日夜分區、日出日落分隔線與「現在」指示線</div>
+  <div class="title">逐時預報</div>
+  <div class="card">
+    <div class="strip-wrap">
+      <div id="stripC" class="strip"></div>
+      <div class="fade"></div>
+    </div>
+  </div>
+  <div class="legend">虛線：17:18 日落；左側白天、右側夜晚；細藍線：現在</div>
+</div>
+
+<script>
+const COL = 52;
+const HOURS = [
+  { t: '現在', temp: 22, pop: '0%', mm: '0 mm', aqi: 32, icon: 'sun' },
+  { t: '15:00', temp: 23, pop: '0%', mm: '0 mm', aqi: 35, icon: 'sun' },
+  { t: '16:00', temp: 23, pop: '10%', mm: '0 mm', aqi: 42, icon: 'suncloud' },
+  { t: '17:00', temp: 22, pop: '10%', mm: '0 mm', aqi: 58, icon: 'suncloud' },
+  { t: '18:00', temp: 21, pop: '20%', mm: '0.4 mm', aqi: 48, icon: 'mooncloud' },
+  { t: '19:00', temp: 20, pop: '20%', mm: '0.4 mm', aqi: 40, icon: 'mooncloud' },
+  { t: '20:00', temp: 20, pop: '40%', mm: '1.2 mm', aqi: 38, icon: 'mooncloud' },
+  { t: '21:00', temp: 19, pop: '60%', mm: '3.5 mm', aqi: 35, icon: 'rain' },
+  { t: '22:00', temp: 19, pop: '30%', mm: '0.8 mm', aqi: 32, icon: 'mooncloud' },
+  { t: '23:00', temp: 18, pop: '10%', mm: '0 mm', aqi: 30, icon: 'moon' },
+  { t: '00:00', temp: 18, pop: '0%', mm: '0 mm', aqi: 28, icon: 'moon' },
+  { t: '01:00', temp: 18, pop: '0%', mm: '0 mm', aqi: 28, icon: 'moon' },
+];
+const AQI_COLORS = ['#22C55E','#FACC15','#F97316','#EF4444','#A855F7','#7F1D1D'];
+const aqiColor = (v) => v <= 50 ? AQI_COLORS[0] : v <= 100 ? AQI_COLORS[1] : v <= 150 ? AQI_COLORS[2] : AQI_COLORS[3];
+
+const ICONS = {
+  sun: `<svg width="28" height="28" viewBox="0 0 28 28"><g fill="#F5A623"><circle cx="14" cy="14" r="5.6"/><g stroke="#F5A623" stroke-width="1.8" stroke-linecap="round"><path d="M14 2.2v3"/><path d="M14 22.8v3"/><path d="M2.2 14h3"/><path d="M22.8 14h3"/><path d="M5.7 5.7l2.1 2.1"/><path d="M20.2 20.2l2.1 2.1"/><path d="M22.3 5.7l-2.1 2.1"/><path d="M7.8 20.2l-2.1 2.1"/></g></g></svg>`,
+  suncloud: `<svg width="30" height="28" viewBox="0 0 30 28"><circle cx="11" cy="10" r="5" fill="#F5A623"/><g stroke="#F5A623" stroke-width="1.6" stroke-linecap="round"><path d="M11 1.5v2.2"/><path d="M2.5 10h2.2"/><path d="M4.6 3.6l1.6 1.6"/><path d="M17.4 3.6l-1.6 1.6"/></g><path d="M10 22.5a4.5 4.5 0 0 1 .6-8.96 5.8 5.8 0 0 1 11.05 1.3 3.9 3.9 0 0 1-.75 7.66z" fill="#B9C6D4"/></svg>`,
+  mooncloud: `<svg width="30" height="28" viewBox="0 0 30 28"><path d="M15.5 9.2a5.6 5.6 0 0 0 4.3-6.1 6.4 6.4 0 1 1-4.3 6.1z" fill="#7C8FE0"/><path d="M10 22.5a4.5 4.5 0 0 1 .6-8.96 5.8 5.8 0 0 1 11.05 1.3 3.9 3.9 0 0 1-.75 7.66z" fill="#A9B6C6"/></svg>`,
+  moon: `<svg width="28" height="28" viewBox="0 0 28 28"><path d="M18.6 16.9A8 8 0 0 1 9.3 4.6a8.2 8.2 0 1 0 9.3 12.3z" fill="#7C8FE0"/><circle cx="20.5" cy="6.5" r="1" fill="#C7D2E8"/><circle cx="23.5" cy="11" r="0.8" fill="#C7D2E8"/></svg>`,
+  rain: `<svg width="30" height="28" viewBox="0 0 30 28"><path d="M9 18.5a4.4 4.4 0 0 1 .6-8.8 5.6 5.6 0 0 1 10.7 1.3 3.8 3.8 0 0 1-.7 7.5z" fill="#9FB0C2"/><g stroke="#5B9BD5" stroke-width="1.8" stroke-linecap="round"><path d="M11 21.5l-1.2 3"/><path d="M16 21.5l-1.2 3"/><path d="M21 21.5l-1.2 3"/></g></svg>`,
+};
+
+function monotone(points) {
+  const n = points.length;
+  if (n < 2) return '';
+  const ms = [];
+  for (let i = 0; i < n - 1; i++) ms.push((points[i+1].y - points[i].y) / (points[i+1].x - points[i].x));
+  const tg = new Array(n).fill(0);
+  tg[0] = ms[0]; tg[n-1] = ms[n-2];
+  for (let i = 1; i < n - 1; i++) {
+    tg[i] = ms[i-1] * ms[i] <= 0 ? 0 : 2 / (1/ms[i-1] + 1/ms[i]);
+  }
+  let d = `M ${points[0].x} ${points[0].y.toFixed(2)}`;
+  for (let i = 0; i < n - 1; i++) {
+    const p0 = points[i], p1 = points[i+1], dx = (p1.x - p0.x) / 3;
+    d += ` C ${(p0.x+dx).toFixed(2)} ${(p0.y + tg[i]*dx).toFixed(2)}, ${(p1.x-dx).toFixed(2)} ${(p1.y - tg[i+1]*dx).toFixed(2)}, ${p1.x} ${p1.y.toFixed(2)}`;
+  }
+  return d;
+}
+
+const temps = HOURS.map(h => h.temp);
+const min = Math.min(...temps), max = Math.max(...temps), range = Math.max(max - min, 1);
+const bandTop = 5, bandBottom = 31;
+const yFor = v => bandBottom - ((v - min) / range) * (bandBottom - bandTop);
+
+function buildStrip(variant) {
+  const el = document.getElementById(variant === 'A' ? 'stripA' : variant === 'B' ? 'stripB' : 'stripC');
+  const points = HOURS.map((h, i) => ({ x: i * COL + COL / 2, y: yFor(h.temp) }));
+
+  // background layers for variant C
+  if (variant === 'C') {
+    const sunsetIndex = 2.62; // 17:18 between 16:00 and 17:00 columns
+    const sunsetX = sunsetIndex * COL;
+    el.innerHTML = `
+      <div class="daypart" style="left:0;width:${sunsetX}px"></div>
+      <div class="nightpart" style="left:${sunsetX}px;right:0"></div>
+      <div class="nowband" style="left:2px;width:${COL - 4}px"></div>
+      <div class="sunset" style="left:${sunsetX}px"></div>
+      <div class="nowline" style="left:${COL / 2}px"></div>
+      <svg class="svg" width="${COL * HOURS.length}" height="36" style="top:62px">
+        <path d="${monotone(points)}" fill="none" stroke="#CBD5E1" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round"/>
+        ${points.map(p => `<circle cx="${p.x}" cy="${p.y}" r="3" fill="#CBD5E1"/>`).join('')}
+      </svg>
+      ${HOURS.map((h, i) => columnHtml(h, i, variant)).join('')}
+    `;
+    // re-append columns after absolute layers
+    return;
+  }
+
+  el.innerHTML = `
+    <svg class="svg" width="${COL * HOURS.length}" height="36" style="top:62px">
+      <path d="${monotone(points)}" fill="none" stroke="#CBD5E1" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round"/>
+      ${points.map(p => `<circle cx="${p.x}" cy="${p.y}" r="3" fill="#CBD5E1"/>`).join('')}
+    </svg>
+    ${HOURS.map((h, i) => columnHtml(h, i, variant)).join('')}
+  `;
+}
+
+function columnHtml(h, i, variant) {
+  const alert = (variant === 'A' && i === 6) ? '<div class="dot-alert">!</div>' : '';
+  const mm = variant === 'A' ? `<div class="mm">${h.mm}</div>` : '';
+  return `
+    <div class="col ${i === 0 ? 'now' : ''}">
+      <div class="t">${h.t}</div>
+      <div class="icon">${ICONS[h.icon]}${alert}</div>
+      <div class="band"></div>
+      <div class="temp">${h.temp}°</div>
+      <div class="aqi"><i style="background:${aqiColor(h.aqi)}"></i></div>
+      <div class="pop"><span>${h.pop}</span></div>
+      ${mm}
+    </div>
+  `;
+}
+
+buildStrip('A');
+buildStrip('B');
+buildStrip('C');
+</script>
+</body>
+</html>

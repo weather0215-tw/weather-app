@@ -10,13 +10,16 @@ export default function ObservationPlaceholder() {
       header={
         <AppHeader
           location="臺中市 北區"
-          title="天氣觀測"
           onPressLocation={() => router.push('/location')}
           onPressSettings={() => router.push('/settings')}
         />
       }
     >
-      <SectionHeader title="天氣觀測" subtitle="M3 實作：全螢幕地圖與圖層" />
+      <SectionHeader
+        title="天氣觀測"
+        subtitle="M3 實作：全螢幕地圖與圖層"
+        action={<Badge label="開發中" tone="warning" />}
+      />
       <Surface elevation="e1" padding="lg">
         <ListRow title="圖層" subtitle="溫度／雨量／風力／濕度／能見度" trailing={<Badge label="M3" tone="brand" />} />
         <ListRow title="圖例與時間" subtitle="觀測時間一律換算 Asia/Taipei" trailing={<Badge label="M3" tone="brand" />} />
@@ -25,7 +28,7 @@ export default function ObservationPlaceholder() {
       <View style={{ paddingTop: 8 }}>
         <StateMessage variant="empty" title="尚未實作" description="第一版移除雷達圖層；地圖功能在 M3 搬移。" />
       </View>
-      <Text variant="caption" tone="muted" style={{ textAlign: 'center' }}>
+      <Text variant="caption" tone="tertiary" style={{ textAlign: 'center' }}>
         既有觀測頁仍可在舊版 App 使用
       </Text>
     </Screen>
