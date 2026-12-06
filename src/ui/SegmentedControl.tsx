@@ -48,8 +48,9 @@ export function SegmentedControl<T extends string>({
     >
       {options.map((option) => {
         const selected = option.value === value;
-        // inset 選中時以 1px 邊界描邊，padding 同步扣除避免尺寸跳動；pill 改以實心填充，不需邊界。
-        const insetBorder = !isPill && selected ? 1 : 0;
+        // 選中時以 1px 描邊：inset 用中性邊界，pill 用較亮的品牌色描邊，
+        // 讓藍色實心塊在深色軌道上仍有清楚的輪廓；padding 同步扣除避免尺寸跳動。
+        const selectedBorder = selected ? 1 : 0;
         return (
           <Pressable
             key={option.value}
@@ -59,10 +60,10 @@ export function SegmentedControl<T extends string>({
             onPress={() => onChange(option.value)}
             hitSlop={{ top: 8, bottom: 8 }}
             style={{
-              borderWidth: insetBorder,
-              borderColor: theme.color.borderStrong,
-              paddingHorizontal: theme.space.md - insetBorder,
-              paddingVertical: theme.space.xs + 1 - insetBorder,
+              borderWidth: selectedBorder,
+              borderColor: isPill ? theme.color.brandText : theme.color.borderStrong,
+              paddingHorizontal: theme.space.md - selectedBorder,
+              paddingVertical: theme.space.xs + 1 - selectedBorder,
               borderRadius: isPill ? theme.radius.pill : theme.radius.sm - 2,
               backgroundColor: selected ? (isPill ? theme.color.brand : theme.color.surface) : 'transparent',
               boxShadow: !isPill && selected ? theme.shadow.e1 : theme.shadow.none,

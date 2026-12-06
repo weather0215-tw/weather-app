@@ -574,7 +574,7 @@ Text / Surface / Screen / 各 feature 元件
 3. 狀態 Badge 使用「淡底 + 高對比文字」，不直接用主色當小字。
 4. 深色模式不直接反相；每個語意色單獨調色。
 5. 圖表線條與背景至少維持 3:1 對比。
-6. 互動元件（輸入框、次要按鈕、選中分段）使用 `borderStrong`，與相鄰表面至少 3:1（WCAG 1.4.11）；`SegmentedControl` 的 `pill` 樣式改以 `brand` 實心填充表達選中，與軌道至少 3:1。
+6. 互動元件（輸入框、次要按鈕、選中分段）使用 `borderStrong`，與相鄰表面至少 3:1（WCAG 1.4.11）；`SegmentedControl` 的 `pill` 樣式改以 `brand` 實心填充表達選中，與軌道至少 3:1，並加上 1px `brandText` 細邊，讓藍色實心塊的輪廓更清楚。
 7. 卡片邊界 `border` 是裝飾用（1.35:1）；卡片分組同時靠間距與內容層級，不單靠顏色。
 8. QR code 是唯一允許純黑白的例外。
 9. 以上由 `pnpm check:contrast` 自動驗證（338 組配對、14 組設定），色覺辨識由 `pnpm check:cvd` 驗證（72 組配對）；CI 失敗即不可合併。
