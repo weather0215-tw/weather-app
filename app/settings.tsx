@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { router } from 'expo-router';
 import { Switch, View } from 'react-native';
-import { ListRow, Screen, SectionHeader, SegmentedControl, Surface, Text, ThemeModePicker, useToast } from '@/ui';
+import { ListRow, Screen, SectionHeader, SegmentedControl, Surface, Text, ThemeModePicker, InfoButton, InfoDialog, useToast } from '@/ui';
 import { useTheme, useThemeMode } from '@/theme/ThemeProvider';
 import { useSirenNoticeReset } from '@/features/weather/siren-notice';
 import { PageHeader } from '@/features/shell/page-header';
@@ -32,6 +32,8 @@ export default function SettingsScreen() {
   const [tone, setTone] = useState<Tone>('standard');
   const [vehicle, setVehicle] = useState<Vehicle>('car');
   const [reduceMotion, setReduceMotion] = useState(false);
+  // 說明卡片目前共用一張空卡片；之後可依 target 填入不同文案。
+  const [infoTarget, setInfoTarget] = useState<'cvd' | 'contrast' | null>(null);
 
   const handleResetSirenNotice = () => {
     resetSirenNotice();
@@ -54,6 +56,12 @@ export default function SettingsScreen() {
           title="色彩補助"
           subtitle="調整狀態色、AQI 與圖表顏色，提升辨識度"
           divider={false}
+          topRight={
+            <InfoButton
+              accessibilityLabel="色彩補助說明"
+              onPress={() => setInfoTarget('cvd')}
+            />
+          }
         >
           <SegmentedControl
             variant="pill"
@@ -66,6 +74,12 @@ export default function SettingsScreen() {
         <ListRow
           title="文字對比"
           subtitle="調整文字與背景的清晰度（或亮度差）"
+          topRight={
+            <InfoButton
+              accessibilityLabel="文字對比說明"
+              onPress={() => setInfoTarget('contrast')}
+            />
+          }
         >
           <SegmentedControl
             variant="pill"
@@ -168,6 +182,8 @@ export default function SettingsScreen() {
         <Text variant="caption" tone="tertiary">Weather V2・0.1.0（M1.5）</Text>
         <Text variant="micro" tone="tertiary">設定儲存與權限在 M5 實作</Text>
       </View>
+
+      <InfoDialog visible={infoTarget !== null} onClose={() => setInfoTarget(null)} />
     </Screen>
   );
 }

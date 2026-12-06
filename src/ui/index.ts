@@ -3,6 +3,8 @@ export { Badge, type BadgeProps, type BadgeTone } from './Badge';
 export { BottomSheet, type BottomSheetProps } from './BottomSheet';
 export { Button, type ButtonProps, type ButtonVariant } from './Button';
 export { IconButton, type IconButtonProps } from './IconButton';
+export { InfoButton, type InfoButtonProps } from './InfoButton';
+export { InfoDialog, type InfoDialogProps } from './InfoDialog';
 export { ListRow, type ListRowProps } from './ListRow';
 export { Screen, type ScreenProps } from './Screen';
 export { SectionHeader, type SectionHeaderProps } from './SectionHeader';

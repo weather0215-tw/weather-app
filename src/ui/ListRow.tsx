@@ -11,12 +11,14 @@ export interface ListRowProps {
   onPress?: () => void;
   /** 是否在底部顯示分隔線（最後一列通常不需要）。 */
   divider?: boolean;
+  /** 右上角的小型動作（例如資訊按鈕）；不佔用列的高度。 */
+  topRight?: ReactNode;
   /** 列下方的延伸內容（例如主題預覽選擇器）；分隔線會移到內容下方。 */
   children?: ReactNode;
 }
 
 /** 設定頁與清單共用的一列；高度與左右留白固定，避免每頁各寫一套。 */
-export function ListRow({ title, subtitle, leading, trailing, onPress, divider = true, children }: ListRowProps) {
+export function ListRow({ title, subtitle, leading, trailing, onPress, divider = true, topRight, children }: ListRowProps) {
   const theme = useTheme();
   const row = (
     <View
@@ -25,8 +27,6 @@ export function ListRow({ title, subtitle, leading, trailing, onPress, divider =
         alignItems: 'center',
         gap: theme.space.md,
         paddingVertical: theme.space.md,
-        borderBottomWidth: divider && !children ? 1 : 0,
-        borderBottomColor: theme.color.divider,
       }}
     >
       {leading ? <View style={{ width: 36, alignItems: 'center' }}>{leading}</View> : null}
@@ -37,12 +37,19 @@ export function ListRow({ title, subtitle, leading, trailing, onPress, divider =
       {trailing}
     </View>
   );
-  const content = children ? (
-    <View style={{ borderBottomWidth: divider ? 1 : 0, borderBottomColor: theme.color.divider }}>
+  const content = (
+    <View
+      style={{
+        position: 'relative',
+        borderBottomWidth: divider ? 1 : 0,
+        borderBottomColor: theme.color.divider,
+      }}
+    >
       {row}
-      <View style={{ paddingBottom: theme.space.md }}>{children}</View>
+      {children ? <View style={{ paddingBottom: theme.space.md }}>{children}</View> : null}
+      {topRight ? <View style={{ position: 'absolute', top: 0, right: 0 }}>{topRight}</View> : null}
     </View>
-  ) : row;
+  );
 
   if (!onPress) return content;
 
