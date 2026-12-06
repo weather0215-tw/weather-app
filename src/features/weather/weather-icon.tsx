@@ -1,7 +1,7 @@
 import { Image, type ImageStyle } from 'expo-image';
 import type { StyleProp } from 'react-native';
-import { makinWeatherIconSources } from '@/data/weather-icon-mapping';
-import type { AppWeatherIconName, MakinWeatherIconName } from '@/types/weather';
+import { weatherIllustrationSources } from '@/data/weather-icon-mapping';
+import type { AppWeatherIconName, WeatherIllustrationIconName } from '@/types/weather';
 
 export interface WeatherIconProps {
   name: AppWeatherIconName;
@@ -15,7 +15,7 @@ export interface WeatherIconProps {
  * 由 expo-image 負責原生與 Web 的渲染。
  */
 export function WeatherIcon({ name, size = 24, style, accessibilityLabel }: WeatherIconProps) {
-  const source = makinWeatherIconSources[name as MakinWeatherIconName];
+  const source = weatherIllustrationSources[name as WeatherIllustrationIconName];
   if (!source) return null;
   return (
     <Image
