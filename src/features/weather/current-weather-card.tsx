@@ -3,7 +3,7 @@ import { View } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useTheme } from '@/theme/ThemeProvider';
 import { Badge, StatTile, Surface, Text } from '@/ui';
-import type { MakinWeatherIconName } from '@/types/weather';
+import type { WeatherIllustrationIconName } from '@/types/weather';
 import { AqiBar } from './aqi-bar';
 import { TemperatureDisplay } from './temperature-display';
 import { WeatherIcon } from './weather-icon';
@@ -16,7 +16,7 @@ export interface CurrentWeatherCardProps {
   stale?: boolean;
   temp: string;
   status: string;
-  icon: MakinWeatherIconName;
+  icon: WeatherIllustrationIconName;
   feelsLike: string;
   humidity: string;
   windSpeed: string;
@@ -74,13 +74,13 @@ export function CurrentWeatherCard({
           </Text>
         </View>
 
-        <View style={{ flexDirection: 'row', alignItems: 'flex-end', justifyContent: 'space-between', gap: theme.space.md }}>
+        <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: theme.space.md }}>
           <TemperatureDisplay value={temp} status={status} />
           <WeatherIcon
             name={icon}
             size={iconSize}
             accessibilityLabel={`目前天氣：${status}`}
-            style={{ marginRight: theme.space.xs, marginBottom: theme.space.sm }}
+            style={{ marginRight: theme.space.xs }}
           />
         </View>
 

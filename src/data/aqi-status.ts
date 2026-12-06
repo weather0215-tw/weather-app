@@ -1,20 +1,28 @@
 // 與舊版 `data/aqi-status.ts` 相同的判定邏輯；手機版先自帶一份，待 packages/core 建立後再共用。
+import { themes, type ThemeMode } from '@/theme/tokens';
+
 export interface AqiStatus {
+  /** 0＝良好 … 5＝危害。 */
+  level: AqiLevelIndex;
   label: string;
   phrase: string;
+  /** 六階主色（badge／指示點）。 */
   color: string;
+  /** 六階高對比文字色。 */
   textColor: string;
   indicatorPercent: number;
   indicatorColor: string;
 }
 
+export type AqiLevelIndex = 0 | 1 | 2 | 3 | 4 | 5;
+
 const AQI_LEVELS = [
-  { max: 50, label: '良好', color: '#22C55E', textColor: '#16A34A' },
-  { max: 100, label: '普通', color: '#FACC15', textColor: '#CA8A04' },
-  { max: 150, label: '對敏感族群不健康', color: '#F97316', textColor: '#EA580C' },
-  { max: 200, label: '對所有族群不健康', color: '#EF4444', textColor: '#DC2626' },
-  { max: 300, label: '非常不健康', color: '#8B5CF6', textColor: '#7C3AED' },
-  { max: 500, label: '危害', color: '#7F1D1D', textColor: '#7F1D1D' },
+  { max: 50, label: '良好' },
+  { max: 100, label: '普通' },
+  { max: 150, label: '對敏感族群不健康' },
+  { max: 200, label: '對所有族群不健康' },
+  { max: 300, label: '非常不健康' },
+  { max: 500, label: '危害' },
 ] as const;
 
 const AQI_PHRASES = [
@@ -59,24 +67,41 @@ function resolveIndicatorPercent(value: number): number {
   return (aqi / 200) * 100;
 }
 
-function resolveIndicatorColor(indicatorPercent: number): string {
+/**
+ * 首頁 AqiBar 與詳情抽屜共用的指示點顏色。
+ * 0–100% 對應 AQI 0–200：綠 → 黃 → 對所有族群不健康的紅。
+ */
+export function aqiIndicatorColor(indicatorPercent: number, scale: readonly string[]): string {
   const progress = clamp(indicatorPercent, 0, 100) / 100;
-  if (progress <= 0.5) return mixHexColor('#4ADE80', '#FACC15', progress / 0.5);
-  return mixHexColor('#FACC15', '#8B4513', (progress - 0.5) / 0.5);
+  if (progress <= 0.5) return mixHexColor(scale[0], scale[1], progress / 0.5);
+  return mixHexColor(scale[1], scale[3], (progress - 0.5) / 0.5);
 }
 
-export function resolveAqiStatus(value: number, fallbackLabel?: string): AqiStatus {
+/** 只判定等級與文案，不碰顏色。 */
+export function resolveAqiLevel(value: number): { level: AqiLevelIndex; label: string; phrase: string } {
   const normalizedValue = Number.isFinite(value) ? value : 0;
-  const level = AQI_LEVELS.find((item) => normalizedValue <= item.max) ?? AQI_LEVELS[AQI_LEVELS.length - 1];
+  const levelIndex = AQI_LEVELS.findIndex((item) => normalizedValue <= item.max);
+  const level = (levelIndex === -1 ? AQI_LEVELS.length - 1 : levelIndex) as AqiLevelIndex;
   const phraseLevel = AQI_PHRASES.find((item) => normalizedValue <= item.max) ?? AQI_PHRASES[AQI_PHRASES.length - 1];
-  const indicatorPercent = resolveIndicatorPercent(normalizedValue);
+  return {
+    level,
+    label: AQI_LEVELS[level].label,
+    phrase: phraseLevel.phrase,
+  };
+}
+
+export function resolveAqiStatus(value: number, fallbackLabel?: string, mode: ThemeMode = 'light'): AqiStatus {
+  const { level, label, phrase } = resolveAqiLevel(value);
+  const { aqiScale, aqiScaleText } = themes[mode].color;
+  const indicatorPercent = resolveIndicatorPercent(Number.isFinite(value) ? value : 0);
 
   return {
-    label: fallbackLabel?.trim() || level.label,
-    phrase: phraseLevel.phrase,
-    color: level.color,
-    textColor: level.textColor,
+    level,
+    label: fallbackLabel?.trim() || label,
+    phrase,
+    color: aqiScale[level],
+    textColor: aqiScaleText[level],
     indicatorPercent,
-    indicatorColor: resolveIndicatorColor(indicatorPercent),
+    indicatorColor: aqiIndicatorColor(indicatorPercent, aqiScale),
   };
 }

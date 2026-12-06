@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react';
-import { Animated, Text, View } from 'react-native';
-import { BottomSheet } from '@/ui';
+import { Animated, View } from 'react-native';
+import { BottomSheet, Text } from '@/ui';
 import { useTheme } from '@/theme/ThemeProvider';
 import { resolveAqiStatus } from '@/data/aqi-status';
 import { getWeatherStatDetails, type WeatherStat, type WeatherStatSource } from '@/data/weather-stat-details';
@@ -36,10 +36,6 @@ export interface MetricDetailSheetProps {
   onClose: () => void;
 }
 
-/** 舊版抽屜使用的次要文字色，token 內沒有相同色階。 */
-const STATE_INK = '#334155';
-const MEASUREMENT_UNIT = { fontSize: 10, fontWeight: '400' } as const;
-
 export function MetricDetailSheet({ kind, city, district, observedTime, weather, aqi, onClose }: MetricDetailSheetProps) {
   const theme = useTheme();
   const liveDotPulse = useRef(new Animated.Value(0)).current;
@@ -56,15 +52,15 @@ export function MetricDetailSheet({ kind, city, district, observedTime, weather,
   }, [liveDotPulse]);
 
   const stat = kind === 'aqi' ? null : toWeatherStat(kind);
-  const details = stat ? getWeatherStatDetails(stat, weather) : null;
-  const aqiStatus = aqi ? resolveAqiStatus(aqi.value, aqi.status) : null;
+  const details = stat ? getWeatherStatDetails(stat, weather, theme.mode) : null;
+  const aqiStatus = aqi ? resolveAqiStatus(aqi.value, aqi.status, theme.mode) : null;
 
   const title = details ? `即時${details.title}` : '即時空氣品質';
   const value = details?.value ?? aqi?.value ?? '—';
   const statusLabel = details?.status.label ?? aqiStatus?.label ?? '暫無資料';
   const unit = details?.unit ?? 'AQI 指數';
   const phrase = details?.phrase ?? aqiStatus?.phrase ?? '';
-  const color = details?.status.badgeText ?? aqiStatus?.indicatorColor ?? theme.color.textTertiary;
+  const color = details?.status.badgeText ?? aqiStatus?.textColor ?? theme.color.textTertiary;
   const measurements: Array<{ label: string; value: string; unit: string }> = details
     ? details.measurements.map(([label, measurement, measurementUnit]) => ({
         label: String(label),
@@ -95,11 +91,9 @@ export function MetricDetailSheet({ kind, city, district, observedTime, weather,
         >
           <View style={{ flexDirection: 'row', alignItems: 'flex-end', gap: theme.space.md }}>
             <Text
+              variant="metricValue"
               style={{
                 color,
-                fontSize: 48,
-                lineHeight: 48,
-                fontWeight: '600',
                 letterSpacing: -2,
                 fontVariant: ['tabular-nums'],
               }}
@@ -107,11 +101,11 @@ export function MetricDetailSheet({ kind, city, district, observedTime, weather,
               {value}
             </Text>
             <View style={{ paddingBottom: 4 }}>
-              <Text style={{ color, fontSize: 15, fontWeight: '500' }}>{statusLabel}</Text>
-              <Text style={{ color: theme.color.textMuted, fontSize: 11, marginTop: 2 }}>{unit}</Text>
+              <Text variant="bodyStrong" style={{ color }}>{statusLabel}</Text>
+              <Text variant="metricUnit" tone="tertiary" style={{ marginTop: 2 }}>{unit}</Text>
             </View>
           </View>
-          <Text style={{ color: STATE_INK, fontSize: 15, lineHeight: 22, fontWeight: '600', marginTop: theme.space.md }}>
+          <Text variant="bodyStrong" style={{ marginTop: theme.space.md }}>
             {phrase}
           </Text>
         </View>
@@ -119,17 +113,17 @@ export function MetricDetailSheet({ kind, city, district, observedTime, weather,
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', rowGap: theme.space.xxl, marginBottom: theme.space.xxxl }}>
           {measurements.map((measurement) => (
             <View key={measurement.label} style={{ width: '50%', paddingRight: theme.space.sm }}>
-              <Text style={{ color: theme.color.textMuted, fontSize: 11, marginBottom: theme.space.xs }}>{measurement.label}</Text>
-              <Text style={{ color: STATE_INK, fontSize: 15, fontWeight: '600', fontVariant: ['tabular-nums'] }}>
+              <Text variant="metricUnit" tone="tertiary" style={{ marginBottom: theme.space.xs }}>{measurement.label}</Text>
+              <Text variant="bodyStrong" style={{ fontVariant: ['tabular-nums'] }}>
                 {measurement.value}{' '}
-                <Text style={{ color: theme.color.textMuted, ...MEASUREMENT_UNIT }}>{measurement.unit}</Text>
+                <Text variant="metricUnit" tone="tertiary">{measurement.unit}</Text>
               </Text>
             </View>
           ))}
         </View>
 
         <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
-          <Text style={{ color: theme.color.textTertiary, fontSize: 14, lineHeight: 20, fontWeight: '500', flexShrink: 1 }}>
+          <Text variant="body" tone="tertiary" style={{ flexShrink: 1 }}>
             {stationLabel}
           </Text>
           <View
@@ -155,7 +149,7 @@ export function MetricDetailSheet({ kind, city, district, observedTime, weather,
                 transform: [{ scale: liveDotPulse.interpolate({ inputRange: [0, 1], outputRange: [0.78, 1.18] }) }],
               }}
             />
-            <Text style={{ color: theme.color.textTertiary, fontSize: 10, fontWeight: '500' }}>
+            <Text variant="micro" tone="tertiary">
               {stationTime ? `觀測時間 ${stationTime}` : '資料時間暫缺'}
             </Text>
           </View>

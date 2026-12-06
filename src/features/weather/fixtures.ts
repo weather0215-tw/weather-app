@@ -2,7 +2,7 @@ import type {
   AppData,
   HourlyForecast,
   LifeSuggestion,
-  MakinWeatherIconName,
+  WeatherIllustrationIconName,
   WeeklyForecast,
 } from '@/types/weather';
 
@@ -14,8 +14,8 @@ interface WeeklyInput {
   max: number;
   dayPop: number | null;
   nightPop: number | null;
-  dayIcon: MakinWeatherIconName;
-  nightIcon: MakinWeatherIconName;
+  dayIcon: WeatherIllustrationIconName;
+  nightIcon: WeatherIllustrationIconName;
   dayMin?: number;
   dayMax?: number;
   nightMin?: number;
@@ -48,10 +48,8 @@ function buildWeekly(rows: WeeklyInput[]): WeeklyForecast[] {
     return {
       day: row.day,
       icon: row.dayIcon,
-      iconColor: '#64748B',
       pop: popLabel(row.dayPop),
       nightIcon: row.nightIcon,
-      nightIconColor: '#64748B',
       nightPop: popLabel(row.nightPop),
       min: String(row.min),
       max: String(row.max),
@@ -81,8 +79,6 @@ const suggestion = (
   label,
   value,
   desc,
-  iconBg: '#EFF6FF',
-  iconColor: '#0057D9',
 });
 
 export interface WeatherScenario {
@@ -95,7 +91,7 @@ export interface WeatherScenario {
   observedTime?: string;
   stale?: boolean;
   weather: AppData['weather'];
-  icon: MakinWeatherIconName;
+  icon: WeatherIllustrationIconName;
   aqi?: AppData['aqi'];
   statStatuses?: { feelsLike?: string; humidity?: string; wind?: string };
   hourly: HourlyForecast[];
@@ -106,25 +102,31 @@ export interface WeatherScenario {
 }
 
 const STANDARD_HOURLY: HourlyForecast[] = [
-  { time: '14:00', temp: '22', icon: 'clear-day', iconColor: '#64748B', pop: '0%' },
-  { time: '15:00', temp: '23', icon: 'clear-day', iconColor: '#64748B', pop: '0%' },
-  { time: '16:00', temp: '23', icon: 'cloudy-2-day', iconColor: '#64748B', pop: '10%' },
-  { time: '17:00', temp: '22', icon: 'cloudy-2-day', iconColor: '#64748B', pop: '10%' },
-  { time: '18:00', temp: '21', icon: 'cloudy-1-night', iconColor: '#64748B', pop: '20%' },
-  { time: '19:00', temp: '20', icon: 'cloudy-1-night', iconColor: '#64748B', pop: '20%' },
+  { time: '現在', temp: '22', icon: 'clear-day', rainfall: '0.0mm', aqi: 32 },
+  { time: '15:00', temp: '23', icon: 'clear-day', rainfall: '0.0mm', aqi: 35 },
+  { time: '16:00', temp: '23', icon: 'cloudy-2-day', rainfall: '0.0mm', aqi: 42 },
+  { time: '17:00', temp: '22', icon: 'cloudy-2-day', rainfall: '0.0mm', aqi: 58 },
+  { time: '18:00', temp: '21', icon: 'cloudy-1-night', rainfall: '0.2mm', aqi: 48 },
+  { time: '19:00', temp: '20', icon: 'cloudy-1-night', rainfall: '0.4mm', aqi: 40 },
+  { time: '20:00', temp: '20', icon: 'cloudy-2-night', rainfall: '0.3mm', aqi: 38 },
+  { time: '21:00', temp: '19', icon: 'cloudy-2-night', rainfall: '0.1mm', aqi: 35 },
+  { time: '22:00', temp: '19', icon: 'clear-night', rainfall: '0.0mm', aqi: 32 },
+  { time: '23:00', temp: '18', icon: 'clear-night', rainfall: '0.0mm', aqi: 30 },
+  { time: '00:00', temp: '18', icon: 'clear-night', rainfall: '0.0mm', aqi: 28 },
+  { time: '01:00', temp: '18', icon: 'clear-night', rainfall: '0.0mm', aqi: 28 },
 ];
 
 const SPARSE_HOURLY: HourlyForecast[] = [
-  { time: '14:00', temp: '26', icon: 'rainy-2-day', iconColor: '#64748B', pop: '60%' },
-  { time: '15:00', temp: '26', icon: 'rainy-2-day', iconColor: '#64748B', pop: '70%' },
-  { time: '16:00', temp: '25', icon: 'rainy-3-day', iconColor: '#64748B', pop: '80%' },
+  { time: '現在', temp: '26', icon: 'rainy-2-day', rainfall: '2.4mm', aqi: 24 },
+  { time: '15:00', temp: '26', icon: 'rainy-2-day', rainfall: '3.1mm', aqi: 26 },
+  { time: '16:00', temp: '25', icon: 'rainy-3-day', rainfall: '5.2mm', aqi: 22 },
 ];
 
 export const weatherScenarios: Record<ScenarioId, WeatherScenario> = {
   standard: {
     id: 'standard',
     label: 'S1 平時模式',
-    description: '6 筆逐時、AQI 35、地名 5 字',
+    description: '12 筆逐時、AQI 35、地名 5 字',
     city: '臺中市',
     district: '北區',
     updateTime: '14:05',

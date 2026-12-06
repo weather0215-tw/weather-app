@@ -41,7 +41,7 @@ export type WeatherIconName =
   | 'wind'
   | 'x';
 
-export type MakinWeatherIconName =
+export type WeatherIllustrationIconName =
   | 'clear-day'
   | 'clear-night'
   | 'cloudy'
@@ -96,7 +96,7 @@ export type MakinWeatherIconName =
   | 'tropical-storm'
   | 'wind';
 
-export type AppWeatherIconName = WeatherIconName | MakinWeatherIconName;
+export type AppWeatherIconName = WeatherIconName | WeatherIllustrationIconName;
 
 export interface AppData {
   // updateTime＝後端回報的資料更新時間（bundle 產生時間，台灣時間 HH:MM）。
@@ -114,17 +114,16 @@ export interface HourlyForecast {
   time: string;
   temp: string;
   icon: AppWeatherIconName;
-  iconColor: string;
-  pop: string;
+  /** 該時段降雨量，已含單位（例如 `0.0mm`）。 */
+  rainfall: string;
+  aqi?: number;
 }
 
 export interface WeeklyForecast {
   day: string;
   icon: AppWeatherIconName;
-  iconColor: string;
   pop: string;
   nightIcon: AppWeatherIconName;
-  nightIconColor: string;
   nightPop: string;
   min: string;
   max: string;
@@ -146,8 +145,6 @@ export interface LifeSuggestion {
   label: string;
   value: string;
   desc: string;
-  iconBg: string;
-  iconColor: string;
 }
 
 export type LifeIndexLevel = 'good' | 'medium' | 'bad' | 'risk';
