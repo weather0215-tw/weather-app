@@ -217,7 +217,7 @@ const html = `<!doctype html>
   <p class="sub">由 <code>scripts/gen-color-swatches.mjs</code> 從 token 自動產生；請勿手動編輯。</p>
 
   <nav>
-    <a href="#core">核心語意色</a><a href="#tiers">對比三階</a><a href="#cvd">色覺四型</a><a href="#aqi">AQI 六階</a><a href="#severity">災時嚴重度</a>
+    <a href="#core">核心語意色</a><a href="#tiers">文字對比三階</a><a href="#cvd">色彩補助</a><a href="#aqi">AQI 六階</a><a href="#severity">災時嚴重度</a>
     <a href="#seismic">震度十階</a><a href="#feels">體感溫度</a><a href="#humidity">相對濕度</a>
     <a href="#wind">風速</a><a href="#neutral">缺值</a>
   </nav>
@@ -229,7 +229,7 @@ const html = `<!doctype html>
     <tbody>${coreRows}</tbody>
   </table></div>
 
-  <h2 id="tiers">1A. 對比三階<span class="en">Contrast tiers</span><span class="mode">標準 ｜ 增強 ｜ 最高</span></h2>
+  <h2 id="tiers">1A. 文字對比三階<span class="en">Contrast tiers</span><span class="mode">標準 ｜ 增強 ｜ 最高</span></h2>
   <p class="note">只換文字階梯與互動邊界；表面、品牌語意不變。「標準」仍符合 WCAG AA，不是低於 AA。預設為「增強」。</p>
   <div class="card scroll"><table>
     <thead><tr><th rowspan="2" style="width:180px">Token</th><th colspan="3">Light</th><th colspan="3">Dark</th></tr>
@@ -237,8 +237,8 @@ const html = `<!doctype html>
     <tbody>${tierRows}</tbody>
   </table></div>
 
-  <h2 id="cvd">1B. 色覺四型<span class="en">Colour vision</span><span class="mode">C ｜ P ｜ D ｜ T</span></h2>
-  <p class="note">只重映射語意色與 AQI，中性色與文字階梯不動。顏色一律搭配圖示與文字（雙重編碼）。</p>
+  <h2 id="cvd">1B. 色彩補助<span class="en">Colour vision (CVD)</span><span class="mode">C ｜ P ｜ D ｜ T</span></h2>
+  <p class="note">App 設定頁稱為「色彩補助」。只重映射語意色與 AQI，中性色與文字階梯不動。顏色一律搭配圖示與文字（雙重編碼）。</p>
   <div class="card scroll"><table>
     <thead><tr><th rowspan="2" style="width:180px">語意</th><th colspan="4">Light</th><th colspan="4">Dark</th></tr>
     <tr>${cvdLabels.map(([, label]) => `<th>${label}</th>`).join('')}${cvdLabels.map(([, label]) => `<th>${label}</th>`).join('')}</tr></thead>

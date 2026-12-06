@@ -40,33 +40,33 @@ export default function SettingsScreen() {
 
   return (
     <Screen scroll header={<PageHeader title="設定" />}>
-      <SectionHeader title="外觀" />
+      <SectionHeader title="顯示與語言" />
       <Surface elevation="e1" padding="lg">
         <ListRow title="主題" subtitle="預覽並選擇淺色或深色外觀">
           <ThemeModePicker value={mode} onChange={setMode} accessibilityLabel="主題" />
         </ListRow>
         <ListRow
-          title="對比"
-          subtitle="文字與背景的亮度差；增強為預設，標準仍符合 WCAG AA"
-        >
-          <SegmentedControl
-            variant="pill"
-            value={contrast}
-            onChange={setContrast}
-            accessibilityLabel="對比"
-            options={CONTRAST_OPTIONS}
-          />
-        </ListRow>
-        <ListRow
-          title="色覺"
-          subtitle="只調整狀態色、AQI 與圖表；文字與背景不變"
+          title="色彩補助"
+          subtitle="調整狀態色、AQI 與圖表顏色，提升辨識度"
         >
           <SegmentedControl
             variant="pill"
             value={cvd}
             onChange={setCvd}
-            accessibilityLabel="色覺型別"
+            accessibilityLabel="色彩補助"
             options={CVD_OPTIONS}
+          />
+        </ListRow>
+        <ListRow
+          title="文字對比"
+          subtitle="調整文字與背景的清晰度（或亮度差）"
+        >
+          <SegmentedControl
+            variant="pill"
+            value={contrast}
+            onChange={setContrast}
+            accessibilityLabel="文字對比"
+            options={CONTRAST_OPTIONS}
           />
         </ListRow>
         <ListRow

@@ -302,7 +302,7 @@ resolveTheme({ mode, cvd, contrast })
 | B | 加 `surfaceRaised`／`borderStrong`、contrast resolver、`check:contrast` | 程式與 CI |
 | C | 替換深色盤、淺色微調；更新色票頁 | 視覺回歸 |
 | D | C／P／D／T 映射＋Machado／CIEDE2000 驗證 | ✅ 已完成 |
-| E | 設定頁「色覺型別／對比」；持久化留到 M5 | UI ✅／持久化 M5 |
+| E | 設定頁「色彩補助／文字對比」；持久化留到 M5 | UI ✅／持久化 M5 |
 | F | 其他四大無障礙維度 | 文件與清單 |
 
 ---
@@ -328,7 +328,7 @@ resolveTheme({ mode, cvd, contrast })
 - 三階文字盤（標準／增強／最高）與 `resolveTheme({ mode, contrast, cvd })`。
 - 設定頁「對比」與「色覺」選項。
 - `scripts/check-cvd.mjs` 與 `pnpm check:cvd`：Machado 2009 + CIEDE2000，72 組配對全數通過。
-- 色票頁新增對比三階、色覺四型、AQI 色覺映射。
+- 色票頁新增文字對比三階、色彩補助（C／P／D／T）、AQI 色覺映射。
 
 **後續：**
 
