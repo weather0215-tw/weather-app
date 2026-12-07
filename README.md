@@ -8,6 +8,7 @@
 - 後端：沿用既有 Cloudflare Worker（`cloudflare-worker` 不放在此專案）
 - 產品與資訊架構：`docs/ia-and-design-spec.md`
 - 前端設計規格：`docs/frontend-design-spec.md`
+- 無障礙設計白皮書：`docs/accessibility-overview.md`
 - 圖示與授權：`CREDITS.md`
 
 ## 目錄結構
