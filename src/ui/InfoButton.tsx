@@ -12,16 +12,18 @@ const INFO_ICON_PATH =
 export interface InfoButtonProps {
   accessibilityLabel: string;
   onPress: () => void;
+  /** 觸控區尺寸；預設 32，實際可點範圍另加 hitSlop。 */
+  size?: number;
 }
 
 /**
  * 小圓資訊按鈕：圓形底＋i 圖示。
  * 白話：看起來低調的「這裡有說明」按鈕，按下去會開說明卡片。
  */
-export function InfoButton({ accessibilityLabel, onPress }: InfoButtonProps) {
+export function InfoButton({ accessibilityLabel, onPress, size = 32 }: InfoButtonProps) {
   const theme = useTheme();
   return (
-    <IconButton accessibilityLabel={accessibilityLabel} onPress={onPress} size={32}>
+    <IconButton accessibilityLabel={accessibilityLabel} onPress={onPress} size={size}>
       <Svg width={20} height={20} viewBox="0 0 24 24" accessible={false}>
         <Path
           d={INFO_ICON_PATH}

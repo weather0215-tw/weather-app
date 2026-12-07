@@ -302,8 +302,8 @@ resolveTheme({ mode, cvd, contrast })
 | B | 加 `surfaceRaised`／`borderStrong`、contrast resolver、`check:contrast` | 程式與 CI |
 | C | 替換深色盤、淺色微調；更新色票頁 | 視覺回歸 |
 | D | C／P／D／T 映射＋Machado／CIEDE2000 驗證 | ✅ 已完成 |
-| E | 設定頁「色彩補助／文字對比」；持久化留到 M5 | UI ✅／持久化 M5 |
-| F | 其他四大無障礙維度 | 文件與清單 |
+| E | 設定頁「色彩輔助／文字對比」；持久化留到 M5 | UI ✅／持久化 M5 |
+| F | 其他四大無障礙核心 | 文件與清單 |
 
 ---
 
@@ -328,13 +328,13 @@ resolveTheme({ mode, cvd, contrast })
 - 三階文字盤（標準／增強／最高）與 `resolveTheme({ mode, contrast, cvd })`。
 - 設定頁「對比」與「色覺」選項。
 - `scripts/check-cvd.mjs` 與 `pnpm check:cvd`：Machado 2009 + CIEDE2000，72 組配對全數通過。
-- 色票頁新增文字對比三階、色彩補助（C／P／D／T）、AQI 色覺映射。
+- 色票頁新增文字對比三階、色彩輔助（C／P／D／T）、AQI 色覺映射。
 
 **後續：**
 
 1. 設定持久化（AsyncStorage）與系統層無障礙設定整合（M5）。
 2. 災時嚴重度四階、震度十階、體感／濕度／風速的色覺映射。
-3. 其他四大無障礙維度（聽覺、運動與觸控、認知、情境）。
+3. 其他四大無障礙核心（聽覺無障礙、運動與觸控無障礙、認知與神經多樣性無障礙、情境無障礙）。
 
 ---
 

@@ -1,11 +1,13 @@
 import { useState } from 'react';
-import { ScrollView, View } from 'react-native';
+import { Pressable, ScrollView, View } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import Svg, { Circle, Path } from 'react-native-svg';
 import { resolveAqiLevel } from '@/data/aqi-status';
+import { resolveWeatherIconLabel } from '@/data/weather-icon-mapping';
 import { useTheme } from '@/theme/ThemeProvider';
 import { Text } from '@/ui';
 import type { HourlyForecast } from '@/types/weather';
+import { HourlyDetailCard } from './hourly-detail-card';
 import { WeatherIcon } from './weather-icon';
 
 const MAX_ITEM_WIDTH = 58;
@@ -181,7 +183,10 @@ export interface HourlyStripProps {
 export function HourlyStrip({ items, sunrise, sunset, anchorTime, cardBleed = true }: HourlyStripProps) {
   const theme = useTheme();
   const [available, setAvailable] = useState(0);
+  const [detailIndex, setDetailIndex] = useState<number | null>(null);
   if (items.length === 0) return null;
+
+  const detailItem = detailIndex === null ? null : items[detailIndex];
 
   const bleed = cardBleed ? theme.space.lg : 0;
   const contentAvailable = Math.max(0, available - bleed * 2);
@@ -267,27 +272,12 @@ export function HourlyStrip({ items, sunrise, sunset, anchorTime, cardBleed = tr
     segments.push({ left: tailStart, width: Math.max(0, totalWidth - tailStart), kind: currentKind });
   }
 
-  const summary = items
-    .map((item, index) => {
-      const timeLabel = index === 0 ? '現在' : item.time;
-      const aqiPart = item.aqi != null && Number.isFinite(item.aqi)
-        ? `、空氣品質 ${resolveAqiLevel(item.aqi).label}`
-        : '';
-      return `${timeLabel} ${item.temp}度${aqiPart}、降雨量 ${item.rainfall}`;
-    })
-    .join('；');
-
-  const dayNightSummary = boundaries.length > 0
-    ? `，${boundaries.map((boundary) => `${boundary.timeLabel} ${boundary.kind === 'day' ? '日出轉白天' : '日落轉夜晚'}`).join('、')}`
-    : '';
-
   return (
     <View
-      accessible
-      accessibilityRole="text"
-      accessibilityLabel={`逐時預報：${summary}${dayNightSummary}`}
       onLayout={(event) => setAvailable(event.nativeEvent.layout.width)}
-      style={cardBleed ? { margin: -bleed } : { width: '100%' }}
+      style={cardBleed
+        ? { margin: -bleed, overflow: 'hidden', borderRadius: theme.radius.card }
+        : { width: '100%', overflow: 'hidden', borderRadius: theme.radius.card }}
     >
       <ScrollView
         horizontal
@@ -374,11 +364,26 @@ export function HourlyStrip({ items, sunrise, sunset, anchorTime, cardBleed = tr
                 const aqiColor = hasAqi
                   ? theme.color.aqiScale[resolveAqiLevel(item.aqi!).level]
                   : theme.color.border;
+                const isNow = index === 0;
+                const aqiPart = hasAqi ? `，空氣品質 ${resolveAqiLevel(item.aqi!).label}` : '';
+                const accessibilityLabel = `${timeLabel}，${resolveWeatherIconLabel(item.icon)}，${item.temp}度，降雨量 ${item.rainfall}${aqiPart}`;
 
                 return (
-                  <View
+                  <Pressable
                     key={`${item.time}-${index}`}
-                    style={{ width: itemWidth, alignItems: 'center', position: 'relative', zIndex: 1 }}
+                    disabled={isNow}
+                    onPress={() => setDetailIndex(index)}
+                    accessibilityRole={isNow ? 'text' : 'button'}
+                    accessibilityLabel={accessibilityLabel}
+                    accessibilityHint={isNow ? undefined : '點兩下查看這個小時的詳細預報'}
+                    style={({ pressed }) => ({
+                      width: itemWidth,
+                      alignItems: 'center',
+                      position: 'relative',
+                      zIndex: 1,
+                      borderRadius: theme.radius.md,
+                      backgroundColor: !isNow && pressed ? theme.color.brandSoft : 'transparent',
+                    })}
                   >
                     <View style={{ height: NOW_DOT_ROW_HEIGHT, alignItems: 'center', justifyContent: 'flex-start' }}>
                       {index === 0 ? (
@@ -428,13 +433,24 @@ export function HourlyStrip({ items, sunrise, sunset, anchorTime, cardBleed = tr
                         </Text>
                       </View>
                     </View>
-                  </View>
+                  </Pressable>
                 );
               })}
             </View>
           </View>
         </View>
       </ScrollView>
+
+      {detailItem ? (
+        <HourlyDetailCard
+          item={detailItem}
+          currentTemp={items[0]?.temp}
+          sunrise={sunrise}
+          sunset={sunset}
+          offset={available}
+          onClose={() => setDetailIndex(null)}
+        />
+      ) : null}
     </View>
   );
 }

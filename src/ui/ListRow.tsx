@@ -6,6 +6,8 @@ import { Text } from './Text';
 export interface ListRowProps {
   title: string;
   subtitle?: string;
+  /** 標題右側的小型內容（例如資訊按鈕）；不佔用列的右側操作區。 */
+  titleAccessory?: ReactNode;
   leading?: ReactNode;
   trailing?: ReactNode;
   onPress?: () => void;
@@ -18,7 +20,7 @@ export interface ListRowProps {
 }
 
 /** 設定頁與清單共用的一列；高度與左右留白固定，避免每頁各寫一套。 */
-export function ListRow({ title, subtitle, leading, trailing, onPress, divider = true, topRight, children }: ListRowProps) {
+export function ListRow({ title, subtitle, titleAccessory, leading, trailing, onPress, divider = true, topRight, children }: ListRowProps) {
   const theme = useTheme();
   const row = (
     <View
@@ -31,7 +33,10 @@ export function ListRow({ title, subtitle, leading, trailing, onPress, divider =
     >
       {leading ? <View style={{ width: 36, alignItems: 'center' }}>{leading}</View> : null}
       <View style={{ flex: 1, gap: 2 }}>
-        <Text variant="bodyStrong">{title}</Text>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: theme.space.xs }}>
+          <Text variant="bodyStrong" style={{ flexShrink: 1 }}>{title}</Text>
+          {titleAccessory}
+        </View>
         {subtitle ? <Text variant="caption" tone="tertiary">{subtitle}</Text> : null}
       </View>
       {trailing}

@@ -1,4 +1,4 @@
-﻿import type { WeatherIllustrationIconName } from '@/types/weather';
+﻿import type { AppWeatherIconName, WeatherIllustrationIconName } from '@/types/weather';
 
 /**
  * Meteocons（Fill 靜態 SVG）— https://meteocons.com/
@@ -68,6 +68,68 @@ export const weatherIllustrationSources = {
   'tropical-storm': require('../../assets/weather-icons/static/hurricane.svg'),
   wind: require('../../assets/weather-icons/static/wind.svg'),
 } satisfies Record<WeatherIllustrationIconName, unknown>;
+
+/** 圖示名稱 → 白話天氣描述（逐時詳情卡用）。 */
+const weatherIllustrationLabels: Record<WeatherIllustrationIconName, string> = {
+  'clear-day': '晴朗',
+  'clear-night': '晴朗',
+  cloudy: '多雲',
+  'cloudy-1-day': '晴時多雲',
+  'cloudy-1-night': '晴時多雲',
+  'cloudy-2-day': '多雲時晴',
+  'cloudy-2-night': '多雲時晴',
+  'cloudy-3-day': '多雲時陰',
+  'cloudy-3-night': '多雲時陰',
+  dust: '沙塵',
+  fog: '有霧',
+  'fog-day': '有霧',
+  'fog-night': '有霧',
+  frost: '結霜',
+  'frost-day': '結霜',
+  'frost-night': '結霜',
+  hail: '冰雹',
+  haze: '霾',
+  'haze-day': '霾',
+  'haze-night': '霾',
+  hurricane: '颶風',
+  'isolated-thunderstorms': '局部雷雨',
+  'isolated-thunderstorms-day': '局部雷雨',
+  'isolated-thunderstorms-night': '局部雷雨',
+  'rain-and-sleet-mix': '雨夾雪',
+  'rain-and-snow-mix': '雨雪混合',
+  'rainy-1': '小雨',
+  'rainy-1-day': '小雨',
+  'rainy-1-night': '小雨',
+  'rainy-2': '陣雨',
+  'rainy-2-day': '陣雨',
+  'rainy-2-night': '陣雨',
+  'rainy-3': '大雨',
+  'rainy-3-day': '大雨',
+  'rainy-3-night': '大雨',
+  'scattered-thunderstorms': '多雲雷雨',
+  'scattered-thunderstorms-day': '多雲雷雨',
+  'scattered-thunderstorms-night': '多雲雷雨',
+  'severe-thunderstorm': '劇烈雷雨',
+  'snow-and-sleet-mix': '雨夾雪',
+  'snowy-1': '小雪',
+  'snowy-1-day': '小雪',
+  'snowy-1-night': '小雪',
+  'snowy-2': '有雪',
+  'snowy-2-day': '有雪',
+  'snowy-2-night': '有雪',
+  'snowy-3': '大雪',
+  'snowy-3-day': '大雪',
+  'snowy-3-night': '大雪',
+  thunderstorms: '雷雨',
+  tornado: '龍捲風',
+  'tropical-storm': '颱風',
+  wind: '強風',
+};
+
+/** 取圖示的白話描述；非天氣插畫（生活圖示）回傳通用文字。 */
+export function resolveWeatherIconLabel(name: AppWeatherIconName): string {
+  return weatherIllustrationLabels[name as WeatherIllustrationIconName] ?? '天氣';
+}
 
 export type WeatherIconPeriod = 'day' | 'night';
 
