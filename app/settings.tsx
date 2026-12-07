@@ -292,6 +292,12 @@ export default function SettingsScreen() {
               onPress={() => router.push('/gallery')}
             />
             <ListRow
+              title="無障礙設計展示"
+              subtitle="色彩輔助四型、文字對比三階與色票差異"
+              trailing={<Text variant="caption" tone="muted">›</Text>}
+              onPress={() => router.push('/accessibility-preview')}
+            />
+            <ListRow
               title="S1 平時模式"
               subtitle="6 筆逐時、AQI 35"
               trailing={<Text variant="caption" tone="muted">›</Text>}
