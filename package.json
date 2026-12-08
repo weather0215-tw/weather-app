@@ -17,6 +17,7 @@
     "check:contrast": "node --no-warnings scripts/check-contrast.mjs",
     "check:cvd": "node --no-warnings scripts/check-cvd.mjs",
     "check:colors": "node --no-warnings scripts/check-contrast.mjs && node --no-warnings scripts/check-cvd.mjs",
+    "eas-build-pre-install": "node scripts/eas-pre-install.mjs",
     "gen:colors": "node --no-warnings scripts/gen-color-swatches.mjs",
     "gen:grain": "node --no-warnings scripts/gen-grain-tile.mjs",
     "gen:icons": "node --no-warnings scripts/gen-icons.mjs"

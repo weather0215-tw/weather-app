@@ -54,7 +54,19 @@ scripts/                    token／對比護欄、色票產生
 
 CI 預設用 `secrets.NODE_AUTH_TOKEN`（`read:packages`）；若沒設定，會退回 `GITHUB_TOKEN`，此時要先在 GitHub Packages 的套件設定把 `weather-app` 加入 **Manage Actions access**（Read）。
 
-EAS Build 目前尚未設定 token；第一次雲端建置前，要在 EAS 專案加入 `NODE_AUTH_TOKEN`，並確認建置環境的 npm／pnpm 能讀到 GitHub Packages 認證，否則會在 `pnpm install` 階段失敗。
+EAS Build 會在安裝依賴前執行 `scripts/eas-pre-install.mjs`，把 `NODE_AUTH_TOKEN` 寫進建置容器的 `~/.npmrc`（不會寫進 repo）。先在 EAS 建立環境變數：
+
+```bash
+eas env:create --name NODE_AUTH_TOKEN --value <read:packages PAT> --environment development --visibility sensitive
+```
+
+正式版建置另外建立 `production` 環境的同名變數。
+
+```bash
+eas build --profile development --platform ios
+```
+
+iOS 實機安裝需要付費的 Apple Developer Program；Expo Go 只能看到 SVG 預覽。
 
 ## 開發
 
