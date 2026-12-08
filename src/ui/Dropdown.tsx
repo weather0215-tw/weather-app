@@ -1,7 +1,7 @@
 import { Fragment, useRef, useState, type ComponentRef, type ReactNode } from 'react';
 import { Modal, Pressable, ScrollView, useWindowDimensions, View } from 'react-native';
-import Svg, { Path } from 'react-native-svg';
 import { useTheme } from '@/theme/ThemeProvider';
+import { RemixIcon } from './icons';
 import { Text } from './Text';
 
 export interface DropdownOption<T extends string> {
@@ -32,8 +32,6 @@ export interface DropdownProps<T extends string> {
   menuMinWidth?: number;
 }
 
-const CHEVRON_DOWN = 'M7 10l5 5 5-5H7Z';
-const CHECK = 'M9 16.17 4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z';
 const MENU_WIDTH_DEFAULT = 264;
 const MENU_WIDTH_MAX = 320;
 const ITEM_HEIGHT = 48;
@@ -129,9 +127,7 @@ export function Dropdown<T extends string>({
         <Text variant="caption" tone="primary" numberOfLines={1} style={{ flexShrink: 1 }}>
           {selected?.label}
         </Text>
-        <Svg width={16} height={16} viewBox="0 0 24 24" fill={theme.color.textTertiary}>
-          <Path d={CHEVRON_DOWN} />
-        </Svg>
+        <RemixIcon name="arrow-drop-down-line" size={16} color={theme.color.textTertiary} />
       </Pressable>
 
       <Modal visible={open} transparent animationType="none" statusBarTranslucent onRequestClose={() => setOpen(false)}>
@@ -262,9 +258,7 @@ export function Dropdown<T extends string>({
                         {option.label}
                       </Text>
                       {isSelected && !option.disabled ? (
-                        <Svg width={18} height={18} viewBox="0 0 24 24" fill={theme.color.brandText}>
-                          <Path d={CHECK} />
-                        </Svg>
+                        <RemixIcon name="check-line" size={18} color={theme.color.brandText} />
                       ) : null}
                     </Pressable>
                   </Fragment>

@@ -4,10 +4,12 @@ import { View } from 'react-native';
 import {
   Accordion,
   Badge,
+  BootstrapIcon,
   BottomSheet,
   Button,
   IconButton,
   ListRow,
+  RemixIcon,
   Screen,
   SectionHeader,
   SegmentedControl,
@@ -67,7 +69,7 @@ export default function GalleryScreen() {
           <Text variant="caption" tone="tertiary">M1.5：S1 樣板與新 primitives</Text>
         </Stack>
         <IconButton accessibilityLabel="關閉元件展示" onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))}>
-          <Text variant="h3" tone="secondary">✕</Text>
+          <RemixIcon name="close-line" size={22} color={theme.color.textSecondary} />
         </IconButton>
       </Stack>
 
@@ -78,7 +80,7 @@ export default function GalleryScreen() {
             key={scenario.id}
             title={scenario.label}
             subtitle={scenario.description}
-            trailing={<Text variant="body" tone="muted">›</Text>}
+            trailing={<RemixIcon name="arrow-right-s-line" size={18} color={theme.color.textMuted} />}
             divider={index !== SCENARIOS.length - 1}
             onPress={() => router.push(`/?scenario=${scenario.id}`)}
           />
@@ -92,7 +94,7 @@ export default function GalleryScreen() {
             key={state}
             title={{ loading: '載入中', empty: '無資料', error: '錯誤（保留上一筆）' }[state]}
             subtitle={`/?state=${state}`}
-            trailing={<Text variant="body" tone="muted">›</Text>}
+            trailing={<RemixIcon name="arrow-right-s-line" size={18} color={theme.color.textMuted} />}
             divider={index !== 2}
             onPress={() => router.push(`/?state=${state}`)}
           />
@@ -131,6 +133,28 @@ export default function GalleryScreen() {
               <Text variant="micro" tone="tertiary" numberOfLines={1}>{name}</Text>
             </Stack>
           ))}
+        </Stack>
+      </Surface>
+
+      <SectionHeader title="Icons" subtitle="Remix Icon + Bootstrap Icons（官方套件）" />
+      <Surface elevation="e1" padding="lg">
+        <Stack gap="lg">
+          <Stack direction="row" gap="lg" wrap>
+            {(['sun-fill', 'eye-fill', 'leaf-fill', 'shield-star-fill', 'earth-fill', 'id-card-line', 'qr-code-line', 'alarm-warning-fill', 'heart-line', 'map-pin-line'] as const).map((name) => (
+              <Stack key={name} gap="xs" align="center" style={{ width: 80 }}>
+                <RemixIcon name={name} size={28} color={theme.color.brand} />
+                <Text variant="micro" tone="tertiary" numberOfLines={1}>{name}</Text>
+              </Stack>
+            ))}
+          </Stack>
+          <Stack direction="row" gap="lg" wrap>
+            {(['tsunami', 'window', 'bag'] as const).map((name) => (
+              <Stack key={name} gap="xs" align="center" style={{ width: 80 }}>
+                <BootstrapIcon name={name} size={28} color={theme.color.brand} />
+                <Text variant="micro" tone="tertiary" numberOfLines={1}>{name}</Text>
+              </Stack>
+            ))}
+          </Stack>
         </Stack>
       </Surface>
 
@@ -306,7 +330,7 @@ export default function GalleryScreen() {
       <Surface elevation="e1" padding="lg">
         <ListRow title="外觀" subtitle="淺色／深色" trailing={<Text variant="caption" tone="tertiary">深色</Text>} />
         <ListRow title="行車防禦" subtitle="汽車／機車" trailing={<Text variant="caption" tone="tertiary">汽車</Text>} />
-        <ListRow title="資料來源與授權" subtitle="氣象署、國土測繪中心、Natural Earth" trailing={<Text variant="caption" tone="muted">›</Text>} divider={false} />
+        <ListRow title="資料來源與授權" subtitle="氣象署、國土測繪中心、Natural Earth" trailing={<RemixIcon name="arrow-right-s-line" size={16} color={theme.color.textMuted} />} divider={false} />
       </Surface>
 
       <SectionHeader title="間距與圓角" subtitle="4 的倍數" />

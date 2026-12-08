@@ -1,10 +1,8 @@
 import { useMemo, useState } from 'react';
 import { router } from 'expo-router';
 import { Pressable, TextInput, View } from 'react-native';
-import Svg, { Path } from 'react-native-svg';
-import { BottomSheet, ListRow, SectionHeader, Text, useToast } from '@/ui';
+import { BottomSheet, ListRow, RemixIcon, SectionHeader, Text, useToast } from '@/ui';
 import { useTheme } from '@/theme/ThemeProvider';
-import { actionIconPaths } from '@/features/shell/icons';
 
 const favorites = [
   { city: '臺中市', district: '北區' },
@@ -48,9 +46,7 @@ export default function LocationScreen() {
               backgroundColor: theme.color.surfaceSunken,
             }}
           >
-            <Svg width={18} height={18} viewBox="0 0 24 24" fill={theme.color.textTertiary}>
-              <Path d={actionIconPaths.search} />
-            </Svg>
+            <RemixIcon name="search-line" size={18} color={theme.color.textTertiary} />
             <View
               style={{
                 width: 1,
@@ -63,7 +59,7 @@ export default function LocationScreen() {
               value={query}
               onChangeText={setQuery}
               placeholder="搜尋鄉鎮市區"
-              placeholderTextColor={theme.color.textMuted}
+              placeholderTextColor={theme.color.textTertiary}
               accessibilityLabel="搜尋地點"
               autoCapitalize="none"
               autoCorrect={false}
@@ -91,9 +87,7 @@ export default function LocationScreen() {
               opacity: pressed ? 0.85 : 1,
             })}
           >
-            <Svg width={22} height={22} viewBox="0 0 24 24" fill={theme.color.brand}>
-              <Path d={actionIconPaths.compassDiscover} />
-            </Svg>
+            <RemixIcon name="compass-discover-fill" size={22} color={theme.color.brand} />
           </Pressable>
         </View>
 
@@ -113,7 +107,7 @@ export default function LocationScreen() {
                 key={`${item.city}-${item.district}`}
                 title={`${item.city} ${item.district}`}
                 subtitle={index === 0 ? '目前地點' : undefined}
-                trailing={<Text variant="caption" tone="muted">›</Text>}
+                trailing={<RemixIcon name="arrow-right-s-line" size={16} color={theme.color.textMuted} />}
                 divider={index !== results.length - 1}
                 onPress={() => select(item.city, item.district)}
               />

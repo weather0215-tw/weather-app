@@ -129,19 +129,22 @@ export default function AccessibilityPreviewScreen() {
   });
 
   return (
-    <Screen scroll header={<PageHeader title="無障礙設計展示" subtitle="開發預覽・M1.5 設計驗收" />}>
+    <Screen scroll header={<PageHeader title="無障礙設計展示" subtitle="視覺無障礙設計・開發預覽" />}>
       <Surface elevation="e1" padding="lg">
         <View style={{ gap: theme.space.md }}>
-          <Text variant="bodyStrong">這個頁面在做什麼</Text>
+          <Text variant="h2">視覺無障礙設計</Text>
+          <Text variant="bodyStrong">讓每一種看見，都能清楚讀見</Text>
           <Text variant="body" tone="secondary">
-            把「色彩輔助」四型與「文字對比」三階的實際顏色差異並排展示。所有色票都由 token
-            直接解析，和正式畫面使用同一套顏色。
+            台灣的天氣變化很快。梅雨、午後雷陣雨、颱風、東北季風，以及城市裡不同的日照與溫度，都會改變人閱讀天氣資訊的方式。
+          </Text>
+          <Text variant="body" tone="secondary">
+            同一個畫面，在室內、戶外、夜間、強光下，可能呈現不同的清晰程度。對色彩辨識、視力、年齡或使用情境不同的人來說，狀態顏色與文字對比也會產生不同感受。
           </Text>
           <Text variant="caption" tone="tertiary">
-            這裡的切換只影響預覽，不會改動設定頁目前的選擇。
+            本頁展示色彩輔助與文字對比的差異。所有色票與文字樣本均取自 App 的正式設計資料。切換只影響預覽，不會改動設定頁目前的選擇。
           </Text>
           <View style={{ gap: theme.space.sm }}>
-            <Text variant="caption" tone="tertiary">預覽外觀</Text>
+            <Text variant="caption" tone="tertiary">觀看環境</Text>
             <SegmentedControl
               variant="pill"
               value={previewMode}
@@ -158,12 +161,12 @@ export default function AccessibilityPreviewScreen() {
 
       <SectionHeader
         title="色彩輔助（C／P／D／T）"
-        subtitle="只重映射語意色、AQI 與圖表；表面、文字與邊界完全不動"
+        subtitle="四種色彩配置，應用於天氣狀態、溫度、AQI 與圖表"
       />
 
       <Surface elevation="e1" padding="lg">
         <View style={{ gap: theme.space.md }}>
-          <Text variant="bodyStrong">語意色並排比較</Text>
+          <Text variant="bodyStrong">天氣狀態色彩比較</Text>
           <View style={{ flexDirection: 'row', alignItems: 'flex-end', gap: theme.space.sm }}>
             <View style={{ width: 54 }} />
             {CVD_MODES.map((mode) => (
@@ -194,9 +197,9 @@ export default function AccessibilityPreviewScreen() {
 
       <Surface elevation="e1" padding="lg">
         <View style={{ gap: theme.space.md }}>
-          <Text variant="bodyStrong">AQI 六階並排比較</Text>
+          <Text variant="bodyStrong">空氣品質六階比較</Text>
           <Text variant="caption" tone="tertiary">
-            每一階同時有數字與文字，不只靠顏色判讀。
+            每一階均標示數字與等級名稱，方便對照色彩變化。
           </Text>
           {CVD_MODES.map((mode) => {
             const preview = resolveTheme({ mode: previewMode, contrast: 'medium', cvd: mode.value });
@@ -229,9 +232,9 @@ export default function AccessibilityPreviewScreen() {
 
       <Surface elevation="e1" padding="lg">
         <View style={{ gap: theme.space.md }}>
-          <Text variant="bodyStrong">四型完整色票</Text>
+          <Text variant="bodyStrong">四種配色的完整色票</Text>
           <View style={{ gap: theme.space.sm }}>
-            <Text variant="caption" tone="tertiary">切換要預覽的色覺型別</Text>
+            <Text variant="caption" tone="tertiary">選擇一種配色，查看天氣狀態與空氣品質的完整色票。</Text>
             <SegmentedControl
               variant="pill"
               value={previewCvd}
@@ -276,7 +279,7 @@ export default function AccessibilityPreviewScreen() {
             </View>
             <View style={{ gap: theme.space.xs }}>
               <PreviewText theme={activeCvdTheme} variant="caption" color={activeCvdTheme.color.textSecondary}>
-                AQI 六階
+                空氣品質六階
               </PreviewText>
               <View style={{ flexDirection: 'row', gap: 4 }}>
                 {activeCvdTheme.color.aqiScale.map((color, index) => (
@@ -305,15 +308,15 @@ export default function AccessibilityPreviewScreen() {
 
       <SectionHeader
         title="文字對比（標準／增強／最高）"
-        subtitle="只改文字階梯、互動邊界與品牌色；表面與語意色不變"
+        subtitle="三種文字與背景的明暗配置，適用於不同觀看條件"
       />
 
       <Surface elevation="e1" padding="lg">
         <View style={{ gap: theme.space.md }}>
-          <Text variant="bodyStrong">三階並排比較</Text>
+          <Text variant="bodyStrong">三種對比配置</Text>
           <Text variant="caption" tone="tertiary">
-            括號內是相對 card 表面的 WCAG 對比。主要、次要與輔助文字三階皆 ≥ 4.5:1，
-            主要文字皆 ≥ 7:1；淡化文字只用在非必要資訊。
+            括號內為文字與卡片背景的 WCAG 對比值。主要、次要與輔助文字均達到 4.5:1 以上；
+            淡化文字用於補充資訊。
           </Text>
           <View style={{ flexDirection: 'row', gap: theme.space.xs }}>
             <View style={{ width: 62 }} />
@@ -369,9 +372,9 @@ export default function AccessibilityPreviewScreen() {
 
       <Surface elevation="e1" padding="lg">
         <View style={{ gap: theme.space.md }}>
-          <Text variant="bodyStrong">三階完整樣本</Text>
+          <Text variant="bodyStrong">文字閱讀樣本</Text>
           <View style={{ gap: theme.space.sm }}>
-            <Text variant="caption" tone="tertiary">切換要預覽的對比階</Text>
+            <Text variant="caption" tone="tertiary">選擇一種文字對比配置，查看同一段天氣資訊的閱讀效果。</Text>
             <SegmentedControl
               variant="pill"
               value={previewContrast}
@@ -408,8 +411,8 @@ export default function AccessibilityPreviewScreen() {
               <PreviewText theme={activeContrastTheme} variant="caption" color={activeContrastTheme.color.textTertiary}>
                 輔助文字：資料更新於 14:10，下次更新 15:00。
               </PreviewText>
-              <PreviewText theme={activeContrastTheme} variant="micro" color={activeContrastTheme.color.textMuted}>
-                淡化文字：僅供參考，實際天氣以中央氣象署公告為準。
+              <PreviewText theme={activeContrastTheme} variant="caption" color={activeContrastTheme.color.textTertiary}>
+                補充文字：僅供參考，實際天氣以中央氣象署公告為準。
               </PreviewText>
               <PreviewText theme={activeContrastTheme} variant="caption" color={activeContrastTheme.color.brandText}>
                 品牌文字：查看一週預報 ›
@@ -427,7 +430,7 @@ export default function AccessibilityPreviewScreen() {
                 }}
               >
                 <PreviewText theme={activeContrastTheme} variant="caption" color={activeContrastTheme.color.textPrimary}>
-                  互動邊界 borderStrong
+                  互動邊界
                 </PreviewText>
               </View>
               <View style={{ flexDirection: 'row', gap: theme.space.md }}>
@@ -457,7 +460,7 @@ export default function AccessibilityPreviewScreen() {
 
       <Surface elevation="e1" padding="lg">
         <View style={{ gap: theme.space.md }}>
-          <Text variant="bodyStrong">預覽目前選擇</Text>
+          <Text variant="bodyStrong">目前展示設定</Text>
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: theme.space.md }}>
             <View style={{ flex: 1, minWidth: 120, gap: theme.space.xxs }}>
               <Text variant="caption" tone="tertiary">色彩輔助</Text>
@@ -465,10 +468,10 @@ export default function AccessibilityPreviewScreen() {
                 {CVD_MODES.find((mode) => mode.value === previewCvd)?.label}
               </Text>
               <Text variant="micro" tone="tertiary">
-                表面色 {base.color.surface}（四型相同，以增強階為例）
+                卡片背景 {base.color.surface}（四種配色相同）
               </Text>
               <Text variant="micro" tone="tertiary">
-                主要文字 {activeCvdTheme.color.textPrimary}（四型相同）
+                主要文字 {activeCvdTheme.color.textPrimary}（四種配色相同）
               </Text>
             </View>
             <View style={{ flex: 1, minWidth: 120, gap: theme.space.xxs }}>
@@ -485,7 +488,7 @@ export default function AccessibilityPreviewScreen() {
             </View>
           </View>
           <Text variant="caption" tone="tertiary">
-            色彩輔助不會改動這裡的表面與文字；文字對比不會改動上面的語意色與 AQI。
+            色彩輔助維持卡片背景與文字顏色；文字對比維持天氣狀態色與空氣品質色彩。
           </Text>
         </View>
       </Surface>

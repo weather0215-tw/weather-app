@@ -1,7 +1,21 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type PropsWithChildren } from 'react';
 import { Animated, Easing, useColorScheme, View } from 'react-native';
 import { useReduceMotion } from '@/lib/use-reduce-motion';
-import { resolveTheme, type ContrastTier, type CvdType, type Theme, type ThemeMode } from './tokens';
+import { useReduceTransparency } from '@/lib/use-reduce-transparency';
+import {
+  DEFAULT_THEME_PREFERENCES,
+  loadThemePreferences,
+  saveThemePreferences,
+  type ModePreference,
+} from './preferences';
+import {
+  resolveTheme,
+  type ContrastTier,
+  type CvdType,
+  type MaterialStyle,
+  type Theme,
+  type ThemeMode,
+} from './tokens';
 
 interface ThemeContextValue {
   theme: Theme;
@@ -18,6 +32,11 @@ interface ThemeContextValue {
   /** 色覺型別：C／P／D／T。 */
   cvd: CvdType;
   setCvd: (cvd: CvdType) => void;
+  /** 使用者選的材質；實際生效值請看 `theme.material`。 */
+  material: MaterialStyle;
+  setMaterial: (material: MaterialStyle) => void;
+  /** iOS「減少透明度」；開啟時材質會自動退回實色。 */
+  reduceTransparency: boolean;
 }
 
 const ThemeContext = createContext<ThemeContextValue | null>(null);
@@ -28,20 +47,68 @@ const FADE_MIN_OPACITY = 0.72;
 export function ThemeProvider({ children, initialMode }: PropsWithChildren<{ initialMode?: ThemeMode }>) {
   const systemScheme = useColorScheme();
   const systemMode: ThemeMode = systemScheme === 'dark' ? 'dark' : 'light';
+  // 啟動時先記住系統模式；之後不論系統怎麼變，「跟隨系統」都要有基準。
+  const initialSystemMode = useRef(systemMode).current;
+
+  const [modePreference, setModePreference] = useState<ModePreference>(initialMode ?? 'system');
   const [mode, setModeState] = useState<ThemeMode>(initialMode ?? systemMode);
   const [contrast, setContrastState] = useState<ContrastTier>('medium');
   const [cvd, setCvdState] = useState<CvdType>('C');
+  const [material, setMaterialState] = useState<MaterialStyle>('classic');
+  const [renderedMode, setRenderedMode] = useState<ThemeMode>(mode);
+  // 偏好是 async 讀取的；在讀完前不要先畫一次預設主題再跳成玻璃，避免閃爍。
+  const [hydrated, setHydrated] = useState(false);
 
-  // 尚未手動切換前，跟隨系統變化。
+  const reduceTransparency = useReduceTransparency();
+
   useEffect(() => {
-    if (initialMode) return;
-    setModeState(systemMode);
-  }, [initialMode, systemMode]);
+    // initialMode 是測試／Storybook 用的強制值，不覆蓋使用者已存的偏好。
+    if (initialMode) {
+      setHydrated(true);
+      return;
+    }
+    let active = true;
+    void loadThemePreferences()
+      .then((preferences) => {
+        if (!active) return;
+        const next = preferences ?? DEFAULT_THEME_PREFERENCES;
+        const nextMode = next.mode === 'system' ? initialSystemMode : next.mode;
+        setModePreference(next.mode);
+        setModeState(nextMode);
+        // hydration 不播淡入淡出：第一次畫面就應該是使用者選的主題。
+        setRenderedMode(nextMode);
+        setContrastState(next.contrast);
+        setCvdState(next.cvd);
+        setMaterialState(next.material);
+        setHydrated(true);
+      })
+      .catch(() => {
+        // 讀取失敗就用預設值，不讓啟動卡住。
+        if (active) setHydrated(true);
+      });
+    return () => {
+      active = false;
+    };
+  }, [initialMode, initialSystemMode]);
 
-  const setMode = useCallback((next: ThemeMode) => setModeState(next), []);
-  const toggleMode = useCallback(() => setModeState((current) => (current === 'dark' ? 'light' : 'dark')), []);
+  // 只有「跟隨系統」時才隨系統深淺變化；使用者選過淺色／深色就固定住。
+  useEffect(() => {
+    if (initialMode || !hydrated || modePreference !== 'system') return;
+    setModeState(systemMode);
+  }, [initialMode, hydrated, modePreference, systemMode]);
+
+  const setMode = useCallback((next: ThemeMode) => {
+    setModePreference(next);
+    setModeState(next);
+  }, []);
+  const toggleMode = useCallback(() => {
+    const next = mode === 'dark' ? 'light' : 'dark';
+    setModePreference(next);
+    setModeState(next);
+  }, [mode]);
   const setContrast = useCallback((next: ContrastTier) => setContrastState(next), []);
   const setCvd = useCallback((next: CvdType) => setCvdState(next), []);
+  const setMaterial = useCallback((next: MaterialStyle) => setMaterialState(next), []);
 
   /**
    * 轻量淡入淡出：mode 是「目標主題」（radio 立即反應），
@@ -49,11 +116,29 @@ export function ThemeProvider({ children, initialMode }: PropsWithChildren<{ ini
    * 系統「減少動態效果」開啟時直接交換、不動畫。
    */
   const reduceMotion = useReduceMotion();
-  const [renderedMode, setRenderedMode] = useState<ThemeMode>(mode);
   const opacity = useRef(new Animated.Value(1)).current;
   const modeRef = useRef(mode);
   modeRef.current = mode;
-  const currentTheme = resolveTheme({ mode: renderedMode, contrast, cvd });
+  const currentTheme = resolveTheme({
+    mode: renderedMode,
+    contrast,
+    cvd,
+    material,
+    reduceTransparency,
+  });
+
+  // 偏好變更就寫回 AsyncStorage；hydrated 前不寫，避免用預設值蓋掉已存的設定。
+  useEffect(() => {
+    if (!hydrated) return;
+    void saveThemePreferences({
+      mode: modePreference,
+      contrast,
+      cvd,
+      material,
+    }).catch(() => {
+      // 儲存失敗不影響本次使用；下次啟動最多回到預設值。
+    });
+  }, [hydrated, modePreference, contrast, cvd, material]);
 
   /** 每次切換的序號；用來忽略被中斷的淡出回呼與延遲中的淡入。 */
   const fadeToken = useRef(0);
@@ -106,12 +191,41 @@ export function ThemeProvider({ children, initialMode }: PropsWithChildren<{ ini
     systemMode,
     setMode,
     toggleMode,
-    followsSystem: mode === systemMode,
+    followsSystem: modePreference === 'system',
     contrast,
     setContrast,
     cvd,
     setCvd,
-  }), [currentTheme, mode, setMode, systemMode, toggleMode, contrast, setContrast, cvd, setCvd]);
+    material,
+    setMaterial,
+    reduceTransparency,
+  }), [
+    currentTheme,
+    mode,
+    setMode,
+    systemMode,
+    toggleMode,
+    modePreference,
+    contrast,
+    setContrast,
+    cvd,
+    setCvd,
+    material,
+    setMaterial,
+    reduceTransparency,
+  ]);
+
+  // 偏好讀完前只畫一層與目前系統相符的底色；避免先閃一次預設主題。
+  if (!hydrated) {
+    return (
+      <View
+        style={{
+          flex: 1,
+          backgroundColor: resolveTheme({ mode: initialMode ?? initialSystemMode }).color.surfaceAlt,
+        }}
+      />
+    );
+  }
 
   return (
     <ThemeContext.Provider value={value}>

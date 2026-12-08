@@ -52,16 +52,20 @@ export function CurrentWeatherCard({
   const [contentWidth, setContentWidth] = useState(0);
   // 窄螢幕（375 以下）把圖示縮小，避免 3 位數溫度與長狀態文字互相擠壓。
   const iconSize = contentWidth > 0 && contentWidth < 310 ? 76 : 96;
+  // 玻璃材質已自帶頂部高光；再疊原本的實色漸層會把透明度蓋掉。
+  const isGlass = theme.material !== 'classic';
 
   return (
-    <Surface elevation="e2" radius="card" padding="xl">
-      <LinearGradient
-        pointerEvents="none"
-        colors={[theme.color.brandSoft, theme.color.surface]}
-        start={{ x: 0.5, y: 0 }}
-        end={{ x: 0.5, y: 1 }}
-        style={{ position: 'absolute', top: 0, left: 0, right: 0, height: '60%' }}
-      />
+    <Surface material={isGlass ? 'glass' : 'solid'} elevation="e2" radius="card" padding="xl">
+      {isGlass ? null : (
+        <LinearGradient
+          pointerEvents="none"
+          colors={[theme.color.brandSoft, theme.color.surface]}
+          start={{ x: 0.5, y: 0 }}
+          end={{ x: 0.5, y: 1 }}
+          style={{ position: 'absolute', top: 0, left: 0, right: 0, height: '60%' }}
+        />
+      )}
 
       <View
         onLayout={(event) => setContentWidth(event.nativeEvent.layout.width)}

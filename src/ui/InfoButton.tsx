@@ -1,13 +1,6 @@
-import Svg, { Path } from 'react-native-svg';
 import { useTheme } from '@/theme/ThemeProvider';
 import { IconButton } from './IconButton';
-
-/**
- * Remix Icon 的 `error-warning-fill`（Apache-2.0）。
- * 原始圖示中間是驚嘆號；這裡旋轉 180°，把「!」轉成資訊用的「i」。
- */
-const INFO_ICON_PATH =
-  'M12 22C6.47715 22 2 17.5228 2 12C2 6.47715 6.47715 2 12 2C17.5228 2 22 6.47715 22 12C22 17.5228 17.5228 22 12 22ZM11 15V17H13V15H11ZM11 7V13H13V7H11Z';
+import { RemixIcon } from './icons';
 
 export interface InfoButtonProps {
   accessibilityLabel: string;
@@ -24,13 +17,7 @@ export function InfoButton({ accessibilityLabel, onPress, size = 32 }: InfoButto
   const theme = useTheme();
   return (
     <IconButton accessibilityLabel={accessibilityLabel} onPress={onPress} size={size}>
-      <Svg width={20} height={20} viewBox="0 0 24 24" accessible={false}>
-        <Path
-          d={INFO_ICON_PATH}
-          fill={theme.color.textMuted}
-          transform="rotate(180 12 12)"
-        />
-      </Svg>
+      <RemixIcon name="information-fill" size={20} color={theme.color.textMuted} />
     </IconButton>
   );
 }

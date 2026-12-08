@@ -64,7 +64,9 @@ export function ToggleSwitch({
           width: THUMB_SIZE,
           height: THUMB_SIZE,
           borderRadius: theme.radius.pill,
-          backgroundColor: theme.color.textPrimary,
+          // 開啟時軌道是 brand 實心，圓點必須用 onBrand 才能維持 ≥3:1；
+          // 關閉時軌道是 surfaceSunken，用 textPrimary 仍有高對比。
+          backgroundColor: value ? theme.color.onBrand : theme.color.textPrimary,
           boxShadow: theme.shadow.e1,
           transform: [{ translateX: offset }],
         }}

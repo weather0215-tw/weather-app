@@ -1,9 +1,7 @@
 import { router } from 'expo-router';
 import { Pressable, View } from 'react-native';
-import Svg, { Path } from 'react-native-svg';
 import { useTheme } from '@/theme/ThemeProvider';
-import { IconButton, Text } from '@/ui';
-import { headerIconPaths } from './icons';
+import { IconButton, RemixIcon, Text } from '@/ui';
 
 export interface AppHeaderProps {
   /** 目前地點，例如「臺中市 北區」。 */
@@ -42,9 +40,7 @@ export function AppHeader({ location, onPressLocation, onPressSettings }: AppHea
         })}
       >
         <Text variant="h3" numberOfLines={1} style={{ flexShrink: 1 }}>{location}</Text>
-        <Svg width={22} height={22} viewBox="0 0 24 24" fill={theme.color.textTertiary}>
-          <Path d={headerIconPaths.chevronDown} />
-        </Svg>
+        <RemixIcon name="arrow-drop-down-line" size={22} color={theme.color.textTertiary} />
       </Pressable>
 
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: theme.space.xxs }}>
@@ -52,15 +48,11 @@ export function AppHeader({ location, onPressLocation, onPressSettings }: AppHea
           accessibilityLabel="開啟數位防災卡"
           onPress={() => router.push({ pathname: '/disaster-card', params: { location } })}
         >
-          <Svg width={22} height={22} viewBox="0 0 24 24" fill={theme.color.textSecondary}>
-            <Path d={headerIconPaths.disasterCard} />
-          </Svg>
+          <RemixIcon name="id-card-line" size={22} color={theme.color.textSecondary} />
         </IconButton>
 
         <IconButton accessibilityLabel="開啟設定" onPress={onPressSettings}>
-          <Svg width={22} height={22} viewBox="0 0 24 24" fill={theme.color.textSecondary}>
-            <Path d={headerIconPaths.settings} />
-          </Svg>
+          <RemixIcon name="menu-line" size={22} color={theme.color.textSecondary} />
         </IconButton>
       </View>
     </View>

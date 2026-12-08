@@ -218,7 +218,7 @@ export default function WeatherHomeScreen() {
             </Surface>
           )}
 
-          <SectionHeader title="逐時預報" subtitle="點選其他小時，查看該時段詳細預報" />
+          <SectionHeader title="逐時預報" />
           {isLoading ? <HourlySkeleton /> : scenario.hourly.length === 0 ? (
             <Surface elevation="e1" padding="lg">
               <StateMessage variant="empty" title="暫無逐時資料" />

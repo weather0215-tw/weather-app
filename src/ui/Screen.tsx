@@ -1,5 +1,6 @@
 import type { PropsWithChildren, ReactNode } from 'react';
 import { ScrollView, View } from 'react-native';
+import { LinearGradient } from 'expo-linear-gradient';
 import { SafeAreaView, type Edge } from 'react-native-safe-area-context';
 import { useTheme } from '@/theme/ThemeProvider';
 
@@ -35,6 +36,8 @@ export function Screen({
   const padding = padded ? theme.space.lg : 0;
   const column = { width: '100%', maxWidth: MAX_CONTENT_WIDTH, alignSelf: 'center' } as const;
   const bottomSpace = theme.space.xxxl * (footer ? 4 : 3);
+  // 玻璃主題要讓淡漸層透到內容層；內容安全區必須改為透明，否則會整片蓋掉。
+  const glassBackdrop = theme.material !== 'classic';
 
   // Header 與 tab bar 同底色（surface）：安全區、整條 bar 與分隔線都吃滿版寬。
   const headerEdges = edges.filter((edge) => edge === 'top');
@@ -42,6 +45,19 @@ export function Screen({
 
   return (
     <View style={{ flex: 1, backgroundColor }}>
+      {/*
+        玻璃材質需要一點「背後有東西」的暗示，否則 94% 白表面看起來只是普通卡片。
+        只在玻璃主題下鋪一層很淡的品牌漸層；經典主題完全不受影響。
+      */}
+      {glassBackdrop ? (
+        <LinearGradient
+          pointerEvents="none"
+          colors={[theme.color.brandSoft, backgroundColor]}
+          start={{ x: 0.5, y: 0 }}
+          end={{ x: 0.5, y: 1 }}
+          style={{ position: 'absolute', top: 0, left: 0, right: 0, height: 320 }}
+        />
+      ) : null}
       {header ? (
         <SafeAreaView
           edges={headerEdges}
@@ -54,7 +70,10 @@ export function Screen({
           <View style={[column, { paddingHorizontal: padding }]}>{header}</View>
         </SafeAreaView>
       ) : null}
-      <SafeAreaView edges={contentEdges} style={{ flex: 1, backgroundColor }}>
+      <SafeAreaView
+        edges={contentEdges}
+        style={{ flex: 1, backgroundColor: glassBackdrop ? 'transparent' : backgroundColor }}
+      >
         {scroll ? (
           <ScrollView
             showsVerticalScrollIndicator={false}

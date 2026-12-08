@@ -17,10 +17,13 @@
     "check:contrast": "node --no-warnings scripts/check-contrast.mjs",
     "check:cvd": "node --no-warnings scripts/check-cvd.mjs",
     "check:colors": "node --no-warnings scripts/check-contrast.mjs && node --no-warnings scripts/check-cvd.mjs",
-    "gen:colors": "node --no-warnings scripts/gen-color-swatches.mjs"
+    "gen:colors": "node --no-warnings scripts/gen-color-swatches.mjs",
+    "gen:grain": "node --no-warnings scripts/gen-grain-tile.mjs",
+    "gen:icons": "node --no-warnings scripts/gen-icons.mjs"
   },
   "dependencies": {
     "@react-native-async-storage/async-storage": "2.2.0",
+    "bootstrap-icons": "1.13.2",
     "expo": "~58.0.26",
     "expo-camera": "~58.0.14",
     "expo-constants": "~58.0.16",
@@ -37,7 +40,8 @@
     "react-native-safe-area-context": "~5.11.1",
     "react-native-screens": "~4.30.1",
     "react-native-svg": "15.16.0",
-    "react-native-web": "^0.21.4"
+    "react-native-web": "^0.21.4",
+    "remixicon": "4.9.1"
   },
   "devDependencies": {
     "@types/react": "~19.3.0",

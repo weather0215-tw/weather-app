@@ -12,6 +12,17 @@ import type { TextStyle } from 'react-native';
 export type ThemeMode = 'light' | 'dark';
 
 /**
+ * 介面材質：白話是「卡片表面要不要額外做質感」。
+ * - classic（預設）：目前的實色表面，所有對比階都適用。
+ * - glass：半透明、細邊框與頂部高光；需要背景有淡色層才看得出來。
+ * - glass-grain：glass 再加上低透明度顆粒，模擬霧面材質。
+ *
+ * 材質是「選配」而不是預設：第一次載入一律 classic，使用者到設定頁
+ * 才會切換。最高對比階與系統「減少透明度」會自動退回 classic。
+ */
+export type MaterialStyle = 'classic' | 'glass' | 'glass-grain';
+
+/**
  * 對比階（Contrast tier）：白話是「文字與背景的亮度差要多大」。
  * - low（標準）：符合 WCAG AA 的最低要求，降低眩光。
  * - medium（增強，預設）：內文拉到 AA+（≥7:1），一般閱讀最舒服。
@@ -29,6 +40,29 @@ export interface ThemeSelection {
   mode: ThemeMode;
   contrast: ContrastTier;
   cvd: CvdType;
+  material: MaterialStyle;
+}
+
+/**
+ * 玻璃材質的視覺 token。
+ *
+ * 透明度刻意偏高（淺色 0.94、深色 0.90），讓 textTertiary 疊在
+ * brandSoft／surfaceAlt 等允許的背景上仍能達到 4.5:1；不可直接
+ * 把玻璃放在高飽和色塊上，否則對比會失效。
+ */
+export interface GlassTokens {
+  /** 一般卡片表面。 */
+  surface: string;
+  /** 浮層（BottomSheet）表面，比一般卡片再亮一階。 */
+  surfaceRaised: string;
+  /** 上／左側的亮邊。 */
+  border: string;
+  /** 下／右側的暗邊，讓玻璃在淺色背景上仍有輪廓。 */
+  borderEdge: string;
+  /** 頂部高光漸層的起始色。 */
+  highlight: string;
+  /** 顆粒疊層的不透明度；0 表示不顯示。 */
+  grainOpacity: number;
 }
 
 /** 氣象署 10 級震度色階（0～7）。 */
@@ -43,12 +77,16 @@ export interface SeismicIntensityStyle {
 export const seismicIntensity: Record<SeismicIntensityLevel, SeismicIntensityStyle> = {
   '0': { bg: '#374151', fg: '#FFFFFF', name: '無感' },
   '1': { bg: '#315F7D', fg: '#FFFFFF', name: '微震' },
-  '2': { bg: '#4C9BC1', fg: '#FFFFFF', name: '輕震' },
-  '3': { bg: '#82C98B', fg: '#FFFFFF', name: '弱震' },
+  // 淺藍底改用深字：白字只有 3.10:1，深字可達 4.71:1。
+  '2': { bg: '#4C9BC1', fg: '#1E293B', name: '輕震' },
+  // 淺綠底白字只有 1.97:1，改深字後 7.44:1。
+  '3': { bg: '#82C98B', fg: '#1E293B', name: '弱震' },
   '4': { bg: '#F3DE68', fg: '#1E293B', name: '中震' },
   '5-': { bg: '#F4B942', fg: '#1E293B', name: '強震' },
-  '5+': { bg: '#ED762F', fg: '#FFFFFF', name: '強震' },
-  '6-': { bg: '#D9413A', fg: '#FFFFFF', name: '烈震' },
+  // 橘底白字只有 2.90:1，改深字後 5.04:1。
+  '5+': { bg: '#ED762F', fg: '#1E293B', name: '強震' },
+  // 底色由 #D9413A 微調為 #D63C35，讓白字從 4.40:1 提升到 4.61:1。
+  '6-': { bg: '#D63C35', fg: '#FFFFFF', name: '烈震' },
   '6+': { bg: '#8F2925', fg: '#FFFFFF', name: '烈震' },
   '7': { bg: '#B51E68', fg: '#FFFFFF', name: '劇震' },
 };
@@ -132,7 +170,10 @@ export interface Theme {
   mode: ThemeMode;
   contrast: ContrastTier;
   cvd: CvdType;
+  /** 實際生效的材質；最高對比或減少透明度時會是 classic。 */
+  material: MaterialStyle;
   color: ThemeColors;
+  glass: GlassTokens;
   space: {
     xxs: number;
     xs: number;
@@ -252,11 +293,11 @@ const lightColors: ThemeColors = {
   warningSoft: '#FEF3C7',
   dangerSoft: '#FEE2E2',
 
-  severityAdvisory: '#B45309',
+  severityAdvisory: '#A16207',
   severityWarning: '#C2410C',
-  severitySevere: '#C21818',
-  severityExtreme: '#991B1B',
-  severityAdvisorySoft: '#FEF3C7',
+  severitySevere: '#B91C1C',
+  severityExtreme: '#7F1D1D',
+  severityAdvisorySoft: '#FFFBEB',
   severityWarningSoft: '#FFEDD5',
   severitySevereSoft: '#FEE2E2',
   severityExtremeSoft: '#FECACA',
@@ -316,7 +357,7 @@ const darkColors: ThemeColors = {
 
   severityAdvisory: '#FFD166',
   severityWarning: '#FFB07A',
-  severitySevere: '#FF8F8F',
+  severitySevere: '#FF9A9A',
   severityExtreme: '#FF6B6B',
   severityAdvisorySoft: '#2A2412',
   severityWarningSoft: '#2B1B0E',
@@ -345,6 +386,29 @@ const darkColors: ThemeColors = {
 
   overlay: 'rgba(3,8,18,0.66)',
   shadow: 'rgba(0,0,0,0.60)',
+};
+
+/**
+ * 玻璃材質的實際數值。淺色 0.94 是對比護欄的上限：
+ * 疊在 brandSoft 上 textTertiary 仍有 >5:1，疊在較深的品牌藍上約 4.7:1。
+ * 深色模式文字較亮，0.90 已足夠安全。
+ */
+const lightGlass: GlassTokens = {
+  surface: 'rgba(255, 255, 255, 0.94)',
+  surfaceRaised: 'rgba(255, 255, 255, 0.95)',
+  border: 'rgba(255, 255, 255, 0.72)',
+  borderEdge: 'rgba(15, 23, 42, 0.10)',
+  highlight: 'rgba(255, 255, 255, 0.42)',
+  grainOpacity: 0.035,
+};
+
+const darkGlass: GlassTokens = {
+  surface: 'rgba(27, 38, 57, 0.90)',
+  surfaceRaised: 'rgba(32, 43, 64, 0.92)',
+  border: 'rgba(255, 255, 255, 0.14)',
+  borderEdge: 'rgba(0, 0, 0, 0.35)',
+  highlight: 'rgba(255, 255, 255, 0.10)',
+  grainOpacity: 0.05,
 };
 
 const shadows: Record<ThemeMode, Theme['shadow']> = {
@@ -436,23 +500,97 @@ const contrastLadders: Record<ThemeMode, Record<ContrastTier, TextLadder>> = {
   },
 };
 
-type CvdSemantic = Pick<ThemeColors, 'success' | 'warning' | 'danger' | 'tempHigh' | 'tempLow'>;
+type CvdSemantic = Pick<
+  ThemeColors,
+  | 'success'
+  | 'warning'
+  | 'danger'
+  | 'tempHigh'
+  | 'tempLow'
+  | 'severityAdvisory'
+  | 'severityWarning'
+  | 'severitySevere'
+  | 'severityExtreme'
+>;
 
 /**
  * 八組語意覆寫（2 模式 × 4 型）：只換有「意義」的顏色。
  * 中性色、表面、文字完全不動，所以三階對比在任何色覺型別都成立。
  * C 型直接使用基礎盤，不另外覆寫。
+ *
+ * 災時嚴重度四階也在此重映射：每個色階都以「相鄰階 ΔE00 ≥ 10」驗證，
+ * 文字標籤（注意／警戒／嚴重／極嚴重）仍是主要線索，顏色只做輔助。
  */
 const cvdSemantics: Record<ThemeMode, Record<Exclude<CvdType, 'C'>, CvdSemantic>> = {
   light: {
-    P: { success: '#1D4ED8', warning: '#96610A', danger: '#B01E48', tempHigh: '#C2410C', tempLow: '#1D4ED8' },
-    D: { success: '#0F766E', warning: '#96610A', danger: '#5A1616', tempHigh: '#C2410C', tempLow: '#0F766E' },
-    T: { success: '#15803D', warning: '#B45309', danger: '#6B21A8', tempHigh: '#C2410C', tempLow: '#15803D' },
+    P: {
+      success: '#1D4ED8',
+      warning: '#96610A',
+      danger: '#B01E48',
+      tempHigh: '#C2410C',
+      tempLow: '#1D4ED8',
+      severityAdvisory: '#8A6100',
+      severityWarning: '#A93226',
+      severitySevere: '#6C3483',
+      severityExtreme: '#3B0A0A',
+    },
+    D: {
+      success: '#0F766E',
+      warning: '#96610A',
+      danger: '#5A1616',
+      tempHigh: '#C2410C',
+      tempLow: '#0F766E',
+      severityAdvisory: '#8A6100',
+      severityWarning: '#B01E48',
+      severitySevere: '#6B21A8',
+      severityExtreme: '#3B0A0A',
+    },
+    T: {
+      success: '#15803D',
+      warning: '#B45309',
+      danger: '#6B21A8',
+      tempHigh: '#C2410C',
+      tempLow: '#15803D',
+      severityAdvisory: '#8A6100',
+      severityWarning: '#A93226',
+      severitySevere: '#6C3483',
+      severityExtreme: '#3B0A0A',
+    },
   },
   dark: {
-    P: { success: '#67D4F5', warning: '#FFD166', danger: '#FF5773', tempHigh: '#FFC65C', tempLow: '#7BAEFF' },
-    D: { success: '#4FD1C5', warning: '#FFD166', danger: '#EA6C81', tempHigh: '#FFB07A', tempLow: '#7BAEFF' },
-    T: { success: '#7BD88F', warning: '#FFB86B', danger: '#FF5F48', tempHigh: '#FFB86B', tempLow: '#7BD88F' },
+    P: {
+      success: '#67D4F5',
+      warning: '#FFD166',
+      danger: '#FF5773',
+      tempHigh: '#FFC65C',
+      tempLow: '#7BAEFF',
+      severityAdvisory: '#FDE68A',
+      severityWarning: '#F59E0B',
+      severitySevere: '#F472B6',
+      severityExtreme: '#FF9A9A',
+    },
+    D: {
+      success: '#4FD1C5',
+      warning: '#FFD166',
+      danger: '#EA6C81',
+      tempHigh: '#FFB07A',
+      tempLow: '#7BAEFF',
+      severityAdvisory: '#FDE68A',
+      severityWarning: '#F59E0B',
+      severitySevere: '#F472B6',
+      severityExtreme: '#FF9A9A',
+    },
+    T: {
+      success: '#7BD88F',
+      warning: '#FFB86B',
+      danger: '#FF5F48',
+      tempHigh: '#FFB86B',
+      tempLow: '#7BD88F',
+      severityAdvisory: '#FEF08A',
+      severityWarning: '#FBBF24',
+      severitySevere: '#FB7185',
+      severityExtreme: '#FFB3B3',
+    },
   },
 };
 
@@ -481,7 +619,9 @@ const cvdAqi: Record<ThemeMode, Record<CvdType, AqiPalette>> = {
     C: { scale: darkColors.aqiScale, text: darkColors.aqiScaleText },
     P: {
       scale: ['#5CE3E3', '#FDE047', '#F59E0B', '#FB7185', '#D8B4FE', '#F472B6'],
-      text: ['#5CE3E3', '#FDE047', '#FDBA74', '#FDBA74', '#D8B4FE', '#F9A8D4'],
+      // 第 3 階（對所有族群不健康）不可與第 2 階共用 #FDBA74；
+      // 改用與主色 #FB7185 對應的粉紅文字，對淡底 8.43:1。
+      text: ['#5CE3E3', '#FDE047', '#FDBA74', '#FDA4AF', '#D8B4FE', '#F9A8D4'],
     },
     D: {
       scale: ['#5CE3C0', '#FDE047', '#FB923C', '#EC4899', '#C4B5FD', '#F43F5E'],
@@ -498,16 +638,25 @@ const cvdAqi: Record<ThemeMode, Record<CvdType, AqiPalette>> = {
  * 解析主題：白話是「依三個開關挑出最後要用的那一組顏色」。
  * 元件仍然只呼叫 `useTheme()`，不需要知道自己拿到哪一階哪一型。
  */
-export function resolveTheme({ mode, contrast = 'medium', cvd = 'C' }: Partial<ThemeSelection> & { mode: ThemeMode }): Theme {
+export function resolveTheme({
+  mode,
+  contrast = 'medium',
+  cvd = 'C',
+  material = 'classic',
+  reduceTransparency = false,
+}: Partial<ThemeSelection> & { mode: ThemeMode; reduceTransparency?: boolean }): Theme {
   const base = mode === 'light' ? lightColors : darkColors;
   const ladder = contrastLadders[mode][contrast];
   const semantic = cvd === 'C' ? null : cvdSemantics[mode][cvd];
   const aqi = cvdAqi[mode][cvd];
+  // 材質是加分效果，不能反過來削弱可讀性：最高對比與系統減少透明度一律用實色。
+  const effectiveMaterial = reduceTransparency || contrast === 'high' ? 'classic' : material;
 
   return {
     mode,
     contrast,
     cvd,
+    material: effectiveMaterial,
     color: {
       ...base,
       ...ladder,
@@ -515,6 +664,7 @@ export function resolveTheme({ mode, contrast = 'medium', cvd = 'C' }: Partial<T
       aqiScale: aqi.scale,
       aqiScaleText: aqi.text,
     },
+    glass: mode === 'light' ? lightGlass : darkGlass,
     space,
     radius,
     typography,

@@ -1,9 +1,15 @@
-import type { ColorValue } from 'react-native';
-import Svg, { Circle, Path } from 'react-native-svg';
+import { View, type ColorValue } from 'react-native';
 import { useTheme } from '@/theme/ThemeProvider';
-import { tabIconPaths } from './icons';
+import { RemixIcon, type RemixIconName } from '@/ui';
 
 export type TabIconName = 'weather' | 'observation' | 'life' | 'disaster';
+
+const TAB_ICONS: Record<TabIconName, RemixIconName> = {
+  weather: 'sun-fill',
+  observation: 'eye-fill',
+  life: 'leaf-fill',
+  disaster: 'shield-star-fill',
+};
 
 export interface TabIconProps {
   name: TabIconName;
@@ -16,18 +22,24 @@ export interface TabIconProps {
 export function TabIcon({ name, color, size = 22, dot = false }: TabIconProps) {
   const theme = useTheme();
   return (
-    <Svg width={size} height={size} viewBox="0 0 24 24" fill={color}>
-      <Path d={tabIconPaths[name]} />
+    <View style={{ width: size, height: size }}>
+      <RemixIcon name={TAB_ICONS[name]} size={size} color={color} />
       {dot ? (
-        <Circle
-          cx="19.5"
-          cy="4.5"
-          r="2.5"
-          fill={theme.color.warning}
-          stroke={theme.color.surface}
-          strokeWidth="1.5"
+        <View
+          pointerEvents="none"
+          style={{
+            position: 'absolute',
+            top: -1,
+            right: -1,
+            width: 6,
+            height: 6,
+            borderRadius: 3,
+            backgroundColor: theme.color.warning,
+            borderWidth: 1,
+            borderColor: theme.color.surface,
+          }}
         />
       ) : null}
-    </Svg>
+    </View>
   );
 }

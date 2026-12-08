@@ -1,7 +1,7 @@
 import { useState, type ReactNode } from 'react';
 import { Pressable, View } from 'react-native';
-import Svg, { Path } from 'react-native-svg';
 import { useTheme } from '@/theme/ThemeProvider';
+import { RemixIcon } from './icons';
 import { Text } from './Text';
 
 export interface AccordionItem {
@@ -18,8 +18,6 @@ export interface AccordionProps {
   /** 預設同時只開一項（docs §S7）。 */
   allowMultiple?: boolean;
 }
-
-const CHEVRON_PATH = 'M8.59 16.59 13.17 12 8.59 7.41 10 6l6 6-6 6-1.41-1.41Z';
 
 /** 防災指南與設定共用；展開狀態以 accessibilityState 表達，不只用顏色。 */
 export function Accordion({ items, defaultOpenId, allowMultiple = false }: AccordionProps) {
@@ -67,9 +65,7 @@ export function Accordion({ items, defaultOpenId, allowMultiple = false }: Accor
                 ) : null}
               </View>
               <View style={{ transform: [{ rotate: expanded ? '90deg' : '0deg' }] }}>
-                <Svg width={20} height={20} viewBox="0 0 24 24" fill={theme.color.textMuted}>
-                  <Path d={CHEVRON_PATH} />
-                </Svg>
+                <RemixIcon name="arrow-right-s-line" size={20} color={theme.color.textMuted} />
               </View>
             </Pressable>
             {expanded ? (

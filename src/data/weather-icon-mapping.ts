@@ -69,10 +69,14 @@ export const weatherIllustrationSources = {
   wind: require('../../assets/weather-icons/static/wind.svg'),
 } satisfies Record<WeatherIllustrationIconName, unknown>;
 
-/** 圖示名稱 → 白話天氣描述（逐時詳情卡用）。 */
-const weatherIllustrationLabels: Record<WeatherIllustrationIconName, string> = {
-  'clear-day': '晴朗',
-  'clear-night': '晴朗',
+/**
+ * 圖示 → 中文天氣描述，只給螢幕閱讀器使用，不會顯示在畫面上。
+ * 當資料來源只有 icon、沒有 status 文字時（例如一週、逐時預報），
+ * 用這份對照把天氣狀況補進 accessibilityLabel。
+ */
+const weatherConditionLabels: Partial<Record<AppWeatherIconName, string>> = {
+  'clear-day': '晴',
+  'clear-night': '晴',
   cloudy: '多雲',
   'cloudy-1-day': '晴時多雲',
   'cloudy-1-night': '晴時多雲',
@@ -81,12 +85,12 @@ const weatherIllustrationLabels: Record<WeatherIllustrationIconName, string> = {
   'cloudy-3-day': '多雲時陰',
   'cloudy-3-night': '多雲時陰',
   dust: '沙塵',
-  fog: '有霧',
-  'fog-day': '有霧',
-  'fog-night': '有霧',
-  frost: '結霜',
-  'frost-day': '結霜',
-  'frost-night': '結霜',
+  fog: '霧',
+  'fog-day': '霧',
+  'fog-night': '霧',
+  frost: '霜',
+  'frost-day': '霜',
+  'frost-night': '霜',
   hail: '冰雹',
   haze: '霾',
   'haze-day': '霾',
@@ -96,27 +100,27 @@ const weatherIllustrationLabels: Record<WeatherIllustrationIconName, string> = {
   'isolated-thunderstorms-day': '局部雷雨',
   'isolated-thunderstorms-night': '局部雷雨',
   'rain-and-sleet-mix': '雨夾雪',
-  'rain-and-snow-mix': '雨雪混合',
-  'rainy-1': '小雨',
-  'rainy-1-day': '小雨',
-  'rainy-1-night': '小雨',
+  'rain-and-snow-mix': '雨夾雪',
+  'rainy-1': '短暫雨',
+  'rainy-1-day': '短暫雨',
+  'rainy-1-night': '短暫雨',
   'rainy-2': '陣雨',
   'rainy-2-day': '陣雨',
   'rainy-2-night': '陣雨',
   'rainy-3': '大雨',
   'rainy-3-day': '大雨',
   'rainy-3-night': '大雨',
-  'scattered-thunderstorms': '多雲雷雨',
-  'scattered-thunderstorms-day': '多雲雷雨',
-  'scattered-thunderstorms-night': '多雲雷雨',
-  'severe-thunderstorm': '劇烈雷雨',
+  'scattered-thunderstorms': '雷雨',
+  'scattered-thunderstorms-day': '雷雨',
+  'scattered-thunderstorms-night': '雷雨',
+  'severe-thunderstorm': '強雷雨',
   'snow-and-sleet-mix': '雨夾雪',
   'snowy-1': '小雪',
   'snowy-1-day': '小雪',
   'snowy-1-night': '小雪',
-  'snowy-2': '有雪',
-  'snowy-2-day': '有雪',
-  'snowy-2-night': '有雪',
+  'snowy-2': '雪',
+  'snowy-2-day': '雪',
+  'snowy-2-night': '雪',
   'snowy-3': '大雪',
   'snowy-3-day': '大雪',
   'snowy-3-night': '大雪',
@@ -124,11 +128,18 @@ const weatherIllustrationLabels: Record<WeatherIllustrationIconName, string> = {
   tornado: '龍捲風',
   'tropical-storm': '颱風',
   wind: '強風',
+  // 少數情況天氣欄位可能直接使用一般天氣圖示名稱。
+  sun: '晴',
+  moon: '晴',
+  cloud: '多雲',
+  'cloud-rain': '雨',
+  umbrella: '雨',
+  droplets: '雨',
 };
 
-/** 取圖示的白話描述；非天氣插畫（生活圖示）回傳通用文字。 */
+/** 取得圖示對應的中文天氣描述；未知圖示回退為「天氣」。 */
 export function resolveWeatherIconLabel(name: AppWeatherIconName): string {
-  return weatherIllustrationLabels[name as WeatherIllustrationIconName] ?? '天氣';
+  return weatherConditionLabels[name] ?? '天氣';
 }
 
 export type WeatherIconPeriod = 'day' | 'night';

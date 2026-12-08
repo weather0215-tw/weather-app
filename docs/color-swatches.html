@@ -46,7 +46,7 @@
   <p class="sub">由 <code>scripts/gen-color-swatches.mjs</code> 從 token 自動產生；請勿手動編輯。</p>
 
   <nav>
-    <a href="#core">核心語意色</a><a href="#tiers">文字對比三階</a><a href="#cvd">色彩輔助</a><a href="#aqi">AQI 六階</a><a href="#severity">災時嚴重度</a>
+    <a href="#core">核心語意色</a><a href="#tiers">文字對比三階</a><a href="#cvd">色彩輔助</a><a href="#aqi">AQI 六階</a><a href="#severity">災時嚴重度</a><a href="#severity-cvd">嚴重度色覺映射</a>
     <a href="#seismic">震度十階</a><a href="#feels">體感溫度</a><a href="#humidity">相對濕度</a>
     <a href="#wind">風速</a><a href="#neutral">缺值</a>
   </nav>
@@ -77,11 +77,11 @@
 <tr><th>successSoft</th><td class="use">良好淡底</td><td class="hex"><i class="sw" style="background:#DCFCE7"></i>#DCFCE7</td><td class="hex"><i class="sw" style="background:#122A24"></i>#122A24</td></tr>
 <tr><th>warningSoft</th><td class="use">注意淡底</td><td class="hex"><i class="sw" style="background:#FEF3C7"></i>#FEF3C7</td><td class="hex"><i class="sw" style="background:#2A2412"></i>#2A2412</td></tr>
 <tr><th>dangerSoft</th><td class="use">危險淡底</td><td class="hex"><i class="sw" style="background:#FEE2E2"></i>#FEE2E2</td><td class="hex"><i class="sw" style="background:#321A20"></i>#321A20</td></tr>
-<tr><th>severityAdvisory</th><td class="use">災時「注意」</td><td class="hex"><i class="sw" style="background:#B45309"></i>#B45309</td><td class="hex"><i class="sw" style="background:#FFD166"></i>#FFD166</td></tr>
+<tr><th>severityAdvisory</th><td class="use">災時「注意」</td><td class="hex"><i class="sw" style="background:#A16207"></i>#A16207</td><td class="hex"><i class="sw" style="background:#FFD166"></i>#FFD166</td></tr>
 <tr><th>severityWarning</th><td class="use">災時「警戒」</td><td class="hex"><i class="sw" style="background:#C2410C"></i>#C2410C</td><td class="hex"><i class="sw" style="background:#FFB07A"></i>#FFB07A</td></tr>
-<tr><th>severitySevere</th><td class="use">災時「嚴重」</td><td class="hex"><i class="sw" style="background:#C21818"></i>#C21818</td><td class="hex"><i class="sw" style="background:#FF8F8F"></i>#FF8F8F</td></tr>
-<tr><th>severityExtreme</th><td class="use">災時「極嚴重」</td><td class="hex"><i class="sw" style="background:#991B1B"></i>#991B1B</td><td class="hex"><i class="sw" style="background:#FF6B6B"></i>#FF6B6B</td></tr>
-<tr><th>severityAdvisorySoft</th><td class="use">注意淡底</td><td class="hex"><i class="sw" style="background:#FEF3C7"></i>#FEF3C7</td><td class="hex"><i class="sw" style="background:#2A2412"></i>#2A2412</td></tr>
+<tr><th>severitySevere</th><td class="use">災時「嚴重」</td><td class="hex"><i class="sw" style="background:#B91C1C"></i>#B91C1C</td><td class="hex"><i class="sw" style="background:#FF9A9A"></i>#FF9A9A</td></tr>
+<tr><th>severityExtreme</th><td class="use">災時「極嚴重」</td><td class="hex"><i class="sw" style="background:#7F1D1D"></i>#7F1D1D</td><td class="hex"><i class="sw" style="background:#FF6B6B"></i>#FF6B6B</td></tr>
+<tr><th>severityAdvisorySoft</th><td class="use">注意淡底</td><td class="hex"><i class="sw" style="background:#FFFBEB"></i>#FFFBEB</td><td class="hex"><i class="sw" style="background:#2A2412"></i>#2A2412</td></tr>
 <tr><th>severityWarningSoft</th><td class="use">警戒淡底</td><td class="hex"><i class="sw" style="background:#FFEDD5"></i>#FFEDD5</td><td class="hex"><i class="sw" style="background:#2B1B0E"></i>#2B1B0E</td></tr>
 <tr><th>severitySevereSoft</th><td class="use">嚴重淡底</td><td class="hex"><i class="sw" style="background:#FEE2E2"></i>#FEE2E2</td><td class="hex"><i class="sw" style="background:#3B1D24"></i>#3B1D24</td></tr>
 <tr><th>severityExtremeSoft</th><td class="use">極嚴重淡底</td><td class="hex"><i class="sw" style="background:#FECACA"></i>#FECACA</td><td class="hex"><i class="sw" style="background:#42151A"></i>#42151A</td></tr>
@@ -179,13 +179,14 @@
   </table></div>
 
   <h2 id="severity">3. 災時嚴重度四階<span class="en">Disaster severity</span><span class="mode">Light ｜ Dark</span></h2>
+  <p class="note">四階相鄰色以 CVD 模擬後 ΔE00 ≥ 10 驗證；文字標籤仍是主要線索。</p>
   <div class="card scroll"><table>
     <thead><tr><th style="width:110px">等級</th><th>Light 預覽</th><th>L 實色</th><th>L 淡底</th><th>Dark 預覽</th><th>D 實色</th><th>D 淡底</th></tr></thead>
     <tbody>
   <tr><th>注意</th>
-    <td><span class="badge" style="background:#FEF3C7;color:#B45309">注意</span></td>
-    <td class="hex"><i class="sw" style="background:#B45309"></i>#B45309</td>
-    <td class="hex"><i class="sw" style="background:#FEF3C7"></i>#FEF3C7</td>
+    <td><span class="badge" style="background:#FFFBEB;color:#A16207">注意</span></td>
+    <td class="hex"><i class="sw" style="background:#A16207"></i>#A16207</td>
+    <td class="hex"><i class="sw" style="background:#FFFBEB"></i>#FFFBEB</td>
     <td><span class="badge" style="background:#2A2412;color:#FFD166">注意</span></td>
     <td class="hex"><i class="sw" style="background:#FFD166"></i>#FFD166</td>
     <td class="hex"><i class="sw" style="background:#2A2412"></i>#2A2412</td>
@@ -199,21 +200,29 @@
     <td class="hex"><i class="sw" style="background:#2B1B0E"></i>#2B1B0E</td>
   </tr>
   <tr><th>嚴重</th>
-    <td><span class="badge" style="background:#FEE2E2;color:#C21818">嚴重</span></td>
-    <td class="hex"><i class="sw" style="background:#C21818"></i>#C21818</td>
+    <td><span class="badge" style="background:#FEE2E2;color:#B91C1C">嚴重</span></td>
+    <td class="hex"><i class="sw" style="background:#B91C1C"></i>#B91C1C</td>
     <td class="hex"><i class="sw" style="background:#FEE2E2"></i>#FEE2E2</td>
-    <td><span class="badge" style="background:#3B1D24;color:#FF8F8F">嚴重</span></td>
-    <td class="hex"><i class="sw" style="background:#FF8F8F"></i>#FF8F8F</td>
+    <td><span class="badge" style="background:#3B1D24;color:#FF9A9A">嚴重</span></td>
+    <td class="hex"><i class="sw" style="background:#FF9A9A"></i>#FF9A9A</td>
     <td class="hex"><i class="sw" style="background:#3B1D24"></i>#3B1D24</td>
   </tr>
   <tr><th>極嚴重</th>
-    <td><span class="badge" style="background:#FECACA;color:#991B1B">極嚴重</span></td>
-    <td class="hex"><i class="sw" style="background:#991B1B"></i>#991B1B</td>
+    <td><span class="badge" style="background:#FECACA;color:#7F1D1D">極嚴重</span></td>
+    <td class="hex"><i class="sw" style="background:#7F1D1D"></i>#7F1D1D</td>
     <td class="hex"><i class="sw" style="background:#FECACA"></i>#FECACA</td>
     <td><span class="badge" style="background:#42151A;color:#FF6B6B">極嚴重</span></td>
     <td class="hex"><i class="sw" style="background:#FF6B6B"></i>#FF6B6B</td>
     <td class="hex"><i class="sw" style="background:#42151A"></i>#42151A</td>
   </tr></tbody>
+  </table></div>
+
+  <h2 id="severity-cvd">3B. 災時嚴重度色覺映射<span class="en">Severity by colour vision</span><span class="mode">C ｜ P ｜ D ｜ T</span></h2>
+  <p class="note">切換色彩輔助時，嚴重度四階會一起重映射；相鄰階以 Machado 2009 模擬後 ΔE00 ≥ 10 驗證。</p>
+  <div class="card scroll"><table>
+    <thead><tr><th rowspan="2" style="width:180px">等級</th><th colspan="4">Light</th><th colspan="4">Dark</th></tr>
+    <tr><th>一般 C</th><th>紅弱 P</th><th>綠弱 D</th><th>藍弱 T</th><th>一般 C</th><th>紅弱 P</th><th>綠弱 D</th><th>藍弱 T</th></tr></thead>
+    <tbody><tr><th>注意<br><span class="use">severityAdvisory</span></th><td class="hex"><i class="sw" style="background:#A16207"></i>#A16207</td><td class="hex"><i class="sw" style="background:#8A6100"></i>#8A6100</td><td class="hex"><i class="sw" style="background:#8A6100"></i>#8A6100</td><td class="hex"><i class="sw" style="background:#8A6100"></i>#8A6100</td><td class="hex"><i class="sw" style="background:#FFD166"></i>#FFD166</td><td class="hex"><i class="sw" style="background:#FDE68A"></i>#FDE68A</td><td class="hex"><i class="sw" style="background:#FDE68A"></i>#FDE68A</td><td class="hex"><i class="sw" style="background:#FEF08A"></i>#FEF08A</td></tr><tr><th>警戒<br><span class="use">severityWarning</span></th><td class="hex"><i class="sw" style="background:#C2410C"></i>#C2410C</td><td class="hex"><i class="sw" style="background:#A93226"></i>#A93226</td><td class="hex"><i class="sw" style="background:#B01E48"></i>#B01E48</td><td class="hex"><i class="sw" style="background:#A93226"></i>#A93226</td><td class="hex"><i class="sw" style="background:#FFB07A"></i>#FFB07A</td><td class="hex"><i class="sw" style="background:#F59E0B"></i>#F59E0B</td><td class="hex"><i class="sw" style="background:#F59E0B"></i>#F59E0B</td><td class="hex"><i class="sw" style="background:#FBBF24"></i>#FBBF24</td></tr><tr><th>嚴重<br><span class="use">severitySevere</span></th><td class="hex"><i class="sw" style="background:#B91C1C"></i>#B91C1C</td><td class="hex"><i class="sw" style="background:#6C3483"></i>#6C3483</td><td class="hex"><i class="sw" style="background:#6B21A8"></i>#6B21A8</td><td class="hex"><i class="sw" style="background:#6C3483"></i>#6C3483</td><td class="hex"><i class="sw" style="background:#FF9A9A"></i>#FF9A9A</td><td class="hex"><i class="sw" style="background:#F472B6"></i>#F472B6</td><td class="hex"><i class="sw" style="background:#F472B6"></i>#F472B6</td><td class="hex"><i class="sw" style="background:#FB7185"></i>#FB7185</td></tr><tr><th>極嚴重<br><span class="use">severityExtreme</span></th><td class="hex"><i class="sw" style="background:#7F1D1D"></i>#7F1D1D</td><td class="hex"><i class="sw" style="background:#3B0A0A"></i>#3B0A0A</td><td class="hex"><i class="sw" style="background:#3B0A0A"></i>#3B0A0A</td><td class="hex"><i class="sw" style="background:#3B0A0A"></i>#3B0A0A</td><td class="hex"><i class="sw" style="background:#FF6B6B"></i>#FF6B6B</td><td class="hex"><i class="sw" style="background:#FF9A9A"></i>#FF9A9A</td><td class="hex"><i class="sw" style="background:#FF9A9A"></i>#FF9A9A</td><td class="hex"><i class="sw" style="background:#FFB3B3"></i>#FFB3B3</td></tr></tbody>
   </table></div>
 
   <h2 id="seismic">4. 震度十階<span class="en">Seismic intensity</span><span class="mode">不分模式（固定）</span></h2>
@@ -224,20 +233,20 @@
   <td><span class="badge" style="background:#374151;color:#FFFFFF">無感</span></td></tr>
   <tr><th>1</th><td>微震</td><td class="hex"><i class="sw" style="background:#315F7D"></i>#315F7D</td><td class="hex"><i class="sw" style="background:#FFFFFF"></i>#FFFFFF</td>
   <td><span class="badge" style="background:#315F7D;color:#FFFFFF">微震</span></td></tr>
-  <tr><th>2</th><td>輕震</td><td class="hex"><i class="sw" style="background:#4C9BC1"></i>#4C9BC1</td><td class="hex"><i class="sw" style="background:#FFFFFF"></i>#FFFFFF</td>
-  <td><span class="badge" style="background:#4C9BC1;color:#FFFFFF">輕震</span></td></tr>
-  <tr><th>3</th><td>弱震</td><td class="hex"><i class="sw" style="background:#82C98B"></i>#82C98B</td><td class="hex"><i class="sw" style="background:#FFFFFF"></i>#FFFFFF</td>
-  <td><span class="badge" style="background:#82C98B;color:#FFFFFF">弱震</span></td></tr>
+  <tr><th>2</th><td>輕震</td><td class="hex"><i class="sw" style="background:#4C9BC1"></i>#4C9BC1</td><td class="hex"><i class="sw" style="background:#1E293B"></i>#1E293B</td>
+  <td><span class="badge" style="background:#4C9BC1;color:#1E293B">輕震</span></td></tr>
+  <tr><th>3</th><td>弱震</td><td class="hex"><i class="sw" style="background:#82C98B"></i>#82C98B</td><td class="hex"><i class="sw" style="background:#1E293B"></i>#1E293B</td>
+  <td><span class="badge" style="background:#82C98B;color:#1E293B">弱震</span></td></tr>
   <tr><th>4</th><td>中震</td><td class="hex"><i class="sw" style="background:#F3DE68"></i>#F3DE68</td><td class="hex"><i class="sw" style="background:#1E293B"></i>#1E293B</td>
   <td><span class="badge" style="background:#F3DE68;color:#1E293B">中震</span></td></tr>
   <tr><th>7</th><td>劇震</td><td class="hex"><i class="sw" style="background:#B51E68"></i>#B51E68</td><td class="hex"><i class="sw" style="background:#FFFFFF"></i>#FFFFFF</td>
   <td><span class="badge" style="background:#B51E68;color:#FFFFFF">劇震</span></td></tr>
   <tr><th>5-</th><td>強震</td><td class="hex"><i class="sw" style="background:#F4B942"></i>#F4B942</td><td class="hex"><i class="sw" style="background:#1E293B"></i>#1E293B</td>
   <td><span class="badge" style="background:#F4B942;color:#1E293B">強震</span></td></tr>
-  <tr><th>5+</th><td>強震</td><td class="hex"><i class="sw" style="background:#ED762F"></i>#ED762F</td><td class="hex"><i class="sw" style="background:#FFFFFF"></i>#FFFFFF</td>
-  <td><span class="badge" style="background:#ED762F;color:#FFFFFF">強震</span></td></tr>
-  <tr><th>6-</th><td>烈震</td><td class="hex"><i class="sw" style="background:#D9413A"></i>#D9413A</td><td class="hex"><i class="sw" style="background:#FFFFFF"></i>#FFFFFF</td>
-  <td><span class="badge" style="background:#D9413A;color:#FFFFFF">烈震</span></td></tr>
+  <tr><th>5+</th><td>強震</td><td class="hex"><i class="sw" style="background:#ED762F"></i>#ED762F</td><td class="hex"><i class="sw" style="background:#1E293B"></i>#1E293B</td>
+  <td><span class="badge" style="background:#ED762F;color:#1E293B">強震</span></td></tr>
+  <tr><th>6-</th><td>烈震</td><td class="hex"><i class="sw" style="background:#D63C35"></i>#D63C35</td><td class="hex"><i class="sw" style="background:#FFFFFF"></i>#FFFFFF</td>
+  <td><span class="badge" style="background:#D63C35;color:#FFFFFF">烈震</span></td></tr>
   <tr><th>6+</th><td>烈震</td><td class="hex"><i class="sw" style="background:#8F2925"></i>#8F2925</td><td class="hex"><i class="sw" style="background:#FFFFFF"></i>#FFFFFF</td>
   <td><span class="badge" style="background:#8F2925;color:#FFFFFF">烈震</span></td></tr></tbody>
   </table></div>
@@ -366,7 +375,7 @@
   <div class="card"><table>
     <thead><tr><th style="width:120px">模式</th><th style="width:50%">底色</th><th>文字色</th><th style="width:140px">預覽</th></tr></thead>
     <tbody>
-      <tr><th>Light</th><td class="hex"><i class="sw" style="background:#F1F5F9"></i>#F1F5F9</td><td class="hex"><i class="sw" style="background:#64748B"></i>#64748B</td><td><span class="badge" style="background:#F1F5F9;color:#64748B">暫無資料</span></td></tr>
+      <tr><th>Light</th><td class="hex"><i class="sw" style="background:#F1F5F9"></i>#F1F5F9</td><td class="hex"><i class="sw" style="background:#5F6E85"></i>#5F6E85</td><td><span class="badge" style="background:#F1F5F9;color:#5F6E85">暫無資料</span></td></tr>
       <tr><th>Dark</th><td class="hex"><i class="sw" style="background:#1E293B"></i>#1E293B</td><td class="hex"><i class="sw" style="background:#94A3B8"></i>#94A3B8</td><td><span class="badge" style="background:#1E293B;color:#94A3B8">暫無資料</span></td></tr>
     </tbody>
   </table></div>

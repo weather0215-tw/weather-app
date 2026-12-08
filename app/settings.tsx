@@ -1,8 +1,10 @@
 import { useState } from 'react';
 import { router } from 'expo-router';
+import { LinearGradient } from 'expo-linear-gradient';
 import { View } from 'react-native';
-import { Dropdown, type DropdownOption, EarthIcon, LanguageBadge, ListRow, Screen, SectionHeader, SegmentedControl, Surface, Text, ThemeModePicker, ToggleSwitch, InfoButton, InfoDialog, useToast } from '@/ui';
+import { Dropdown, type DropdownOption, EarthIcon, LanguageBadge, ListRow, RemixIcon, Screen, SectionHeader, SegmentedControl, Surface, Text, ThemeModePicker, ToggleSwitch, InfoButton, InfoDialog, useToast } from '@/ui';
 import { useTheme, useThemeMode } from '@/theme/ThemeProvider';
+import type { MaterialStyle } from '@/theme/tokens';
 import { useSirenNoticeReset } from '@/features/weather/siren-notice';
 import { PageHeader } from '@/features/shell/page-header';
 
@@ -81,6 +83,13 @@ const CVD_OPTIONS = [
   { value: 'T', label: '藍弱' },
 ] as const;
 
+/** 介面材質：預設經典；玻璃與顆粒是選配，不影響第一次載入的外觀。 */
+const MATERIAL_OPTIONS = [
+  { value: 'classic', label: '經典' },
+  { value: 'glass', label: '玻璃' },
+  { value: 'glass-grain', label: '玻璃＋顆粒' },
+] as const satisfies ReadonlyArray<{ value: MaterialStyle; label: string }>;
+
 /** 色彩輔助說明卡片的四段內容；只描述畫面上換了什麼顏色，不談色覺醫學。 */
 const CVD_HELP_SECTIONS = [
   {
@@ -117,9 +126,44 @@ const CONTRAST_HELP_SECTIONS = [
   },
 ] as const;
 
+/**
+ * 材質預覽：用一小塊品牌淡漸層當背景，玻璃才有東西可以透。
+ * 整塊是裝飾性的，讀屏由上方「介面材質」的 radio 提供狀態。
+ */
+function MaterialPreview({ material }: { material: MaterialStyle }) {
+  const theme = useTheme();
+  const label = MATERIAL_OPTIONS.find((option) => option.value === material)?.label ?? '經典';
+  return (
+    <View
+      accessibilityElementsHidden
+      importantForAccessibility="no-hide-descendants"
+      style={{
+        marginTop: theme.space.md,
+        borderRadius: theme.radius.lg,
+        overflow: 'hidden',
+      }}
+    >
+      <LinearGradient
+        colors={[theme.color.brandSoft, theme.color.surfaceAlt]}
+        start={{ x: 0, y: 0 }}
+        end={{ x: 1, y: 1 }}
+        style={{ padding: theme.space.lg }}
+      >
+        <Surface material="glass" elevation="e2" radius="lg" padding="lg">
+          <View style={{ gap: theme.space.xs }}>
+            <Text variant="micro" tone="tertiary">材質預覽・{label}</Text>
+            <Text variant="h2">24°</Text>
+            <Text variant="body" tone="secondary">多雲時晴・體感 26°</Text>
+          </View>
+        </Surface>
+      </LinearGradient>
+    </View>
+  );
+}
+
 export default function SettingsScreen() {
   const theme = useTheme();
-  const { mode, setMode, contrast, setContrast, cvd, setCvd } = useThemeMode();
+  const { mode, setMode, contrast, setContrast, cvd, setCvd, material, setMaterial, reduceTransparency } = useThemeMode();
   const { showToast } = useToast();
   const resetSirenNotice = useSirenNoticeReset();
   const [tone, setTone] = useState<Tone>('standard');
@@ -209,6 +253,26 @@ export default function SettingsScreen() {
           <ThemeModePicker value={mode} onChange={setMode} accessibilityLabel="主題" />
         </ListRow>
         <ListRow
+          title="介面材質"
+          subtitle="只改變外層卡片表面，不影響文字與警示顏色"
+        >
+          <SegmentedControl
+            variant="pill"
+            value={material}
+            onChange={setMaterial}
+            accessibilityLabel="介面材質"
+            options={MATERIAL_OPTIONS}
+          />
+          <MaterialPreview material={material} />
+          {contrast === 'high' || reduceTransparency ? (
+            <Text variant="micro" tone="tertiary" style={{ marginTop: theme.space.sm }}>
+              {contrast === 'high'
+                ? '最高對比會自動使用實色表面，確保文字清晰。'
+                : '系統已開啟「減少透明度」，目前以實色顯示。'}
+            </Text>
+          ) : null}
+        </ListRow>
+        <ListRow
           title="色彩輔助"
           subtitle="調整狀態色、AQI 與圖表顏色，提升辨識度"
           divider={false}
@@ -270,15 +334,15 @@ export default function SettingsScreen() {
             />
           }
         />
-        <ListRow title="定位權限" subtitle="M2 接上系統設定" trailing={<Text variant="caption" tone="muted">›</Text>} />
+        <ListRow title="定位權限" subtitle="M2 接上系統設定" trailing={<RemixIcon name="arrow-right-s-line" size={16} color={theme.color.textMuted} />} />
         <ListRow title="自動更新" subtitle="15／30／60 分鐘" trailing={<Text variant="caption" tone="tertiary">30 分鐘</Text>} divider={false} />
       </Surface>
 
       <SectionHeader title="資料來源與授權" />
       <Surface elevation="e1" padding="lg">
-        <ListRow title="中央氣象署" subtitle="即時天氣、一週預報、觀測" trailing={<Text variant="caption" tone="muted">›</Text>} />
-        <ListRow title="環境部" subtitle="空氣品質" trailing={<Text variant="caption" tone="muted">›</Text>} />
-        <ListRow title="國土測繪中心・Mapterhorn・Natural Earth" subtitle="地圖底圖與邊界" trailing={<Text variant="caption" tone="muted">›</Text>} divider={false} />
+        <ListRow title="中央氣象署" subtitle="即時天氣、一週預報、觀測" trailing={<RemixIcon name="arrow-right-s-line" size={16} color={theme.color.textMuted} />} />
+        <ListRow title="環境部" subtitle="空氣品質" trailing={<RemixIcon name="arrow-right-s-line" size={16} color={theme.color.textMuted} />} />
+        <ListRow title="國土測繪中心・Mapterhorn・Natural Earth" subtitle="地圖底圖與邊界" trailing={<RemixIcon name="arrow-right-s-line" size={16} color={theme.color.textMuted} />} divider={false} />
       </Surface>
 
       {__DEV__ ? (
@@ -288,43 +352,43 @@ export default function SettingsScreen() {
             <ListRow
               title="UI 元件展示"
               subtitle="tokens、primitives、S1 樣板與狀態"
-              trailing={<Text variant="caption" tone="muted">›</Text>}
+              trailing={<RemixIcon name="arrow-right-s-line" size={16} color={theme.color.textMuted} />}
               onPress={() => router.push('/gallery')}
             />
             <ListRow
               title="無障礙設計展示"
               subtitle="色彩輔助四型、文字對比三階與色票差異"
-              trailing={<Text variant="caption" tone="muted">›</Text>}
+              trailing={<RemixIcon name="arrow-right-s-line" size={16} color={theme.color.textMuted} />}
               onPress={() => router.push('/accessibility-preview')}
             />
             <ListRow
               title="S1 平時模式"
               subtitle="6 筆逐時、AQI 35"
-              trailing={<Text variant="caption" tone="muted">›</Text>}
+              trailing={<RemixIcon name="arrow-right-s-line" size={16} color={theme.color.textMuted} />}
               onPress={() => router.push({ pathname: '/', params: { scenario: 'standard' } })}
             />
             <ListRow
               title="S1 稀疏資料"
               subtitle="3 筆逐時、AQI 缺值、長地名"
-              trailing={<Text variant="caption" tone="muted">›</Text>}
+              trailing={<RemixIcon name="arrow-right-s-line" size={16} color={theme.color.textMuted} />}
               onPress={() => router.push({ pathname: '/', params: { scenario: 'sparse' } })}
             />
             <ListRow
               title="S1 災時模式・預警型"
               subtitle="颱風陸上警報、風雨時程、準備清單"
-              trailing={<Text variant="caption" tone="muted">›</Text>}
+              trailing={<RemixIcon name="arrow-right-s-line" size={16} color={theme.color.textMuted} />}
               onPress={() => router.push({ pathname: '/', params: { scenario: 'typhoon-warning' } })}
             />
             <ListRow
               title="S1 災時模式・突發型"
               subtitle="0206 美濃地震、規模 6.6、佳里震度 6 弱"
-              trailing={<Text variant="caption" tone="muted">›</Text>}
+              trailing={<RemixIcon name="arrow-right-s-line" size={16} color={theme.color.textMuted} />}
               onPress={() => router.push({ pathname: '/', params: { scenario: 'earthquake-local' } })}
             />
             <ListRow
               title="重置警笛注意事項"
               subtitle="讓警笛確認視窗再次顯示，方便測試"
-              trailing={<Text variant="caption" tone="muted">›</Text>}
+              trailing={<RemixIcon name="arrow-right-s-line" size={16} color={theme.color.textMuted} />}
               divider={false}
               onPress={handleResetSirenNotice}
             />
@@ -334,7 +398,7 @@ export default function SettingsScreen() {
 
       <View style={{ alignItems: 'center', gap: 4 }}>
         <Text variant="caption" tone="tertiary">Weather V2・0.1.0（M1.5）</Text>
-        <Text variant="micro" tone="tertiary">設定儲存與權限在 M5 實作</Text>
+        <Text variant="micro" tone="tertiary">主題偏好已會保存；其他設定與權限在 M5 實作</Text>
       </View>
 
       <InfoDialog

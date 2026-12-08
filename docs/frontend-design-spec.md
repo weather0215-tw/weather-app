@@ -174,10 +174,10 @@
 | 語言 | TypeScript |
 | 圖表 | 自製 `react-native-svg` 路徑 |
 | 天氣圖示 | Meteocons Fill 靜態 SVG |
-| Shell 圖示 | Remix Icon |
+| 介面圖示 | Remix Icon + Bootstrap Icons（官方 npm 套件） |
 | 字型 | 系統字型，無自訂字型 |
 | 動畫 | React Native `Animated` |
-| 新增 runtime 依賴 | 無 |
+| 新增 runtime 依賴 | `remixicon`、`bootstrap-icons`（只 bundle 實際使用的 SVG） |
 
 ### 3.2 目錄與邊界
 
@@ -467,16 +467,16 @@ Text / Surface / Screen / 各 feature 元件
 |---|---|---|---|
 | `0` | 無感 | `#374151` | `#FFFFFF` |
 | `1` | 微震 | `#315F7D` | `#FFFFFF` |
-| `2` | 輕震 | `#4C9BC1` | `#FFFFFF` |
-| `3` | 弱震 | `#82C98B` | `#FFFFFF` |
+| `2` | 輕震 | `#4C9BC1` | `#1E293B` |
+| `3` | 弱震 | `#82C98B` | `#1E293B` |
 | `4` | 中震 | `#F3DE68` | `#1E293B` |
 | `5-` | 強震 | `#F4B942` | `#1E293B` |
-| `5+` | 強震 | `#ED762F` | `#FFFFFF` |
-| `6-` | 烈震 | `#D9413A` | `#FFFFFF` |
+| `5+` | 強震 | `#ED762F` | `#1E293B` |
+| `6-` | 烈震 | `#D63C35` | `#FFFFFF` |
 | `6+` | 烈震 | `#8F2925` | `#FFFFFF` |
 | `7` | 劇震 | `#B51E68` | `#FFFFFF` |
 
-深色模式以 `seismicOutline` 加上淺色外框，避免深底消失在背景。
+深色模式以 `seismicOutline` 加上淺色外框，避免深底消失在背景。文字色已逐階調整至 WCAG AA 4.5:1；`6-` 底色由 `#D9413A` 微調為 `#D63C35`（白字 4.61:1）。震度色階仍依氣象署固定順序，不隨色彩輔助切換。
 
 ### 6.5 體感／濕度／風速色票
 
@@ -500,10 +500,30 @@ Text / Surface / Screen / 各 feature 元件
 
 | 等級 | 標籤 | Light 主色 | Light 淡底 | Dark 主色 | Dark 淡底 |
 |---|---|---|---|---|---|
-| 1 | 注意 | `#B45309` | `#FEF3C7` | `#FFD166` | `#2A2412` |
+| 1 | 注意 | `#A16207` | `#FFFBEB` | `#FFD166` | `#2A2412` |
 | 2 | 警戒 | `#C2410C` | `#FFEDD5` | `#FFB07A` | `#2B1B0E` |
-| 3 | 嚴重 | `#C21818` | `#FEE2E2` | `#FF8F8F` | `#3B1D24` |
-| 4 | 極嚴重 | `#991B1B` | `#FECACA` | `#FF6B6B` | `#42151A` |
+| 3 | 嚴重 | `#B91C1C` | `#FEE2E2` | `#FF9A9A` | `#3B1D24` |
+| 4 | 極嚴重 | `#7F1D1D` | `#FECACA` | `#FF6B6B` | `#42151A` |
+
+**色彩輔助下的嚴重度（Light）：**
+
+| 等級 | P | D | T |
+|---|---|---|---|
+| 1 注意 | `#8A6100` | `#8A6100` | `#8A6100` |
+| 2 警戒 | `#A93226` | `#B01E48` | `#A93226` |
+| 3 嚴重 | `#6C3483` | `#6B21A8` | `#6C3483` |
+| 4 極嚴重 | `#3B0A0A` | `#3B0A0A` | `#3B0A0A` |
+
+**色彩輔助下的嚴重度（Dark）：**
+
+| 等級 | P | D | T |
+|---|---|---|---|
+| 1 注意 | `#FDE68A` | `#FDE68A` | `#FEF08A` |
+| 2 警戒 | `#F59E0B` | `#F59E0B` | `#FBBF24` |
+| 3 嚴重 | `#F472B6` | `#F472B6` | `#FB7185` |
+| 4 極嚴重 | `#FF9A9A` | `#FF9A9A` | `#FFB3B3` |
+
+> 嚴重度色階的相鄰階以 CVD 模擬後 ΔE00 ≥ 10 驗證；顏色只是輔助，「注意／警戒／嚴重／極嚴重」文字標籤仍是主要線索。
 
 **`attention` 鵝黃：** `#FFB300`，文字 `#3B2A00`。
 用於災時狀態列與地震應變按鈕；不用於一般警告 Badge。
@@ -535,7 +555,7 @@ Text / Surface / Screen / 各 feature 元件
 
 - **C**：一般三色覺，使用定案盤。
 - **P**：Protan（紅色弱）；**D**：Deutan（綠色弱）；**T**：Tritan（藍色弱）。
-- 只重映射有色彩語意的 token：`success`／`warning`／`danger`、`tempHigh`／`tempLow`、AQI 六階。
+- 只重映射有色彩語意的 token：`success`／`warning`／`danger`、`tempHigh`／`tempLow`、AQI 六階、災時嚴重度四階。
 - 中性色、表面、文字階梯完全不動，所以三階對比在任何色覺型別都成立。
 - 顏色一律搭配圖示與文字（雙重編碼），不靠顏色當唯一線索。
 
@@ -559,12 +579,11 @@ Text / Surface / Screen / 各 feature 元件
 | `tempHigh` | `#FFA94D` | `#FFC65C` | `#FFB07A` | `#FFB86B` |
 | `tempLow` | `#66C7FF` | `#7BAEFF` | `#7BAEFF` | `#7BD88F` |
 
-**驗證方式：** `pnpm check:cvd` 以 Machado et al. (2009) 100% 色覺缺陷矩陣模擬 P／D／T，再用 CIEDE2000 計算感知差。語意色最小 ΔE00 ≥ 20、AQI 相鄰階 ≥ 10。
+**驗證方式：** `pnpm check:cvd` 以 Machado et al. (2009) 100% 色覺缺陷矩陣模擬 P／D／T，再用 CIEDE2000 計算感知差。語意色最小 ΔE00 ≥ 20、AQI 相鄰階 ≥ 10、災時嚴重度相鄰階 ≥ 10。
 
 **已知限制（不隱藏）：**
 
-- 災時嚴重度四階目前仍共用 C 型色盤，靠「注意／警戒／嚴重／極嚴重」文字與圖示區分；尚未做四型的獨立色階。
-- 震度十階是氣象署固定色階，不隨色覺型別切換；目前靠數字與名稱雙重編碼。
+- 震度十階是氣象署固定色階，不隨色彩輔助切換；文字色已調整至 AA 4.5:1，並靠數字與名稱雙重編碼。
 - 體感／濕度／風速色票目前只有 light／dark 兩套，尚未依 C／P／D／T 重映射。
 
 ### 6.9 對比規則
@@ -577,7 +596,9 @@ Text / Surface / Screen / 各 feature 元件
 6. 互動元件（輸入框、次要按鈕、選中分段）使用 `borderStrong`，與相鄰表面至少 3:1（WCAG 1.4.11）；`SegmentedControl` 的 `pill` 樣式改以 `brand` 實心填充表達選中，與軌道至少 3:1，並加上 1px `brandText` 細邊，讓藍色實心塊的輪廓更清楚。
 7. 卡片邊界 `border` 是裝飾用（1.35:1）；卡片分組同時靠間距與內容層級，不單靠顏色。
 8. QR code 是唯一允許純黑白的例外。
-9. 以上由 `pnpm check:contrast` 自動驗證（338 組配對、14 組設定），色覺辨識由 `pnpm check:cvd` 驗證（72 組配對）；CI 失敗即不可合併。
+9. 以上由 `pnpm check:contrast` 自動驗證（612 組配對、17 組設定），色覺辨識由 `pnpm check:cvd` 驗證（96 組配對）；CI 失敗即不可合併。
+10. `ToggleSwitch` 開啟時圓點使用 `onBrand`，關閉時使用 `textPrimary`，兩者與軌道皆 ≥3:1。
+11. 一週預報的低溫曲線與低溫數字使用 `tempLow`，確保切換色彩輔助時也會跟著重映射。
 
 ### 6.10 顏色使用禁忌
 
@@ -799,14 +820,15 @@ Text / Surface / Screen / 各 feature 元件
 | Tab 觀測 | 填色 | `eye-fill` |
 | Tab 生活 | 填色 | `leaf-fill` |
 | Tab 防災 | 填色 | `shield-star-fill` |
-| Header 防災卡 | 線性 | 證件卡 path |
-| Header 設定 | 線性 | 三條線 path |
+| Header 防災卡 | 線性 | Remix `id-card-line` |
+| Header 設定 | 線性 | Remix `menu-line` |
 | Header 下拉 | 線性 | Remix `arrow-drop-down-line` |
-| PageHeader 返回 | 線性 | chevron-left |
-| 地點搜尋 | 線性 | Remix `search-2-line` |
+| PageHeader 返回 | 線性 | Remix `arrow-left-s-line` |
+| 地點搜尋 | 線性 | Remix `search-line` |
 | 使用目前位置 | 填色 | Remix `compass-discover-fill` |
 
-- 所有 path 集中在 `src/features/shell/icons.tsx`（`tabIconPaths`／`headerIconPaths`／`actionIconPaths`）。
+- 非天氣圖示來自官方 `remixicon` 與 `bootstrap-icons` npm 套件，由 `scripts/gen-icons.mjs` 產生 `src/ui/icons/generated.ts`，執行時以 `SvgXml` 渲染，集中在 `src/ui/icons/`。
+- 例外：生活指數 `fish` 與防災模式 `elevator` 在兩套圖示集沒有直接對應，保留自繪 path。
 - 未完成 tab 右上角加 6px 小點；天氣 tab 不加。
 - 授權見 `CREDITS.md`。
 
@@ -857,10 +879,11 @@ Text / Surface / Screen / 各 feature 元件
 
 4. **一週預報**
    - `SectionHeader`＋白天／夜晚 `SegmentedControl`。
-   - 圖表高 248；7 欄依筆數等寬。
+   - 圖表高 272；7 欄依筆數等寬；天氣圖示 28（極窄 22、寬欄 32）。
    - 首日 `brandSoft` 高亮。
-   - 高溫：`tempHigh` 平滑曲線；低溫：`textTertiary` 平滑曲線。
-   - 底部降雨 pill。
+   - 頂部日期；日期下方為高溫圖示，高溫數值在圖示下方。
+   - 高溫：`tempHigh` 平滑曲線；低溫：`tempLow` 平滑曲線；節點為圓點（與逐時預報一致）。
+   - 低溫數值在低溫圖示上方，兩者一起放在降雨 pill 上方。
    - 字級 >1.3 切表格。
 
 5. **日月**
@@ -1206,9 +1229,10 @@ Text / Surface / Screen / 各 feature 元件
 
 ### 13.3 圖表
 
-- 逐時：`未來 N 小時預報：…`。
-- 一週圖表：`一週預報（白天／夜晚）：…`。
+- 逐時：`未來 N 小時預報：…`；天氣狀況只在改變時朗讀一次。
+- 一週圖表：`一週預報（白天／夜晚）：…`，每天包含天氣狀況、高溫、低溫、降雨機率。
 - 一週表格：每列一個 accessibility label。
+- 圖示以 icon → 中文天氣描述對照補進 label，畫面不需額外文字。
 - 缺值以「—」表達，不朗讀為 0。
 
 ### 13.4 動態字級
@@ -1273,11 +1297,11 @@ Text / Surface / Screen / 各 feature 元件
 | 護欄 | 內容 |
 |---|---|
 | `pnpm typecheck` | TypeScript 嚴格檢查 |
-| `pnpm check:tokens` | 掃描 `src/`（排除 `src/theme/`）與 `app/`，共 64 檔 |
+| `pnpm check:tokens` | 掃描 `src/`（排除 `src/theme/`）與 `app/`，共 72 檔 |
 | 禁止硬編 hex | 唯一例外：`app/disaster-card.tsx` 的 QR 純白／純黑 |
 | 禁止硬編 `fontSize` | 一律使用 `theme.typography` |
 | 註解忽略 | 說明文字提到色碼不誤判 |
-| 授權 | Meteocons MIT、Remix Icon Apache 2.0 |
+| 授權 | Meteocons MIT、Remix Icon Apache 2.0、Bootstrap Icons MIT |
 
 **QR 例外：**
 
@@ -1312,7 +1336,9 @@ QR code 必須固定黑白才能被掃描，不跟隨主題。
 ### 16.2 已驗證
 
 - `pnpm typecheck` 通過。
-- `pnpm check:tokens` 通過（64 檔）。
+- `pnpm check:tokens` 通過（72 檔）。
+- `pnpm check:contrast` 通過（612／612 組、17 組設定）。
+- `pnpm check:cvd` 通過（96／96 組，含災時嚴重度相鄰階）。
 - `pnpm export:web` 成功。
 - Web 實測：淺色／深色、首頁、Gallery、指標抽屜、災時、地點 sheet、防災卡。
 - Console 無錯誤。
@@ -1374,7 +1400,7 @@ QR code 必須固定黑白才能被掃描，不跟隨主題。
 | 主要警報卡 | `src/features/weather/disaster-mode/primary-alert-card.tsx` |
 | Header | `src/features/shell/app-header.tsx` |
 | Tab icon | `src/features/shell/tab-icon.tsx` |
-| 集中 path | `src/features/shell/icons.tsx` |
+| 圖示層 | `src/ui/icons/`（`generated.ts` 由 `scripts/gen-icons.mjs` 產生） |
 | Token 護欄 | `scripts/check-design-tokens.mjs` |
 
 ### 附錄 C：變更紀錄
@@ -1385,6 +1411,7 @@ QR code 必須固定黑白才能被掃描，不跟隨主題。
 | 2026-12-04 | SRDS v1.0 | 建立前端設計規格；整理現況與 M2–M6 未來規格 |
 | 2026-12-06 | 色彩 v2 | Deep Sapphire 深色盤、`borderStrong`／`surfaceRaised`、WCAG 2.2 AA 對比護欄 |
 | 2026-12-06 | 色彩 v2.1 | 文字對比三階、色彩輔助（C／P／D／T）、Machado 2009 + CIEDE2000 護欄 |
+| 2026-12-08 | 色彩 v2.2 | 修正開關圓點、深色紅弱 AQI 文字、缺值色票、一週低溫曲線、淡化文字示範；震度文字對比與災時嚴重度 C／P／D／T 映射；護欄擴充至 612／96 組 |
 
 ### 附錄 D：設計審查清單
 

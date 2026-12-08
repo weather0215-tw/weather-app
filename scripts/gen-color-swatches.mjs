@@ -150,6 +150,18 @@ const severityTable = severityRows.map(([label, fgKey, softKey]) => `
     <td class="hex">${sw(darkTheme.color[softKey])}</td>
   </tr>`).join('');
 
+const severityCvdKeys = [
+  ['severityAdvisory', '注意'],
+  ['severityWarning', '警戒'],
+  ['severitySevere', '嚴重'],
+  ['severityExtreme', '極嚴重'],
+];
+const severityCvdRows = severityCvdKeys.map(([key, label]) => {
+  const light = cvdLabels.map(([cvd]) => `<td class="hex">${sw(resolveTheme({ mode: 'light', cvd }).color[key])}</td>`).join('');
+  const dark = cvdLabels.map(([cvd]) => `<td class="hex">${sw(resolveTheme({ mode: 'dark', cvd }).color[key])}</td>`).join('');
+  return `<tr><th>${label}<br><span class="use">${key}</span></th>${light}${dark}</tr>`;
+}).join('');
+
 const seismicTable = seismicRows.map(([level, value]) => `
   <tr><th>${level}</th><td>${value.name}</td><td class="hex">${sw(value.bg)}</td><td class="hex">${sw(value.fg)}</td>
   <td><span class="badge" style="background:${value.bg};color:${value.fg}">${value.name}</span></td></tr>`).join('');
@@ -217,7 +229,7 @@ const html = `<!doctype html>
   <p class="sub">由 <code>scripts/gen-color-swatches.mjs</code> 從 token 自動產生；請勿手動編輯。</p>
 
   <nav>
-    <a href="#core">核心語意色</a><a href="#tiers">文字對比三階</a><a href="#cvd">色彩輔助</a><a href="#aqi">AQI 六階</a><a href="#severity">災時嚴重度</a>
+    <a href="#core">核心語意色</a><a href="#tiers">文字對比三階</a><a href="#cvd">色彩輔助</a><a href="#aqi">AQI 六階</a><a href="#severity">災時嚴重度</a><a href="#severity-cvd">嚴重度色覺映射</a>
     <a href="#seismic">震度十階</a><a href="#feels">體感溫度</a><a href="#humidity">相對濕度</a>
     <a href="#wind">風速</a><a href="#neutral">缺值</a>
   </nav>
@@ -261,9 +273,18 @@ const html = `<!doctype html>
   </table></div>
 
   <h2 id="severity">3. 災時嚴重度四階<span class="en">Disaster severity</span><span class="mode">Light ｜ Dark</span></h2>
+  <p class="note">四階相鄰色以 CVD 模擬後 ΔE00 ≥ 10 驗證；文字標籤仍是主要線索。</p>
   <div class="card scroll"><table>
     <thead><tr><th style="width:110px">等級</th><th>Light 預覽</th><th>L 實色</th><th>L 淡底</th><th>Dark 預覽</th><th>D 實色</th><th>D 淡底</th></tr></thead>
     <tbody>${severityTable}</tbody>
+  </table></div>
+
+  <h2 id="severity-cvd">3B. 災時嚴重度色覺映射<span class="en">Severity by colour vision</span><span class="mode">C ｜ P ｜ D ｜ T</span></h2>
+  <p class="note">切換色彩輔助時，嚴重度四階會一起重映射；相鄰階以 Machado 2009 模擬後 ΔE00 ≥ 10 驗證。</p>
+  <div class="card scroll"><table>
+    <thead><tr><th rowspan="2" style="width:180px">等級</th><th colspan="4">Light</th><th colspan="4">Dark</th></tr>
+    <tr>${cvdLabels.map(([, label]) => `<th>${label}</th>`).join('')}${cvdLabels.map(([, label]) => `<th>${label}</th>`).join('')}</tr></thead>
+    <tbody>${severityCvdRows}</tbody>
   </table></div>
 
   <h2 id="seismic">4. 震度十階<span class="en">Seismic intensity</span><span class="mode">不分模式（固定）</span></h2>

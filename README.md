@@ -22,7 +22,8 @@ app/                        Expo Router 路由
   settings.tsx              設定
   gallery.tsx               元件展示（僅 __DEV__）
 src/
-  ui/                       16 個基礎元件（Text／Surface／BottomSheet…）
+  ui/                       基礎元件（Text／Surface／BottomSheet…）
+    icons/                  官方 Remix／Bootstrap 圖示層
   theme/                    設計 token、狀態色票與 ThemeProvider
   features/                 shell／weather 畫面元件
   data/                     圖示對應、AQI／指標文案
@@ -30,6 +31,7 @@ src/
   types/                    TypeScript 型別
 assets/
   weather-icons/static/     40 個 Meteocons SVG
+  icons/                    Remix／Bootstrap 授權條文
 docs/                       產品 IA、前端設計規格
 scripts/                    token／對比護欄、色票產生
 ```
@@ -47,6 +49,8 @@ pnpm check:contrast # WCAG 2.2 AA 對比護欄（338 組配對）
 pnpm check:cvd      # 色覺辨識護欄（Machado 2009 + CIEDE2000，72 組）
 pnpm check:colors   # 同時跑對比與色覺
 pnpm gen:colors     # 由 token 重新產生 docs/color-swatches.html
+pnpm gen:grain      # 產生 grain 材質圖
+pnpm gen:icons      # 由官方 Remix／Bootstrap 套件重新產生圖示 SVG 字串
 ```
 
 若要用自訂 Worker：

@@ -1,9 +1,7 @@
 import { router } from 'expo-router';
 import { View } from 'react-native';
-import Svg, { Path } from 'react-native-svg';
 import { useTheme } from '@/theme/ThemeProvider';
-import { IconButton, Text } from '@/ui';
-import { headerIconPaths } from './icons';
+import { IconButton, RemixIcon, Text } from '@/ui';
 
 export interface PageHeaderProps {
   title: string;
@@ -19,9 +17,7 @@ export function PageHeader({ title, subtitle, onBack }: PageHeaderProps) {
   return (
     <View style={{ height: 56, flexDirection: 'row', alignItems: 'center', gap: theme.space.xs }}>
       <IconButton accessibilityLabel="返回" onPress={goBack}>
-        <Svg width={24} height={24} viewBox="0 0 24 24" fill={theme.color.textPrimary}>
-          <Path d={headerIconPaths.back} />
-        </Svg>
+        <RemixIcon name="arrow-left-s-line" size={24} color={theme.color.textPrimary} />
       </IconButton>
       <View style={{ flexShrink: 1 }}>
         <Text variant="h3" numberOfLines={1}>{title}</Text>

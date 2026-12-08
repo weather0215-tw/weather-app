@@ -4,6 +4,15 @@ export { BottomSheet, type BottomSheetProps } from './BottomSheet';
 export { Button, type ButtonProps, type ButtonVariant } from './Button';
 export { Dropdown, type DropdownOption, type DropdownProps } from './Dropdown';
 export { EarthIcon, type EarthIconProps } from './EarthIcon';
+export {
+  BootstrapIcon,
+  RemixIcon,
+  type BootstrapIconName,
+  type BootstrapIconProps,
+  type IconProps,
+  type RemixIconName,
+  type RemixIconProps,
+} from './icons';
 export { IconButton, type IconButtonProps } from './IconButton';
 export { InfoButton, type InfoButtonProps } from './InfoButton';
 export { InfoDialog, type InfoDialogProps } from './InfoDialog';

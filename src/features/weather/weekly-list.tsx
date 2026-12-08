@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useWindowDimensions, View } from 'react-native';
-import Svg, { Path } from 'react-native-svg';
+import Svg, { Circle, Path } from 'react-native-svg';
+import { resolveWeatherIconLabel } from '@/data/weather-icon-mapping';
 import { useTheme } from '@/theme/ThemeProvider';
 import { Text } from '@/ui';
 import type { AppWeatherIconName, WeeklyForecast, WeeklyPeriod } from '@/types/weather';
@@ -13,15 +14,17 @@ export interface WeeklyListProps {
 
 /** 圖表座標常數集中管理；文字大小不隨系統字級縮放，避免絕對定位重疊。 */
 const LAYOUT = {
-  height: 248,
+  height: 272,
   dayLabelTop: 6,
-  highBandTop: 72,
-  highBandBottom: 112,
-  lowBandTop: 166,
-  lowBandBottom: 204,
-  popLabelTop: 224,
-  /** 溫度數字放在節點圖示上方多少 px。 */
-  temperatureLabelOffset: 22,
+  /** 日期下方：高溫圖示在上、高溫數值在下。 */
+  highBlockTop: 42,
+  highBandTop: 98,
+  highBandBottom: 134,
+  lowBandTop: 152,
+  lowBandBottom: 188,
+  /** 低溫數值在上、低溫圖示在下，圖示下方緊接降雨機率。 */
+  lowBlockTop: 196,
+  popLabelTop: 252,
 } as const;
 
 /** 字級放大超過此值時，改用表格呈現（圖表座標無法安全縮放）。 */
@@ -67,17 +70,21 @@ interface PeriodRow {
   highValue: number | null;
   lowValue: number | null;
   icon: AppWeatherIconName;
+  /** 只給讀屏使用的天氣描述；畫面上仍只顯示圖示。 */
+  condition: string;
 }
 
 /** 依白天／夜晚整理每一天要顯示的資料；圖表與表格共用。 */
 function buildRows(items: readonly WeeklyForecast[], period: WeeklyPeriod): PeriodRow[] {
   const isNight = period === 'night';
   return items.map((item, index) => {
-    const high = (isNight ? item.nightMax ?? item.max : item.dayMax ?? item.max) || '--';
-    const low = (isNight ? item.nightMin ?? item.min : item.dayMin ?? item.min) || '--';
+    // 缺值一律用「—」表達；讀屏不會把它念成 0。
+    const high = (isNight ? item.nightMax ?? item.max : item.dayMax ?? item.max) || '—';
+    const low = (isNight ? item.nightMin ?? item.min : item.dayMin ?? item.min) || '—';
     const pop = (isNight ? item.nightPop : item.pop) ?? '';
     const popValue = parsePop(pop);
     const dayParts = formatDayParts(item.day);
+    const icon = isNight ? item.nightIcon : item.icon;
 
     return {
       key: `${item.day}-${index}`,
@@ -90,16 +97,23 @@ function buildRows(items: readonly WeeklyForecast[], period: WeeklyPeriod): Peri
       popText: popValue === null ? '—' : `${popValue}%`,
       highValue: parseNumber(high),
       lowValue: parseNumber(low),
-      icon: isNight ? item.nightIcon : item.icon,
+      icon,
+      condition: resolveWeatherIconLabel(icon),
     };
   });
 }
 
+/** 單日無障礙描述；圖表摘要與表格列共用，缺值時明確說「資料暫缺」。 */
+function describeRow(row: PeriodRow, periodLabel: string): string {
+  const highText = row.highValue === null ? '高溫資料暫缺' : `高溫 ${row.high} 度`;
+  const lowText = row.lowValue === null ? '低溫資料暫缺' : `低溫 ${row.low} 度`;
+  const popText = row.popText === '—' ? '降雨機率資料暫缺' : `降雨機率 ${row.popText}`;
+  return `${row.day} ${periodLabel}，天氣 ${row.condition}，${highText}、${lowText}、${popText}`;
+}
+
 function buildSummary(rows: readonly PeriodRow[], period: WeeklyPeriod): string {
   const periodLabel = period === 'night' ? '夜晚' : '白天';
-  return rows
-    .map((row) => `${row.day} ${periodLabel}高溫 ${row.high} 度、低溫 ${row.low} 度、降雨機率 ${row.pop}`)
-    .join('；');
+  return rows.map((row) => describeRow(row, periodLabel)).join('；');
 }
 
 interface ChartPoint {
@@ -205,7 +219,9 @@ function WeeklyChart({ rows, period, summary }: WeeklyChartProps) {
   const count = rows.length;
   const colWidth = availableWidth > 0 ? availableWidth / count : 44;
   const chartWidth = colWidth * count;
-  const iconSize = colWidth < 42 ? 20 : 22;
+  /** 放大圖示以提升可讀性；極窄欄位才縮小，寬欄位再放大。 */
+  const iconSize = colWidth < 40 ? 22 : colWidth < 72 ? 28 : 32;
+  const periodLabel = isNight ? '夜晚' : '白天';
 
   const validHighs = rows.map((row) => row.highValue).filter((value): value is number => value !== null);
   const minHigh = validHighs.length > 0 ? Math.min(...validHighs) : 0;
@@ -295,20 +311,41 @@ function WeeklyChart({ rows, period, summary }: WeeklyChartProps) {
               <Path
                 d={lowCurvePath}
                 fill="none"
-                stroke={theme.color.textTertiary}
+                // 低溫曲線使用 tempLow 語意 token，切換 C／P／D／T 時才會跟著重映射。
+                stroke={theme.color.tempLow}
                 strokeWidth={2.25}
                 strokeLinecap="round"
                 strokeLinejoin="round"
               />
             ) : null}
+
+            {/* 折線節點改為圓點，與逐時預報（HourlyStrip）一致 */}
+            {highPoints.map((point, index) => (
+              point.valid ? (
+                <Circle
+                  key={`high-dot-${rows[index].key}`}
+                  cx={point.x}
+                  cy={point.y}
+                  r={3}
+                  fill={theme.color.tempHigh}
+                />
+              ) : null
+            ))}
+            {lowPoints.map((point, index) => (
+              point.valid ? (
+                <Circle
+                  key={`low-dot-${rows[index].key}`}
+                  cx={point.x}
+                  cy={point.y}
+                  r={3}
+                  fill={theme.color.tempLow}
+                />
+              ) : null
+            ))}
           </Svg>
 
-          {/* 每日資料節點：高溫、圖示、低溫、降雨機率、星期標籤 */}
+          {/* 每日資料：星期／日期、圖示、溫度、降雨機率 */}
           {rows.map((row, index) => {
-            const cx = index * colWidth + colWidth / 2;
-            const hiY = highPoints[index].y;
-            const loY = lowPoints[index].y;
-
             return (
               <View
                 key={row.key}
@@ -356,19 +393,27 @@ function WeeklyChart({ rows, period, summary }: WeeklyChartProps) {
                   ) : null}
                 </View>
 
-                {/* 高溫數字 */}
+                {/* 日期下方：高溫圖示在上、高溫數值在下 */}
                 <View
                   style={{
                     position: 'absolute',
+                    top: LAYOUT.highBlockTop,
                     left: 0,
                     right: 0,
-                    top: hiY - iconSize / 2 - LAYOUT.temperatureLabelOffset,
                     alignItems: 'center',
                   }}
                 >
-                  <Text allowFontScaling={false}
+                  <WeatherIcon
+                    name={row.icon}
+                    size={iconSize}
+                    accessibilityLabel={`${row.day} ${periodLabel}高溫天氣，${row.condition}`}
+                  />
+                  <Text
+                    allowFontScaling={false}
                     variant="caption"
+                    numberOfLines={1}
                     style={{
+                      marginTop: 2,
                       color: theme.color.tempHigh,
                       fontWeight: '700',
                       fontVariant: ['tabular-nums'],
@@ -378,64 +423,35 @@ function WeeklyChart({ rows, period, summary }: WeeklyChartProps) {
                   </Text>
                 </View>
 
-                {/* 高溫節點圖示 */}
+                {/* 降雨機率上方：低溫數值在上、低溫圖示在下 */}
                 <View
                   style={{
                     position: 'absolute',
-                    left: cx - index * colWidth - iconSize / 2,
-                    top: hiY - iconSize / 2,
-                    width: iconSize,
-                    height: iconSize,
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                  }}
-                >
-                  <WeatherIcon
-                    name={row.icon}
-                    size={iconSize}
-                    accessibilityLabel={`${row.day} ${isNight ? '夜晚' : '白天'}高溫天氣`}
-                  />
-                </View>
-
-                {/* 低溫數字 */}
-                <View
-                  style={{
-                    position: 'absolute',
+                    top: LAYOUT.lowBlockTop,
                     left: 0,
                     right: 0,
-                    top: loY - iconSize / 2 - LAYOUT.temperatureLabelOffset,
                     alignItems: 'center',
                   }}
                 >
-                  <Text allowFontScaling={false}
+                  <Text
+                    allowFontScaling={false}
                     variant="caption"
-                    tone="secondary"
+                    numberOfLines={1}
                     style={{
+                      color: theme.color.tempLow,
                       fontWeight: '700',
                       fontVariant: ['tabular-nums'],
                     }}
                   >
                     {row.low}°
                   </Text>
-                </View>
-
-                {/* 低溫節點圖示 */}
-                <View
-                  style={{
-                    position: 'absolute',
-                    left: cx - index * colWidth - iconSize / 2,
-                    top: loY - iconSize / 2,
-                    width: iconSize,
-                    height: iconSize,
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                  }}
-                >
-                  <WeatherIcon
-                    name={row.icon}
-                    size={iconSize}
-                    accessibilityLabel={`${row.day} ${isNight ? '夜晚' : '白天'}低溫天氣`}
-                  />
+                  <View style={{ marginTop: 2 }}>
+                    <WeatherIcon
+                      name={row.icon}
+                      size={iconSize}
+                      accessibilityLabel={`${row.day} ${periodLabel}低溫天氣，${row.condition}`}
+                    />
+                  </View>
                 </View>
 
                 {/* 降雨機率 */}
@@ -513,7 +529,7 @@ function WeeklyTable({ rows, period }: WeeklyTableProps) {
           key={row.key}
           accessible
           accessibilityRole="text"
-          accessibilityLabel={`${row.day} ${periodLabel}，高溫 ${row.high} 度、低溫 ${row.low} 度、降雨機率 ${row.pop}`}
+          accessibilityLabel={describeRow(row, periodLabel)}
           style={{
             flexDirection: 'row',
             alignItems: 'center',
@@ -539,14 +555,18 @@ function WeeklyTable({ rows, period }: WeeklyTableProps) {
           </View>
 
           <View style={{ flex: 1, flexDirection: 'row', alignItems: 'center', gap: theme.space.xs }}>
-            <WeatherIcon name={row.icon} size={22} accessibilityLabel={`${row.day} ${periodLabel}天氣`} />
+            <WeatherIcon
+              name={row.icon}
+              size={22}
+              accessibilityLabel={`${row.day} ${periodLabel}天氣，${row.condition}`}
+            />
             <Text variant="bodyStrong" style={{ color: theme.color.tempHigh, fontVariant: ['tabular-nums'] }}>
               {row.high}°
             </Text>
           </View>
 
           <View style={{ flex: 1, flexDirection: 'row', alignItems: 'center', gap: theme.space.xs }}>
-            <Text variant="bodyStrong" style={{ fontVariant: ['tabular-nums'] }}>
+            <Text variant="bodyStrong" style={{ color: theme.color.tempLow, fontVariant: ['tabular-nums'] }}>
               {row.low}°
             </Text>
           </View>

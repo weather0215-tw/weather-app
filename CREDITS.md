@@ -12,8 +12,23 @@
 
 ## App 介面圖示
 
-非天氣類圖示以開源圖示集為主要來源，依原授權使用：
+非天氣類圖示使用官方 npm 套件，由 `scripts/gen-icons.mjs` 產生 `src/ui/icons/generated.ts`，執行時以 `react-native-svg` 的 `SvgXml` 渲染；只會包含實際用到的 SVG：
 
-- [Remix Icon](https://remixicon.com/) — Apache License 2.0。目前使用：`sun-fill`／`eye-fill`／`leaf-fill`／`shield-star-fill`（底部 tab 圖示）、`earthquake-fill`（災時模式地震主要卡）。
-- [Bootstrap Icons](https://icons.getbootstrap.com/) — MIT License。
-- [Iconify](https://icon-sets.iconify.design/) — 彙整多個圖示集；實際使用時依原始圖示集授權逐項標註。
+- [Remix Icon](https://remixicon.com/) `4.9.1` — Apache License 2.0。
+  - 主要用途：底部 tab、Header／PageHeader、箭頭、狀態、生活指數、防災模式與設定頁。
+- [Bootstrap Icons](https://icons.getbootstrap.com/) `1.13.2` — MIT License。
+  - 主要用途：Remix 缺少或更適合的圖示，例如 `tsunami`、`window`、`bag`。
+
+授權條文：
+
+- Remix Icon：`assets/icons/LICENSE-remixicon`
+- Bootstrap Icons：`assets/icons/LICENSE-bootstrap-icons`
+
+### 例外
+
+以下兩個圖示在 Remix Icon 與 Bootstrap Icons 都沒有直接對應，保留原本自繪的 `react-native-svg` path：
+
+- 生活指數 `fish`
+- 防災模式 `elevator`
+
+其餘非天氣圖示均來自上述兩個官方套件。

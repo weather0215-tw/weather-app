@@ -144,7 +144,8 @@ export function MetricDetailSheet({ kind, city, district, observedTime, weather,
                 width: 6,
                 height: 6,
                 borderRadius: theme.radius.pill,
-                backgroundColor: theme.color.aqiGood,
+                // 跟隨 AQI 六階與色彩輔助（C／P／D／T）切換，不再固定用 aqiGood。
+                backgroundColor: theme.color.aqiScale[0],
                 opacity: liveDotPulse.interpolate({ inputRange: [0, 1], outputRange: [0.55, 1] }),
                 transform: [{ scale: liveDotPulse.interpolate({ inputRange: [0, 1], outputRange: [0.78, 1.18] }) }],
               }}

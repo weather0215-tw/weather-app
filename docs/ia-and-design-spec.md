@@ -199,7 +199,7 @@ V2 的導覽從 **6 個 `AppTab`（其中 3 個使用者到不了）** 收斂成
 
 **未來 6 小時**：時間、圖示、溫度折線、降雨機率；資料不足 6 筆時顯示實際筆數，不補值。
 
-**一週預報**：白天／夜晚切換（預設依台灣時間 06:00–18:00 自動）；折線圖需有無障礙摘要。
+**一週預報**：白天／夜晚切換（預設依台灣時間 06:00–18:00 自動）；折線圖需有含天氣狀況、高溫、低溫與降雨機率的無障礙摘要。
 
 **日月**：日出、日落、白晝長度；頁尾「資料示意」僅在 `__DEV__` 顯示。
 
@@ -216,7 +216,7 @@ V2 的導覽從 **6 個 `AppTab`（其中 3 個使用者到不了）** 收斂成
 | 　第四列 | `AqiBar`；AQI 缺值時整條不渲染，不留空位 |
 | 現在適合做什麼 | `SectionHeader`＋右側「查看更多 ›」；寬 ≥ 360 顯示 4 張、否則 3 張；單卡 padding 12、icon 18、value 12/600、說明 10（不用 9px） |
 | 未來 6 小時 | `Surface e1` padding 16；每格 46–58 自適應並整組置中；時間 caption、icon 28／32、溫度 bodyStrong、降雨 pill；跨格溫度折線 2px `brand` |
-| 一週預報 | `SectionHeader`＋`SegmentedControl(白天/夜晚)`；依實際筆數等寬的雙曲線圖：頂部星期＋日期；上段高溫數字＋圖示＋暖色平滑曲線；下段低溫數字＋圖示＋灰階平滑曲線；底部降雨機率 pill；首日欄位 `brandSoft` 高亮；系統字級 >1.3 改表格 |
+| 一週預報 | `SectionHeader`＋`SegmentedControl(白天/夜晚)`；依實際筆數等寬的雙曲線圖：頂部星期＋日期，日期下方為高溫圖示＋高溫數值；中段暖色高溫曲線與 `tempLow` 低溫曲線，節點為圓點；低溫數值與低溫圖示置於底部降雨 pill 上方；首日欄位 `brandSoft` 高亮；系統字級 >1.3 改表格 |
 | 日月 | `Surface e1`；弧線區 ViewBox 280×110；日出／日落 h2 24/700；白晝長度 caption |
 | 頁尾 | 「Weather V2・資料示意」僅在 `__DEV__` 顯示 |
 
@@ -340,8 +340,8 @@ V2 的導覽從 **6 個 `AppTab`（其中 3 個使用者到不了）** 收斂成
 - **Token 來源：** `src/theme/tokens.ts`、`src/theme/status-palettes.ts`
 - **字級：** 13 個 token，包含 `display`／`tempUnit`／`metricValue`／`metricUnit`／`h1`–`h3`／`body`／`bodyStrong`／`bodyLarge`／`caption`／`micro`／`tabLabel`
 - **色彩：** 淺色與深色對等；深色 v2 以 Deep Sapphire `#131A28` 為畫布；AQI 六階；震度十階；體感 10 階、濕度 6 階、風速 18 階；災時嚴重度四階
-- **對比：** `pnpm check:contrast` 驗證 338 組 WCAG 2.2 AA 配對（2 模式 × 3 階 × 4 型）；互動邊界使用 `borderStrong`（3:1）
-- **色覺：** `pnpm check:cvd` 以 Machado 2009 + CIEDE2000 驗證 72 組語意／AQI 配對
+- **對比：** `pnpm check:contrast` 驗證 612 組 WCAG 2.2 AA 配對（2 模式 × 3 階 × 4 型）；互動邊界使用 `borderStrong`（3:1）
+- **色覺：** `pnpm check:cvd` 以 Machado 2009 + CIEDE2000 驗證 96 組語意／AQI／嚴重度配對
 - **圓角：** `sm 8`／`md 12`／`lg 14`／`xl 18`／`card 20`／`sheet 25`／`pill 999`
 - **陰影：** `e1` 卡片、`e2` 主要卡、`e3` 浮層與 modal
 - **動效：** `fast 150ms`／`base 300ms`／`slow 650ms`；減少動態時位移與縮放改為 0ms

@@ -145,6 +145,7 @@ const TYPE_NAMES = { C: '一般', P: 'Protan 紅弱', D: 'Deutan 綠弱', T: 'Tr
 
 const SEMANTIC_MIN = 20;
 const AQI_ADJACENT_MIN = 10;
+const SEVERITY_ADJACENT_MIN = 10;
 
 const failures = [];
 const rows = [];
@@ -174,6 +175,16 @@ for (const mode of MODES) {
       rows.push({ mode, cvd, label: `AQI ${index - 1}→${index}`, delta, min: AQI_ADJACENT_MIN });
       if (delta < AQI_ADJACENT_MIN) {
         failures.push(`${mode}/${cvd}｜AQI ${index - 1}→${index}：ΔE00 ${delta.toFixed(1)} < ${AQI_ADJACENT_MIN}`);
+      }
+    }
+
+    // 災時嚴重度四階：相鄰階也要在模擬後 ≥10，避免「注意／警戒」糊成同色。
+    const severity = [color.severityAdvisory, color.severityWarning, color.severitySevere, color.severityExtreme].map(sim);
+    for (let index = 1; index < severity.length; index += 1) {
+      const delta = deltaE00(severity[index - 1], severity[index]);
+      rows.push({ mode, cvd, label: `severity ${index - 1}→${index}`, delta, min: SEVERITY_ADJACENT_MIN });
+      if (delta < SEVERITY_ADJACENT_MIN) {
+        failures.push(`${mode}/${cvd}｜severity ${index - 1}→${index}：ΔE00 ${delta.toFixed(1)} < ${SEVERITY_ADJACENT_MIN}`);
       }
     }
   }

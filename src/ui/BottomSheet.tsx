@@ -11,9 +11,12 @@ import {
   type LayoutChangeEvent,
   type ScrollViewInstance,
 } from 'react-native';
+import { LinearGradient } from 'expo-linear-gradient';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTheme } from '@/theme/ThemeProvider';
 import { useReduceMotion } from '@/lib/use-reduce-motion';
+import { Grain } from './Grain';
+import { RemixIcon } from './icons';
 import { Text } from './Text';
 
 export interface BottomSheetProps {
@@ -156,6 +159,8 @@ export function BottomSheet({
   const maxHeight = viewportHeight * HEIGHT_RATIO[height];
   // half／full 代表固定比例的面板高度，不因內容減少（例如搜尋無結果）而縮小；auto 才跟著內容伸縮。
   const fixedHeight = height === 'auto' ? undefined : maxHeight;
+  // 浮層是最能看出玻璃效果的表面：它真的疊在頁面內容上。
+  const isGlass = theme.material !== 'classic';
 
   const overlay = (
     <View style={{ position: 'absolute', top: 0, left: 0, right: 0, height: viewportHeight, justifyContent: 'flex-end' }}>
@@ -173,15 +178,31 @@ export function BottomSheet({
         style={{
           height: fixedHeight,
           maxHeight,
-          backgroundColor: theme.color.surfaceRaised,
+          backgroundColor: isGlass ? theme.glass.surfaceRaised : theme.color.surfaceRaised,
           borderTopLeftRadius: theme.radius.sheet,
           borderTopRightRadius: theme.radius.sheet,
           borderCurve: 'continuous',
+          overflow: 'hidden',
           paddingBottom: Math.max(insets.bottom, theme.space.lg),
           boxShadow: theme.shadow.e3,
           transform: [{ translateY }],
+          ...(isGlass
+            ? { borderWidth: 1, borderBottomWidth: 0, borderColor: theme.glass.border }
+            : null),
         }}
       >
+        {isGlass ? (
+          <>
+            <LinearGradient
+              pointerEvents="none"
+              colors={[theme.glass.highlight, 'transparent']}
+              start={{ x: 0.5, y: 0 }}
+              end={{ x: 0.5, y: 1 }}
+              style={{ position: 'absolute', top: 0, left: 0, right: 0, height: 140 }}
+            />
+            <Grain />
+          </>
+        ) : null}
         <View {...panResponder.panHandlers} style={{ paddingTop: theme.space.sm }}>
           <View
             style={{
@@ -229,7 +250,7 @@ export function BottomSheet({
                     transform: [{ scale: pressed ? 0.95 : 1 }],
                   })}
                 >
-                  <Text variant="h3" tone="muted">✕</Text>
+                  <RemixIcon name="close-line" size={24} color={theme.color.textMuted} />
                 </Pressable>
               </View>
             </View>

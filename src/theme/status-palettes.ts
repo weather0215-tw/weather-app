@@ -109,6 +109,8 @@ export const windPalette: StatusPalette = {
 
 /** 缺值／暫無資料。 */
 export const neutralPalette: Record<ThemeMode, StatusColor> = {
-  light: { bg: '#F1F5F9', text: '#64748B' },
+  // 淺色文字由 #64748B 加深為 #5F6E85：對 #F1F5F9 從 4.34:1 提升到 4.73:1，
+  // 讓「暫無資料」Badge 也符合 WCAG AA 小字 4.5:1。
+  light: { bg: '#F1F5F9', text: '#5F6E85' },
   dark: { bg: '#1E293B', text: '#94A3B8' },
 };

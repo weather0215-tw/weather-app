@@ -114,7 +114,7 @@ Material Dark 的 elevation overlay 以 primary tint 疊在 base 上（本提案
 |---|---|---|---|
 | 注意 | `#FFD166` | `#2A2412` | 10.71 |
 | 警戒 | `#FFB07A` | `#2B1B0E` | 9.28 |
-| 嚴重 | `#FF8F8F` | `#3B1D24` | 6.90 |
+| 嚴重 | `#FF9A9A` | `#3B1D24` | 7.50 |
 | 極嚴重 | `#FF6B6B` | `#42151A` | 5.59 |
 
 ### 3.6 AQI 六階（深色）
@@ -208,7 +208,7 @@ Material Dark 的 elevation overlay 以 primary tint 疊在 base 上（本提案
 
 ### 6.2 設計策略
 
-- **只重映射有色彩語意的 token**：`success`／`warning`／`danger`、AQI、`tempHigh`／`tempLow`、圖表線。
+- **只重映射有色彩語意的 token**：`success`／`warning`／`danger`、AQI、`tempHigh`／`tempLow`、災時嚴重度四階、圖表線。
 - **中性色、表面、文字階梯完全不動**，確保三階對比在任何色覺型別都成立。
 - 語意色以可量測的 **ΔE00** 驗證；不強制亮度排序，避免為了灰階排序犧牲色相辨識。
 - **雙重編碼是必要條件，不是加分項**：狀態一定有圖示＋文字；AQI 一定有數字＋等級；圖表一定有線型（實線／虛線）與文字摘要。
@@ -223,7 +223,7 @@ Material Dark 的 elevation overlay 以 primary tint 疊在 base 上（本提案
 | tempHigh | `#FFA94D` | `#FFC65C` | `#FFB07A` | `#FFB86B` |
 | tempLow | `#66C7FF` | `#7BAEFF` | `#7BAEFF` | `#7BD88F` |
 
-> 正式值已用 **Machado et al. 2009 CVD 模擬 + CIEDE2000** 驗證：語意不同色 ΔE00 ≥ 20、AQI 相鄰階 ≥ 10。淺色映射與 AQI 六階見 `docs/frontend-design-spec.md` §6.8 與 `pnpm gen:colors` 產生的色票頁。
+> 正式值已用 **Machado et al. 2009 CVD 模擬 + CIEDE2000** 驗證：語意不同色 ΔE00 ≥ 20、AQI 相鄰階 ≥ 10、災時嚴重度相鄰階 ≥ 10。淺色映射、AQI 六階與嚴重度四階見 `docs/frontend-design-spec.md` §6.6／§6.8 與 `pnpm gen:colors` 產生的色票頁。
 
 ### 6.4 AQI 的特別處理
 
@@ -324,16 +324,16 @@ resolveTheme({ mode, cvd, contrast })
 - 深色 v2 token 替換、淺色 5 項微調。
 - 新增 `surfaceRaised`、`borderStrong`。
 - 互動元件（次要按鈕、搜尋框、選中分段）改用 `borderStrong`。
-- `scripts/check-contrast.mjs` 與 `pnpm check:contrast`（338 組配對、14 組設定全數通過）。
+- `scripts/check-contrast.mjs` 與 `pnpm check:contrast`（612 組配對、17 組設定全數通過）。
 - 三階文字盤（標準／增強／最高）與 `resolveTheme({ mode, contrast, cvd })`。
 - 設定頁「對比」與「色覺」選項。
-- `scripts/check-cvd.mjs` 與 `pnpm check:cvd`：Machado 2009 + CIEDE2000，72 組配對全數通過。
+- `scripts/check-cvd.mjs` 與 `pnpm check:cvd`：Machado 2009 + CIEDE2000，96 組配對全數通過（含災時嚴重度相鄰階）。
 - 色票頁新增文字對比三階、色彩輔助（C／P／D／T）、AQI 色覺映射。
 
 **後續：**
 
 1. 設定持久化（AsyncStorage）與系統層無障礙設定整合（M5）。
-2. 災時嚴重度四階、震度十階、體感／濕度／風速的色覺映射。
+2. 震度（官方固定色階）與體感／濕度／風速的色覺映射。
 3. 其他四大無障礙核心（聽覺無障礙、運動與觸控無障礙、認知與神經多樣性無障礙、情境無障礙）。
 
 ---

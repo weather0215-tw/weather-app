@@ -13,6 +13,7 @@ import {
 import { useTheme } from '@/theme/ThemeProvider';
 import { useReduceMotion } from '@/lib/use-reduce-motion';
 import { Button } from './Button';
+import { RemixIcon } from './icons';
 import { IconButton } from './IconButton';
 import { Text } from './Text';
 
@@ -179,7 +180,7 @@ export function InfoDialog({
               <View style={{ flex: 1 }} />
             )}
             <IconButton accessibilityLabel="關閉" onPress={onClose} size={36}>
-              <Text variant="h3" tone="muted">✕</Text>
+              <RemixIcon name="close-line" size={20} color={theme.color.textMuted} />
             </IconButton>
           </View>
 
