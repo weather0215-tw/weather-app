@@ -46,6 +46,16 @@ scripts/                    token／對比護欄、色票產生
 
 地圖套件從 GitHub Packages 安裝，`~/.npmrc` 需要 `read:packages` token。詳細分工與資料流見 `docs/repo-architecture.md`。
 
+```ini
+# ~/.npmrc（不要 commit 有 token 的版本）
+@weather0215-tw:registry=https://npm.pkg.github.com
+//npm.pkg.github.com/:_authToken=你的PAT
+```
+
+CI 預設用 `secrets.NODE_AUTH_TOKEN`（`read:packages`）；若沒設定，會退回 `GITHUB_TOKEN`，此時要先在 GitHub Packages 的套件設定把 `weather-app` 加入 **Manage Actions access**（Read）。
+
+EAS Build 目前尚未設定 token；第一次雲端建置前，要在 EAS 專案加入 `NODE_AUTH_TOKEN`，並確認建置環境的 npm／pnpm 能讀到 GitHub Packages 認證，否則會在 `pnpm install` 階段失敗。
+
 ## 開發
 
 ```bash
@@ -76,6 +86,16 @@ copy .env.example .env
 https://damp-term-b600.weather0215.workers.dev
 ```
 
+### 觀測地圖
+
+觀測頁使用 `@weather0215-tw/taiwan-map`。Expo Go 會顯示 SVG 預覽；真正的 MapLibre 地圖需要 dev client 或 EAS Build：
+
+```bash
+pnpm exec expo run:android   # 或 run:ios
+```
+
+`app.json` 已加入 `expo-build-properties`（Android minSdk 30、iOS 16.4）與 `@maplibre/maplibre-react-native` plugin。圖磚 URL 由 `.env` 的 `EXPO_PUBLIC_MAP_TILE_URL`／`EXPO_PUBLIC_MAP_TERRAIN_URL` 提供；未設定時使用 ExpTechTW 公開圖磚。
+
 ## 目前狀態
 
 - ✅ M1／M1.5：Shell、4 個 tab、設計 token、16 個 UI primitives、S1 首頁 hi-fi（fixture）
@@ -84,7 +104,7 @@ https://damp-term-b600.weather0215.workers.dev
 - ✅ 色彩 v2.1：對比三階（標準／增強／最高）、色覺四型（C／P／D／T）與 CVD 模擬驗證
 - 🟡 S1 與災時模式：畫面完成，使用 fixture；地點／指標／設定／防災卡為版面完成
 - ⏳ M2：S1 接真資料、地點選擇、收藏
-- ⏳ M3：觀測地圖
+- 🟡 M3：觀測地圖骨架（套件、圖層切換、圖例、測站列表；示意資料，Expo Go 走 SVG fallback）
 - ⏳ M4：生活天氣、防災中心
 - ⏳ M5：設定、警報、收尾
 

@@ -10,6 +10,18 @@
     "plugins": [
       "expo-router",
       [
+        "expo-build-properties",
+        {
+          "android": {
+            "minSdkVersion": 30
+          },
+          "ios": {
+            "deploymentTarget": "16.4"
+          }
+        }
+      ],
+      "@maplibre/maplibre-react-native",
+      [
         "expo-camera",
         {
           "cameraPermission": "開啟相機以使用手電筒發出求救閃光。",

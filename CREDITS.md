@@ -32,3 +32,14 @@
 - 防災模式 `elevator`
 
 其餘非天氣圖示均來自上述兩個官方套件。
+
+## 地圖資料與圖磚
+
+觀測地圖使用 `@weather0215-tw/taiwan-map`（MapLibre React Native＋SVG fallback），圖磚來源：
+
+- 自架圖磚（`EXPO_PUBLIC_MAP_TILE_URL`）：Natural Earth 1:50m 陸地、內政部國土測繪中心縣市／鄉鎮界線（政府資料開放授權條款第 1 版）、內政部地政司 20m DTM 地形（政府資料開放授權條款第 1 版）。
+- 未設定圖磚 URL 時，套件改用 ExpTechTW 的公開圖磚。
+- 地形圖磚（`EXPO_PUBLIC_MAP_TERRAIN_URL`）若使用 Mapterhorn，依其提供者授權標示。
+
+App 內不顯示 MapLibre 的 attribution 按鈕（會被 tab bar 遮住），改由本頁與應用程式授權頁保留標示。
+

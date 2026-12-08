@@ -7,6 +7,8 @@ on:
 
 permissions:
   contents: read
+  # 讀取組織內的 GitHub Packages（weather-map 的 @weather0215-tw/taiwan-map）。
+  packages: read
 
 jobs:
   check:
@@ -34,7 +36,9 @@ jobs:
             echo "//npm.pkg.github.com/:_authToken=${NODE_AUTH_TOKEN}" >> ~/.npmrc
           fi
         env:
-          NODE_AUTH_TOKEN: ${{ secrets.NODE_AUTH_TOKEN }}
+          # 優先使用有 read:packages 的 PAT；沒有 secret 時退回 GITHUB_TOKEN。
+          # 退回時需要在套件設定把 weather-app 加入 Manage Actions access（Read）。
+          NODE_AUTH_TOKEN: ${{ secrets.NODE_AUTH_TOKEN || github.token }}
 
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
