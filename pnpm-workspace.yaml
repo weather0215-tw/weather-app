@@ -1,2 +1,7 @@
 minimumReleaseAgeExclude:
   - '@weather0215-tw/taiwan-map@0.1.0 || 0.1.1 || 0.1.2'
+
+# EAS runs eas-build-pre-install (writes ~/.npmrc) before pnpm install.
+# Without this, pnpm's implicit install-before-scripts runs first and fails on
+# the private package because the auth token is not written yet.
+verifyDepsBeforeRun: false
