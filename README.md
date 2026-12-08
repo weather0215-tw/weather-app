@@ -4,8 +4,10 @@
 
 **設計語言：** 晴雨之間設計系統（SunRain Design System，SRDS）v1.0
 
-- 舊專案：`..\Weather-APP`（僅供對照，不再由此專案依賴）
-- 後端：沿用既有 Cloudflare Worker（`cloudflare-worker` 不放在此專案）
+- 舊專案：`Weather-APP`（已封存，僅供對照）
+- 三倉庫架構：`docs/repo-architecture.md`
+- 後端：`weather-api`（Cloudflare Workers＋VPS ingestion）
+- 地圖：`weather-map`（`@weather0215-tw/taiwan-map`＋圖磚管線）
 - 產品與資訊架構：`docs/ia-and-design-spec.md`
 - 前端設計規格：`docs/frontend-design-spec.md`
 - 無障礙設計白皮書：`docs/accessibility-overview.md`
@@ -35,6 +37,14 @@ assets/
 docs/                       產品 IA、前端設計規格
 scripts/                    token／對比護欄、色票產生
 ```
+
+## 三倉庫
+
+- `weather0215-tw/weather-app`：本專案
+- `weather0215-tw/weather-map`：`@weather0215-tw/taiwan-map`、圖磚管線、圖磚 Worker
+- `weather0215-tw/weather-api`：Cloudflare Workers、KV／R2、VPS ingestion
+
+地圖套件從 GitHub Packages 安裝，`~/.npmrc` 需要 `read:packages` token。詳細分工與資料流見 `docs/repo-architecture.md`。
 
 ## 開發
 
