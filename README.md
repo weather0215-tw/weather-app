@@ -106,7 +106,7 @@ https://damp-term-b600.weather0215.workers.dev
 pnpm exec expo run:android   # 或 run:ios
 ```
 
-`app.json` 已加入 `expo-build-properties`（Android minSdk 30、iOS 16.4）與 `@maplibre/maplibre-react-native` plugin。圖磚 URL 由 `.env` 的 `EXPO_PUBLIC_MAP_TILE_URL`／`EXPO_PUBLIC_MAP_TERRAIN_URL` 提供；未設定時使用 ExpTechTW 公開圖磚。
+`app.json` 已加入 `expo-build-properties`（Android minSdk 30、iOS 16.4）與 `@maplibre/maplibre-react-native` plugin。圖磚 URL 由 `.env` 的 `EXPO_PUBLIC_MAP_TILE_URL`／`EXPO_PUBLIC_MAP_TERRAIN_URL` 提供；未設定時只顯示 SVG 輪廓，不會載入任何第三方圖磚。
 
 ## 目前狀態
 

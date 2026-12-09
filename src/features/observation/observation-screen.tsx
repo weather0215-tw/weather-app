@@ -37,6 +37,7 @@ export function ObservationScreen() {
   const min = Math.min(...values);
   const max = Math.max(...values);
   const mapAvailable = getMapLibreModule() !== null;
+  const hasTiles = Boolean(TILE_URL);
 
   return (
     <Screen
@@ -54,7 +55,7 @@ export function ObservationScreen() {
           theme={mapTheme}
           tileUrl={TILE_URL}
           terrainUrl={TERRAIN_URL}
-          attribution="Natural Earth · 內政部國土測繪中心 · 示意資料"
+          attribution={hasTiles ? 'Natural Earth · 內政部國土測繪中心 · 示意資料' : undefined}
         >
           <StationMarkers
             stations={observationStations}
@@ -69,7 +70,19 @@ export function ObservationScreen() {
           <LayerMenu value={layerId} onChange={setLayerId} />
         </View>
 
-        {mapAvailable ? null : (
+        {!hasTiles ? (
+          <Surface
+            padding="sm"
+            radius="md"
+            elevation="e1"
+            bordered
+            style={{ position: 'absolute', top: 64, left: theme.space.md, right: theme.space.md }}
+          >
+            <Text variant="micro" tone="secondary">
+              尚未設定圖磚來源（EXPO_PUBLIC_MAP_TILE_URL），目前不載入任何地圖圖磚。
+            </Text>
+          </Surface>
+        ) : mapAvailable ? null : (
           <Surface
             padding="sm"
             radius="md"

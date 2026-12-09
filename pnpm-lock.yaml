@@ -15,8 +15,8 @@ importers:
         specifier: 2.2.0
         version: 2.2.0(react-native@0.88.1(@babel/core@7.29.16(supports-color@8.1.1))(@react-native/metro-config@0.88.1(@babel/core@7.29.16(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.3)(react@19.3.0)(supports-color@8.1.1))
       '@weather0215-tw/taiwan-map':
-        specifier: 0.1.2
-        version: 0.1.2(@maplibre/maplibre-react-native@11.3.6(@types/geojson@7946.0.16)(@types/react@19.3.3)(expo@58.0.26)(react-native@0.88.1(@babel/core@7.29.16(supports-color@8.1.1))(@react-native/metro-config@0.88.1(@babel/core@7.29.16(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.3)(react@19.3.0)(supports-color@8.1.1))(react@19.3.0))(react-native-svg@15.16.0(react-native@0.88.1(@babel/core@7.29.16(supports-color@8.1.1))(@react-native/metro-config@0.88.1(@babel/core@7.29.16(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.3)(react@19.3.0)(supports-color@8.1.1))(react@19.3.0))(react-native@0.88.1(@babel/core@7.29.16(supports-color@8.1.1))(@react-native/metro-config@0.88.1(@babel/core@7.29.16(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.3)(react@19.3.0)(supports-color@8.1.1))(react@19.3.0)
+        specifier: 0.2.0
+        version: 0.2.0(@maplibre/maplibre-react-native@11.3.6(@types/geojson@7946.0.16)(@types/react@19.3.3)(expo@58.0.26)(react-native@0.88.1(@babel/core@7.29.16(supports-color@8.1.1))(@react-native/metro-config@0.88.1(@babel/core@7.29.16(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.3)(react@19.3.0)(supports-color@8.1.1))(react@19.3.0))(react-native-svg@15.16.0(react-native@0.88.1(@babel/core@7.29.16(supports-color@8.1.1))(@react-native/metro-config@0.88.1(@babel/core@7.29.16(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.3)(react@19.3.0)(supports-color@8.1.1))(react@19.3.0))(react-native@0.88.1(@babel/core@7.29.16(supports-color@8.1.1))(@react-native/metro-config@0.88.1(@babel/core@7.29.16(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.3)(react@19.3.0)(supports-color@8.1.1))(react@19.3.0)
       bootstrap-icons:
         specifier: 1.13.2
         version: 1.13.2
@@ -1093,8 +1093,8 @@ packages:
   '@ungap/structured-clone@1.4.0':
     resolution: {integrity: sha512-1mEZtMKPM09vDmQt5y7YvmN2+DFTP7Tg0EWXdic8/C6VRnpb33e4ghisCIE3WZjsE2N8mf+QV1Zqh7ZFYLWInQ==}
 
-  '@weather0215-tw/taiwan-map@0.1.2':
-    resolution: {integrity: sha512-yVR0MBqXrQfot1SBcQ/wgruOW6Q5BhQmEBFeYbxgQhDrrPsO8xd1sJgOFnbd7tmO0Cr1QOhloUj3jPv/oH3caw==, tarball: https://npm.pkg.github.com/download/@weather0215-tw/taiwan-map/0.1.2/2d92bfda530f618336cd4763c1e6794600c3244f}
+  '@weather0215-tw/taiwan-map@0.2.0':
+    resolution: {integrity: sha512-YlurJx64OLIB3KRBp6DmmqpwRsY8QATPVb+m3bS80OzKjyYjhr7mtjLwbcfJ+YNUAjNxjZz8TfXpEV/fvzW1Iw==, tarball: https://npm.pkg.github.com/download/@weather0215-tw/taiwan-map/0.2.0/8a54326e87296460b7400f71082fd50d1dd5effb}
     peerDependencies:
       '@maplibre/maplibre-react-native': '>=11'
       react: '>=19'
@@ -4228,7 +4228,7 @@ snapshots:
 
   '@ungap/structured-clone@1.4.0': {}
 
-  '@weather0215-tw/taiwan-map@0.1.2(@maplibre/maplibre-react-native@11.3.6(@types/geojson@7946.0.16)(@types/react@19.3.3)(expo@58.0.26)(react-native@0.88.1(@babel/core@7.29.16(supports-color@8.1.1))(@react-native/metro-config@0.88.1(@babel/core@7.29.16(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.3)(react@19.3.0)(supports-color@8.1.1))(react@19.3.0))(react-native-svg@15.16.0(react-native@0.88.1(@babel/core@7.29.16(supports-color@8.1.1))(@react-native/metro-config@0.88.1(@babel/core@7.29.16(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.3)(react@19.3.0)(supports-color@8.1.1))(react@19.3.0))(react-native@0.88.1(@babel/core@7.29.16(supports-color@8.1.1))(@react-native/metro-config@0.88.1(@babel/core@7.29.16(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.3)(react@19.3.0)(supports-color@8.1.1))(react@19.3.0)':
+  '@weather0215-tw/taiwan-map@0.2.0(@maplibre/maplibre-react-native@11.3.6(@types/geojson@7946.0.16)(@types/react@19.3.3)(expo@58.0.26)(react-native@0.88.1(@babel/core@7.29.16(supports-color@8.1.1))(@react-native/metro-config@0.88.1(@babel/core@7.29.16(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.3)(react@19.3.0)(supports-color@8.1.1))(react@19.3.0))(react-native-svg@15.16.0(react-native@0.88.1(@babel/core@7.29.16(supports-color@8.1.1))(@react-native/metro-config@0.88.1(@babel/core@7.29.16(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.3)(react@19.3.0)(supports-color@8.1.1))(react@19.3.0))(react-native@0.88.1(@babel/core@7.29.16(supports-color@8.1.1))(@react-native/metro-config@0.88.1(@babel/core@7.29.16(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.3)(react@19.3.0)(supports-color@8.1.1))(react@19.3.0)':
     dependencies:
       '@maplibre/maplibre-react-native': 11.3.6(@types/geojson@7946.0.16)(@types/react@19.3.3)(expo@58.0.26)(react-native@0.88.1(@babel/core@7.29.16(supports-color@8.1.1))(@react-native/metro-config@0.88.1(@babel/core@7.29.16(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.3)(react@19.3.0)(supports-color@8.1.1))(react@19.3.0)
       react: 19.3.0
