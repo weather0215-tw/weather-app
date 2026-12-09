@@ -250,7 +250,7 @@ Text / Surface / Screen / 各 feature 元件
 
 ```
 ┌──────────────────────────────────────────────┐
-│  [臺中市 北區 ▾]        [防災卡] [設定]      │  header 56
+│  [♡][臺中市西屯區]      [警特報] [設定]    │  header 56
 ├──────────────────────────────────────────────┤
 │                                              │
 │                 目前 tab 內容                │
@@ -260,7 +260,7 @@ Text / Surface / Screen / 各 feature 元件
 └──────────────────────────────────────────────┘
 ```
 
-- 4 個主 tab。
+- 5 個主 tab。
 - 每個 tab 保留自己的導覽堆疊。
 - 再次點擊同一 tab → 回到該 tab 根頁。
 - 未完成的 tab 以「開發中」Badge 與圖示小點標示。
@@ -319,7 +319,7 @@ Text / Surface / Screen / 各 feature 元件
 | 寬螢幕 | 內容置中，單欄 |
 | 頁面水平 padding | 16 |
 | 區塊間距 | 16 |
-| 頁面背景 | `surfaceAlt`；header 與 tab bar 例外為 `surface` |
+| 頁面背景 | `surfaceAlt`；header 與內容同色，tab bar 維持 `surface` |
 | 卡片背景 | `surface` |
 | 卡片圓角 | 20（`radius.card`） |
 | 卡片內距 | 16（`lg`）或 20（`xl`） |
@@ -330,15 +330,15 @@ Text / Surface / Screen / 各 feature 元件
 
 | 元件 | 規格 |
 |---|---|
-| AppHeader | 高 56；左地點（h3）＋右防災卡、設定（44×44）；底色 `surface`、下緣 1px `divider` |
+| AppHeader | 高 56；左收藏愛心（44×44、透明底）＋地點名稱（h3，點名稱開啟地點 sheet）；右警特報通知、設定（44×44，圓角方形 `surface` 底）；底色 `surfaceAlt`、下緣 1px `divider` |
 | PageHeader | 高 56；返回鍵 44×44＋標題；與 AppHeader 同一條 bar 規格 |
-| Header 安全區 | `surface` 一併延伸到狀態列，不留 `surfaceAlt` 色帶 |
+| Header 安全區 | `surfaceAlt` 延伸到狀態列，與內容區連成一片 |
 | Tab bar | 內容高 58 + `insets.bottom`；底色 `surface`、上緣 1px `divider` |
 | Tab label | 11/14/500 |
 | Tab icon | 22×22；未完成 tab 右上角小點 |
 | 首頁標題 | 不重複顯示「天氣概況」，把第一屏留給資料 |
 
-> **上下同色：** header 與 tab bar 使用同一個 `surface` 與 `divider`，把畫面夾成一致的框架；頁面內容仍是 `surfaceAlt`，讓卡片浮在中間。
+> **頁首與內容同色：** header 使用與內容相同的 `surfaceAlt`，只用下緣 `divider` 分隔；tab bar 仍為 `surface`，讓底部操作區保持清楚。
 
 ### 5.3 響應式斷點
 
@@ -385,8 +385,8 @@ Text / Surface / Screen / 各 feature 元件
 | `textSecondary` | `#475569` | 內文 |
 | `textTertiary` | `#5F6E85` | 小字最低限度 |
 | `textMuted` | `#74839A` | 僅 ≥14px 或裝飾 |
-| `surface` | `#FFFFFF` | 卡片；header／tab bar 底色 |
-| `surfaceAlt` | `#F4F7F9` | 頁面背景 |
+| `surface` | `#FFFFFF` | 卡片；tab bar 底色 |
+| `surfaceAlt` | `#F4F7F9` | 頁面背景；header 與內容同色 |
 | `surfaceSunken` | `#F8FAFC` | 內凹區塊 |
 | `surfaceRaised` | `#FFFFFF` | 浮層（淺色與 surface 同值） |
 | `border` | `#E2E8F0` | 裝飾邊框 |
@@ -421,8 +421,8 @@ Text / Surface / Screen / 各 feature 元件
 | `textSecondary` | `#C2CDDF` | 內文 |
 | `textTertiary` | `#9FADC4` | 小字最低限度 |
 | `textMuted` | `#8391A8` | 僅 ≥14px 或裝飾 |
-| `surface` | `#1B2639` | 卡片；header／tab bar 底色 |
-| `surfaceAlt` | `#131A28` | 頁面背景（Deep Sapphire） |
+| `surface` | `#1B2639` | 卡片；tab bar 底色 |
+| `surfaceAlt` | `#131A28` | 頁面背景（Deep Sapphire）；header 與內容同色 |
 | `surfaceSunken` | `#0E1421` | 內凹區塊、輸入框 |
 | `surfaceRaised` | `#202B40` | BottomSheet／Dialog |
 | `border` | `#2E3B52` | 裝飾邊框（1.35:1） |
@@ -820,9 +820,10 @@ Text / Surface / Screen / 各 feature 元件
 | Tab 觀測 | 填色 | `eye-fill` |
 | Tab 生活 | 填色 | `leaf-fill` |
 | Tab 防災 | 填色 | `shield-star-fill` |
-| Header 防災卡 | 線性 | Remix `id-card-line` |
-| Header 設定 | 線性 | Remix `menu-line` |
-| Header 下拉 | 線性 | Remix `arrow-drop-down-line` |
+| Tab 防災卡 | 填色 | `id-card-fill` |
+| Header 通知 | 填色 | Remix `notification-badge-fill` |
+| Header 設定 | 線性 | Remix `equalizer-3-line` |
+| Header 收藏 | 未收藏線性／已收藏填色 | Remix `heart-add-line`／`heart-fill` |
 | PageHeader 返回 | 線性 | Remix `arrow-left-s-line` |
 | 地點搜尋 | 線性 | Remix `search-line` |
 | 使用目前位置 | 填色 | Remix `compass-discover-fill` |
@@ -1298,7 +1299,7 @@ Text / Surface / Screen / 各 feature 元件
 |---|---|
 | `pnpm typecheck` | TypeScript 嚴格檢查 |
 | `pnpm check:tokens` | 掃描 `src/`（排除 `src/theme/`）與 `app/`，共 72 檔 |
-| 禁止硬編 hex | 唯一例外：`app/disaster-card.tsx` 的 QR 純白／純黑 |
+| 禁止硬編 hex | 唯一例外：`src/features/disaster-card/disaster-card-content.tsx` 的 QR 純白／純黑 |
 | 禁止硬編 `fontSize` | 一律使用 `theme.typography` |
 | 註解忽略 | 說明文字提到色碼不誤判 |
 | 授權 | Meteocons MIT、Remix Icon Apache 2.0、Bootstrap Icons MIT |

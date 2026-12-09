@@ -8,8 +8,8 @@ export default function DisasterPlaceholder() {
       scroll
       header={
         <AppHeader
-          location="臺中市 北區"
-          onPressLocation={() => router.push('/location')}
+          location="臺中市西屯區"
+          onPressLocation={(current) => router.push({ pathname: '/location', params: { current } })}
           onPressSettings={() => router.push('/settings')}
         />
       }

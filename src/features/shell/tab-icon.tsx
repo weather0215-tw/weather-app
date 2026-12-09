@@ -2,13 +2,14 @@ import { View, type ColorValue } from 'react-native';
 import { useTheme } from '@/theme/ThemeProvider';
 import { RemixIcon, type RemixIconName } from '@/ui';
 
-export type TabIconName = 'weather' | 'observation' | 'life' | 'disaster';
+export type TabIconName = 'weather' | 'observation' | 'life' | 'disaster' | 'card';
 
 const TAB_ICONS: Record<TabIconName, RemixIconName> = {
   weather: 'sun-fill',
   observation: 'eye-fill',
   life: 'leaf-fill',
   disaster: 'shield-star-fill',
+  card: 'id-card-fill',
 };
 
 export interface TabIconProps {

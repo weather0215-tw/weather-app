@@ -149,7 +149,7 @@ export function DisasterModeScreen({ scenario, previewState }: DisasterModeScree
   const isLoading = previewState === 'loading';
   const isEmpty = previewState === 'empty';
   const isError = previewState === 'error';
-  const location = `${scenario.city} ${scenario.district}`;
+  const location = `${scenario.city}${scenario.district}`;
   const alertCount = 1 + scenario.others.length;
   const openGuide = () => router.push('/disaster');
 
@@ -190,7 +190,7 @@ export function DisasterModeScreen({ scenario, previewState }: DisasterModeScree
         <View>
           <AppHeader
             location={location}
-            onPressLocation={() => router.push('/location')}
+            onPressLocation={(current) => router.push({ pathname: '/location', params: { current } })}
             onPressSettings={() => router.push('/settings')}
           />
           <DisasterModeStrip

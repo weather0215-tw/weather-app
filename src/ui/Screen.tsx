@@ -39,7 +39,7 @@ export function Screen({
   // 玻璃主題要讓淡漸層透到內容層；內容安全區必須改為透明，否則會整片蓋掉。
   const glassBackdrop = theme.material !== 'classic';
 
-  // Header 與 tab bar 同底色（surface）：安全區、整條 bar 與分隔線都吃滿版寬。
+  // Header 與內容同底色：不再用白／surface 切出一條色帶，只留下緣分隔線。
   const headerEdges = edges.filter((edge) => edge === 'top');
   const contentEdges = header ? edges.filter((edge) => edge !== 'top') : edges;
 
@@ -62,12 +62,16 @@ export function Screen({
         <SafeAreaView
           edges={headerEdges}
           style={{
-            backgroundColor: theme.color.surface,
+            backgroundColor: glassBackdrop ? 'transparent' : backgroundColor,
             borderBottomWidth: 1,
             borderBottomColor: theme.color.divider,
           }}
         >
-          <View style={[column, { paddingHorizontal: padding }]}>{header}</View>
+          {/*
+            頁首一律保留水平留白：內容可以全寬（例如觀測地圖），
+            但地點、標題與右側操作不能貼齊螢幕邊緣。
+          */}
+          <View style={[column, { paddingHorizontal: theme.space.lg }]}>{header}</View>
         </SafeAreaView>
       ) : null}
       <SafeAreaView

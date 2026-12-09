@@ -17,10 +17,10 @@
 
 ```
 app/                        Expo Router 路由
-  (tabs)/                   天氣／觀測／生活／防災
+  (tabs)/                   天氣／觀測／生活／防災／防災卡
   location.tsx              地點選擇 sheet
   metrics/[kind].tsx        指標詳情 sheet
-  disaster-card.tsx         數位防災卡 sheet
+  disaster-card.tsx         數位防災卡 sheet（與 tab 共用內容）
   settings.tsx              設定
   gallery.tsx               元件展示（僅 __DEV__）
 src/

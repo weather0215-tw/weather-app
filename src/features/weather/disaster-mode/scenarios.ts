@@ -33,7 +33,7 @@ const typhoonWarning: DisasterScenario = {
   label: 'S1 災時模式・預警型',
   description: '強颱陸上警報、風雨時程與準備清單',
   city: '臺中市',
-  district: '北區',
+  district: '西屯區',
   primary: {
     id: 'typhoon-danas',
     hazard: 'typhoon',

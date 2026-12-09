@@ -55,6 +55,13 @@ export default function TabsLayout() {
           tabBarIcon: ({ color }) => <TabIcon name="disaster" color={color} dot />,
         }}
       />
+      <Tabs.Screen
+        name="card"
+        options={{
+          title: '防災卡',
+          tabBarIcon: ({ color }) => <TabIcon name="card" color={color} />,
+        }}
+      />
     </Tabs>
   );
 }

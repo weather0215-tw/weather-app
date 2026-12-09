@@ -4,7 +4,7 @@
  *
  * 規則：
  * 1. `src/`（`src/theme/` 除外）與 `app/` 不得出現硬編 hex 色碼。
- *    - 例外：`app/disaster-card.tsx` 的 QR code 必須是純白／純黑。
+ *    - 例外：`src/features/disaster-card/disaster-card-content.tsx` 的 QR code 必須是純白／純黑。
  * 2. 不得直接用數字寫 `fontSize`；一律走 `theme.typography` token。
  *    - `src/theme/tokens.ts` 本身是 token 來源，不掃描。
  *
@@ -21,7 +21,7 @@ const HEX_PATTERN = /#[0-9a-fA-F]{3,8}\b/g;
 const FONT_SIZE_PATTERN = /fontSize\s*:\s*['"]?\d/g;
 
 /** QR code 需要真正的黑白，不能跟隨主題。 */
-const QR_FILE = 'app/disaster-card.tsx';
+const QR_FILE = 'src/features/disaster-card/disaster-card-content.tsx';
 const QR_ALLOWED_HEX = new Set(['#FFFFFF', '#000000']);
 
 function collectFiles(dir, result) {

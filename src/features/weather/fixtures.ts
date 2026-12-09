@@ -140,7 +140,7 @@ export const weatherScenarios: Record<ScenarioId, WeatherScenario> = {
     label: 'S1 平時模式',
     description: '24 筆逐時、AQI 35、地名 5 字',
     city: '臺中市',
-    district: '北區',
+    district: '西屯區',
     updateTime: '14:05',
     observedTime: '14:00',
     weather: { temp: '22', status: '晴時多雲', feelsLike: '24°', humidity: '68%', windSpeed: '3 m/s' },

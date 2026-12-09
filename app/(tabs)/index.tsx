@@ -142,7 +142,7 @@ export default function WeatherHomeScreen() {
     return <DisasterModeScreen scenario={disasterScenario} previewState={previewState} />;
   }
 
-  const location = `${scenario.city} ${scenario.district}`;
+  const location = `${scenario.city}${scenario.district}`;
   const isLoading = previewState === 'loading';
   const isEmpty = previewState === 'empty';
   const isError = previewState === 'error';
@@ -155,7 +155,7 @@ export default function WeatherHomeScreen() {
       header={
         <AppHeader
           location={location}
-          onPressLocation={() => router.push('/location')}
+          onPressLocation={(current) => router.push({ pathname: '/location', params: { current } })}
           onPressSettings={() => router.push('/settings')}
         />
       }

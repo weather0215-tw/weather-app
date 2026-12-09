@@ -1,30 +1,26 @@
 import { useMemo, useState } from 'react';
-import { router } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
 import { Pressable, TextInput, View } from 'react-native';
 import { BottomSheet, ListRow, RemixIcon, SectionHeader, Text, useToast } from '@/ui';
 import { useTheme } from '@/theme/ThemeProvider';
-
-const favorites = [
-  { city: '臺中市', district: '北區' },
-  { city: '臺北市', district: '中正區' },
-  { city: '高雄市', district: '前鎮區' },
-  { city: '花蓮縣', district: '花蓮市' },
-];
+import { useFavorites } from '@/features/shell/favorites';
 
 /** S2 地點選擇（M1.5 版面樣板：搜尋與收藏先吃示意資料）。 */
 export default function LocationScreen() {
   const theme = useTheme();
   const { showToast } = useToast();
+  const favorites = useFavorites();
+  const { current } = useLocalSearchParams<{ current?: string }>();
   const [query, setQuery] = useState('');
 
   const results = useMemo(() => {
     const keyword = query.trim();
     if (!keyword) return favorites;
     return favorites.filter((item) => `${item.city}${item.district}`.includes(keyword));
-  }, [query]);
+  }, [favorites, query]);
 
   const select = (city: string, district: string) => {
-    showToast(`已切換至 ${city} ${district}（示意）`, { actionLabel: '知道了', durationMs: 4000 });
+    showToast(`已切換至 ${city}${district}（示意）`, { actionLabel: '知道了', durationMs: 4000 });
     router.back();
   };
 
@@ -76,7 +72,7 @@ export default function LocationScreen() {
           <Pressable
             accessibilityRole="button"
             accessibilityLabel="使用目前位置"
-            onPress={() => select('臺中市', '北區')}
+            onPress={() => select('臺中市', '西屯區')}
             style={({ pressed }) => ({
               width: 44,
               height: 44,
@@ -99,14 +95,22 @@ export default function LocationScreen() {
       <View style={{ gap: theme.space.sm }}>
         <SectionHeader title="收藏地點" />
         {results.length === 0 ? (
-          <Text variant="caption" tone="tertiary">找不到符合「{query}」的地點。</Text>
+          <Text variant="caption" tone="tertiary">
+            {query.trim()
+              ? `找不到符合「${query}」的地點。`
+              : '尚未收藏任何地點，可在標題列按愛心收藏目前地點。'}
+          </Text>
         ) : (
           <View style={{ borderRadius: theme.radius.lg, overflow: 'hidden' }}>
             {results.map((item, index) => (
               <ListRow
                 key={`${item.city}-${item.district}`}
-                title={`${item.city} ${item.district}`}
-                subtitle={index === 0 ? '目前地點' : undefined}
+                title={`${item.city}${item.district}`}
+                subtitle={
+                  `${item.city}${item.district}` === current
+                    ? '目前地點'
+                    : undefined
+                }
                 trailing={<RemixIcon name="arrow-right-s-line" size={16} color={theme.color.textMuted} />}
                 divider={index !== results.length - 1}
                 onPress={() => select(item.city, item.district)}
